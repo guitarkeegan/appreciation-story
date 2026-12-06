@@ -1,0 +1,49 @@
+{
+  "id": "week-1/find-the-tempo",
+  "mechanic": "feel-it",
+  "contentVersion": 1,
+  "title": "Find the tempo",
+  "intro": [
+    "DRAFT TEXT. You are the new tape operator, and the engineer wants to know you can hold a tempo before the session starts.",
+    "DRAFT TEXT. Listen to the opening of the song and tap along with the beat. When the music stops, keep tapping at the same speed."
+  ],
+  "video": {
+    "id": "naoknj1ebqI",
+    "title": "Lucy in the Sky with Diamonds (Remastered 2009)",
+    "startSec": 0,
+    "cueSec": 6,
+    "stopSec": 27,
+    "fadeMs": 1200
+  },
+  "take": {
+    "targetBpm": 130,
+    "targetBpmIsPlaceholder": true,
+    "beatsPerBar": 3,
+    "bars": 4,
+    "clickBars": 4
+  },
+  "tap": {
+    "debounceMs": 100
+  },
+  "ruin": {
+    "missedOverBeats": 1.6,
+    "doubledUnderBeats": 0.6
+  },
+  "scores": {
+    "tempo": {
+      "passWithinPct": 5,
+      "rightOnWithinPct": 2
+    },
+    "steadiness": {
+      "passKey": "steady",
+      "bands": [
+        { "key": "steady", "label": "Steady", "underPct": 4 },
+        { "key": "wobbly", "label": "Wobbly", "underPct": 7 },
+        { "key": "inconsistent", "label": "Inconsistent" }
+      ]
+    },
+    "drift": {
+      "heldWithinPct": 2
+    }
+  }
+}

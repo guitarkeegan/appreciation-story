@@ -1,0 +1,416 @@
+/* One stylesheet for the whole site. Phone first, portrait first. */
+
+:root {
+  --bg: #f6f3ec;
+  --surface: #ffffff;
+  --text: #1c1b19;
+  --muted: #5b5750;
+  --line: #cfc8ba;
+  --accent: #9a3412;
+  --accent-text: #ffffff;
+  --pass: #166534;
+  --fail: #9f1239;
+  --notice-bg: #fdf0c8;
+  --focus: #1d4ed8;
+  --pad: #26221d;
+  --pad-text: #f6f3ec;
+  --pulse: #f59e0b;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171512;
+    --surface: #221f1b;
+    --text: #f2ede3;
+    --muted: #b5ad9f;
+    --line: #4a443b;
+    --accent: #fdba74;
+    --accent-text: #1c1b19;
+    --pass: #86efac;
+    --fail: #fda4af;
+    --notice-bg: #3d3212;
+    --focus: #93c5fd;
+    --pad: #f2ede3;
+    --pad-text: #171512;
+    --pulse: #f59e0b;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+h2:focus {
+  outline: none;
+}
+
+a {
+  color: var(--accent);
+}
+
+.activity {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 1rem 1rem 3rem;
+}
+
+.activity-header h1,
+.activity h1 {
+  font-size: 1.7rem;
+  line-height: 1.2;
+  margin: 0.5rem 0 1rem;
+}
+
+.eyebrow {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+
+h2 {
+  font-size: 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+h3 {
+  font-size: 1.05rem;
+  margin: 1.5rem 0 0.25rem;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.panel p {
+  margin: 0.5rem 0;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.notice {
+  background: var(--notice-bg);
+  border-left: 4px solid var(--pulse);
+  border-radius: 6px;
+  padding: 0.6rem 0.8rem;
+  margin: 0.75rem 0;
+}
+
+/* ----- Buttons ----- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0 0.5rem;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0.6rem 1.1rem;
+  border: 2px solid var(--text);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.link {
+  min-height: 44px;
+  padding: 0.4rem 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ----- The song ----- */
+
+.song {
+  margin: 1rem 0;
+}
+
+.song-frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #000;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.song-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ----- A take in progress ----- */
+
+.live {
+  text-align: center;
+}
+
+.status {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.counter {
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+  min-height: 1.6em;
+}
+
+.stage {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+.light {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  border: 3px solid var(--line);
+  background: transparent;
+}
+
+.pad {
+  width: 100%;
+  min-height: 34vh;
+  border: 0;
+  border-radius: 20px;
+  background: var(--pad);
+  color: var(--pad-text);
+  font: inherit;
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  /* Taps must register at once: no double-tap zoom, no text selection. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+.pad.pulse {
+  animation: pad-pulse 140ms ease-out;
+}
+
+.light.flash {
+  animation: light-flash 180ms ease-out;
+}
+
+.light.flash-strong {
+  animation: light-flash-strong 220ms ease-out;
+}
+
+@keyframes pad-pulse {
+  from {
+    box-shadow: inset 0 0 0 10px var(--pulse);
+    transform: scale(0.985);
+  }
+  to {
+    box-shadow: inset 0 0 0 0 var(--pulse);
+    transform: scale(1);
+  }
+}
+
+@keyframes light-flash {
+  from {
+    background: var(--pulse);
+    border-color: var(--pulse);
+  }
+}
+
+@keyframes light-flash-strong {
+  from {
+    background: var(--pulse);
+    border-color: var(--text);
+    transform: scale(1.5);
+  }
+}
+
+/* Reduced motion keeps the flash, which carries the beat, and drops movement. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes pad-pulse {
+    from {
+      box-shadow: inset 0 0 0 10px var(--pulse);
+    }
+    to {
+      box-shadow: inset 0 0 0 0 var(--pulse);
+    }
+  }
+
+  @keyframes light-flash-strong {
+    from {
+      background: var(--pulse);
+      border-color: var(--text);
+    }
+  }
+}
+
+/* ----- Results ----- */
+
+.verdict {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.verdict.large {
+  font-size: 1.6rem;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.verdict.pass {
+  color: var(--pass);
+}
+
+.verdict.fail {
+  color: var(--fail);
+}
+
+.scores,
+.facts {
+  margin: 0.75rem 0;
+}
+
+.scores > div,
+.facts > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 0.5rem;
+  padding: 0.45rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.scores dt,
+.facts dt {
+  color: var(--muted);
+}
+
+.scores dd,
+.facts dd {
+  margin: 0;
+}
+
+.chart {
+  margin: 1rem 0 0.5rem;
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart figcaption {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.chart-column {
+  fill: var(--accent);
+}
+
+.chart-value {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.chart-label {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.chart-target {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.handin {
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+}
+
+.link-field {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.activity-list {
+  padding-left: 1.2rem;
+}
+
+.activity-list li {
+  padding: 0.4rem 0;
+}
+
+.debug ul {
+  padding-left: 1.2rem;
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.log {
+  white-space: pre-wrap;
+  font-size: 0.8rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.6rem;
+  min-height: 8rem;
+}

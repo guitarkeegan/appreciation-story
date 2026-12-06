@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- The embedded video refuses to play on a page that sends no referrer. -->
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Video test</title>
+  </head>
+  <body>
+    <main class="activity">
+      <h1>Video test</h1>
+      <div class="song"><div class="song-frame" id="frame"></div></div>
+      <div class="actions">
+        <button class="button primary" id="play" type="button">Play from start</button>
+        <button class="button" id="stop" type="button">Stop</button>
+        <button class="button" id="quiet" type="button">Volume 20%</button>
+      </div>
+      <p>Position: <span id="time">–</span></p>
+      <pre id="log" class="log"></pre>
+    </main>
+    <script type="module" src="/src/pages/video-test.ts"></script>
+  </body>
+</html>
