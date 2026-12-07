@@ -120,7 +120,7 @@ A ruined take stops at once, says why in a few words, and offers another take. T
 | Score | How it is worked out | Shown to the student as |
 | --- | --- | --- |
 | Tempo | Average tempo of the taps made alone, compared with the target | "Right on the tempo you were given" within 2%, "A little under" or "over" within 5%, "Well under" or "over" beyond that |
-| Steadiness | How much each gap differs from the one before it, as a percentage of the student's own average beat. A smooth speed-up is left to the drift score | "Steady" under 4%, "Wobbly" from 4% to 7%, "Inconsistent" above 7% |
+| Steadiness | How much each gap differs from the one before it, as a percentage of the student's own average beat. A smooth speed-up is left to the drift score | "Steady" under 8%, "Wobbly" from 8% to 12%, "Inconsistent" above 12%. Raised from 4% and 7% on Dec 6, 2026, after the instructor's own good take measured 5.2% |
 | Drift | Tempo of the last bar compared with the first | "You sped up 6% by the end", or "You held the tempo to the end" under 2% |
 
 - **Passing:** one take that is within 5% of the target tempo and rated "Steady".

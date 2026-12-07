@@ -37,8 +37,8 @@
     "steadiness": {
       "passKey": "steady",
       "bands": [
-        { "key": "steady", "label": "Steady", "underPct": 4 },
-        { "key": "wobbly", "label": "Wobbly", "underPct": 7 },
+        { "key": "steady", "label": "Steady", "underPct": 8 },
+        { "key": "wobbly", "label": "Wobbly", "underPct": 12 },
         { "key": "inconsistent", "label": "Inconsistent" }
       ]
     },

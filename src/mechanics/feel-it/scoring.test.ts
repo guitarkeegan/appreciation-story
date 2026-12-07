@@ -95,12 +95,12 @@ describe("steadiness", () => {
     expect(steadinessPct(doubled)).toBeCloseTo(steadinessPct(gaps));
   });
 
-  it("is Steady under 4%, Wobbly from 4% to 7%, Inconsistent above 7%", () => {
+  it("is Steady under 8%, Wobbly from 8% to 12%, Inconsistent above 12%", () => {
     expect(steadinessKeyFor(0, rules.steadiness)).toBe("steady");
-    expect(steadinessKeyFor(3.9, rules.steadiness)).toBe("steady");
-    expect(steadinessKeyFor(4, rules.steadiness)).toBe("wobbly");
-    expect(steadinessKeyFor(6.9, rules.steadiness)).toBe("wobbly");
-    expect(steadinessKeyFor(7, rules.steadiness)).toBe("inconsistent");
+    expect(steadinessKeyFor(7.9, rules.steadiness)).toBe("steady");
+    expect(steadinessKeyFor(8, rules.steadiness)).toBe("wobbly");
+    expect(steadinessKeyFor(11.9, rules.steadiness)).toBe("wobbly");
+    expect(steadinessKeyFor(12, rules.steadiness)).toBe("inconsistent");
     expect(steadinessKeyFor(30, rules.steadiness)).toBe("inconsistent");
   });
 });
@@ -130,6 +130,15 @@ describe("bars and drift", () => {
 });
 
 describe("passing", () => {
+  it("passes the instructor's own take from the first play-test", () => {
+    // Tapped on a laptop keyboard on Dec 6, 2026 and judged "totally
+    // acceptable". It measured 5.2%, which the first threshold of 4% failed.
+    const gaps = [463, 466, 476, 443, 468, 497, 424, 449, 461, 426, 464];
+    const score = scoreTake(tapsFrom(gaps), { targetBpm: 130, beatsPerBar: 3, bars: 4 }, rules);
+    expect(score.steadinessPct).toBeCloseTo(5.2, 1);
+    expect(score.passed).toBe(true);
+  });
+
   it("passes a take that is on tempo and steady", () => {
     expect(scoreTake(evenTake(120), take, rules).passed).toBe(true);
     expect(scoreTake(evenTake(125), take, rules).passed).toBe(true);
