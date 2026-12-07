@@ -454,8 +454,8 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
             {heading(() => "Before you start")}
             <For each={lesson.intro}>{(paragraph) => <p>{paragraph}</p>}</For>
             <p>
-              You will tap {needed} beats on your own: {take.bars} bars of {take.beatsPerBar}. Tap with the
-              space bar, any letter key, or the tap pad.
+              You will tap {needed} beats on your own: {take.bars} bars of {take.beatsPerBar}. Tap with
+              any letter key, or the tap pad.
             </p>
             {startButtons(false)}
             <Show when={videoStatus() !== "failed"}>

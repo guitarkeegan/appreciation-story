@@ -65,7 +65,7 @@ Five pieces are shared by every activity. Build each one inside milestone 1 or 2
 
 ### Tap input
 
-- **Sources:** the space bar or any letter key, a mouse click, and a large touch pad on phones.
+- **Sources:** the space bar or any letter key, a mouse click, and a large touch pad on phones. Instructions on screen name only the letter keys and the tap pad: the space bar still works, but the instructor found it less accurate (Dec 6, 2026).
 - **Timing:** use the event's own time stamp, not the time the handler runs.
 - **Noise:** ignore key auto-repeat and any second tap within 100 ms.
 - **Feedback:** each tap gives an immediate visual pulse and a short click sound.
@@ -264,7 +264,7 @@ Things to test on real devices, not only in a desktop browser:
 
 Observations from playing, recorded so they can be checked later. None has changed the build yet.
 
-- **Dec 6, 2026, instructor, laptop keyboard:** tapping felt more accurate with the letter keys than with the space bar. Not yet measured. If it holds up, compare steadiness for the two over several takes, and consider telling students which to use.
+- **Dec 6, 2026, instructor, laptop keyboard:** tapping felt more accurate with the letter keys than with the space bar. Not measured. The instructions now tell students to use a letter key.
 - **Dec 6, 2026, instructor:** every take tapped alone came out faster than the 121 heard, by 1% to 8%. People may tend to speed up once the music stops.
 
 ## Out of scope
