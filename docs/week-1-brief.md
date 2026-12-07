@@ -130,7 +130,7 @@ A ruined take stops at once, says why in a few words, and offers another take. T
 **Details**
 
 - **Song:** "Lucy in the Sky with Diamonds", the 2009 remaster, from the label's official upload (video `naoknj1ebqI`). The opening is in 3/4 until about 0:50. The student may tap from the start, and the music stops at 0:06, the end of the four-bar introduction (changed from 0:27 on Dec 6, 2026: six seconds is enough to find the tempo). The stop time needs tuning by ear.
-- **Target tempo:** 130 beats per minute, a placeholder until the instructor calibrates it against the recording. Sources give 124 to 132.
+- **Target tempo:** 131 beats per minute, set by the instructor on Dec 6, 2026 from one take tapped after the song (it averaged 131.0). Sources give 124 to 132. Worth confirming over several takes.
 - **Scoring basis:** only the gaps between the taps made alone are used. No tap is compared with a clock or with the recording, so device delay does not affect the score.
 - **Click track:** the student can choose a click track in place of the song: 4 bars of clicks at the target tempo, each with a flash, then silence. It is the path for a student who cannot hear the song, and the fallback when the video will not play. The result records which one was used.
 - **Fade:** the music fades over about a second before it stops. iPhones ignore volume changes from a page, so the music is expected to cut off there.
@@ -280,7 +280,7 @@ The agent should ask for these when a milestone needs them, and use marked place
 
 | Needed for | Item |
 | --- | --- |
-| Milestone 1 | The target tempo for activity 1. Starting value 130; the instructor calibrates it in debug mode |
+| Milestone 1 | The target tempo for activity 1. Answered: 131 |
 | Milestone 1 | A hosting account, and whether the code lives in a public repository. Answered: GitHub Pages, public repository |
 | Milestone 2 | A Canvas test assignment to submit a result link to |
 | Milestone 3 | The video for each song, confirmed as allowing embedding |

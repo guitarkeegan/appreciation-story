@@ -29,7 +29,6 @@ export interface FeelItLesson {
   };
   take: {
     targetBpm: number;
-    targetBpmIsPlaceholder?: boolean;
     beatsPerBar: number;
     bars: number;
     /** Length of the click-track lead-in used when the song is not. */

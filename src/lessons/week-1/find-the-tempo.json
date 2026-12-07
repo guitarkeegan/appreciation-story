@@ -16,8 +16,7 @@
     "fadeMs": 1200
   },
   "take": {
-    "targetBpm": 130,
-    "targetBpmIsPlaceholder": true,
+    "targetBpm": 131,
     "beatsPerBar": 3,
     "bars": 4,
     "clickBars": 4
