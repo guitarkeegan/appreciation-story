@@ -11,8 +11,8 @@
     "id": "naoknj1ebqI",
     "title": "Lucy in the Sky with Diamonds (Remastered 2009)",
     "startSec": 0,
-    "cueSec": 6,
-    "stopSec": 27,
+    "cueSec": 0,
+    "stopSec": 6,
     "fadeMs": 1200
   },
   "take": {

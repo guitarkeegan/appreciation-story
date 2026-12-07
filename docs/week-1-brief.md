@@ -105,7 +105,7 @@ The student finds the tempo of a song by tapping along with its opening, then ho
 
 1. **Start.** A short introduction, a "Start take" button and a "Practice first" button.
 2. **Practice, optional.** The same lead-in as the take, with nothing scored.
-3. **The take.** The song plays from the start in the embedded video. A cue tells the student when to start tapping. At the stop time the music fades and stops, and the student taps 12 more beats alone, which is 4 bars of 3. A bar counter advances every three taps.
+3. **The take.** The song plays from the start in the embedded video and the student taps along. At the stop time the music fades and stops, and the student taps 12 more beats alone, which is 4 bars of 3. A bar counter advances every three taps.
 4. **Result.** A chart of the student's tempo in each bar against the target, the scores in words, passed or not, and the results link.
 
 **Rules for a ruined take**
@@ -129,7 +129,7 @@ A ruined take stops at once, says why in a few words, and offers another take. T
 
 **Details**
 
-- **Song:** "Lucy in the Sky with Diamonds", the 2009 remaster, from the label's official upload (video `naoknj1ebqI`). The opening is in 3/4 until about 0:50. The cue to start tapping is at 0:06 and the music stops at 0:27. Both times need tuning by ear.
+- **Song:** "Lucy in the Sky with Diamonds", the 2009 remaster, from the label's official upload (video `naoknj1ebqI`). The opening is in 3/4 until about 0:50. The student may tap from the start, and the music stops at 0:06, the end of the four-bar introduction (changed from 0:27 on Dec 6, 2026: six seconds is enough to find the tempo). The stop time needs tuning by ear.
 - **Target tempo:** 130 beats per minute, a placeholder until the instructor calibrates it against the recording. Sources give 124 to 132.
 - **Scoring basis:** only the gaps between the taps made alone are used. No tap is compared with a clock or with the recording, so device delay does not affect the score.
 - **Click track:** the student can choose a click track in place of the song: 4 bars of clicks at the target tempo, each with a flash, then silence. It is the path for a student who cannot hear the song, and the fallback when the video will not play. The result records which one was used.
