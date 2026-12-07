@@ -139,6 +139,27 @@ describe("passing", () => {
     expect(score.passed).toBe(true);
   });
 
+  it("passes takes that hold the tempo of the song's introduction", () => {
+    // Three takes by the instructor on Dec 6, 2026, tapping from the start of
+    // the song. Tapping along measured about 121 bpm each time. Two of them
+    // failed against the earlier target of 131.
+    const takes = [
+      [510, 471, 489, 492, 504, 502, 476, 454, 474, 478, 513],
+      [497, 490, 488, 488, 466, 461, 490, 444, 488, 453, 484],
+      [477, 508, 498, 465, 513, 497, 486, 474, 488, 506, 492],
+    ];
+    for (const gaps of takes) {
+      expect(scoreTake(tapsFrom(gaps), lesson.take, rules).passed).toBe(true);
+    }
+  });
+
+  it("fails a take rushed on purpose", () => {
+    const gaps = [391, 384, 374, 358, 375, 385, 377, 359, 377, 361, 362];
+    const score = scoreTake(tapsFrom(gaps), lesson.take, rules);
+    expect(score.tempoBand).toBe("far");
+    expect(score.passed).toBe(false);
+  });
+
   it("passes a take that is on tempo and steady", () => {
     expect(scoreTake(evenTake(120), take, rules).passed).toBe(true);
     expect(scoreTake(evenTake(125), take, rules).passed).toBe(true);
