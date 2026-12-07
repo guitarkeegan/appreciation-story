@@ -408,6 +408,20 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
         </Show>
       </header>
 
+      <Show when={options.debug && phase() !== "running"}>
+        <section class="panel debug" aria-label="Debug numbers">
+          <h3>Debug numbers from your last run</h3>
+          <Show when={debugLines().length > 0} fallback={<p>None yet. They appear here after a practice or a take.</p>}>
+            <ul>
+              <For each={debugLines()}>{(line) => <li>{line}</li>}</For>
+            </ul>
+          </Show>
+          <p class="hint">
+            Target {take.targetBpm} bpm, {take.bars} bars of {take.beatsPerBar}, song stops at {song.stopSec}s.
+          </p>
+        </section>
+      </Show>
+
       <section
         class="song"
         aria-label="The song"
@@ -573,17 +587,6 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
         </button>
       </div>
 
-      <Show when={options.debug && debugLines().length > 0 && phase() !== "running"}>
-        <section class="panel debug" aria-label="Debug numbers">
-          <h3>Debug numbers</h3>
-          <ul>
-            <For each={debugLines()}>{(line) => <li>{line}</li>}</For>
-          </ul>
-          <p class="hint">
-            Target {take.targetBpm} bpm, {take.bars} bars of {take.beatsPerBar}, song stops at {song.stopSec}s.
-          </p>
-        </section>
-      </Show>
     </main>
   );
 }
