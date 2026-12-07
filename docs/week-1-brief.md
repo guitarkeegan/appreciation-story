@@ -4,6 +4,18 @@ Dec 6, 2026 · @Keegan
 
 This brief tells a coding agent what to build for week 1 of a free music lessons web app, and in what order. Start with milestone 1 only: one playable activity, "Find the tempo," with a working results link. Background and the other seven weeks are in the [idea log](https://claude.ai/artifact/EXTPkPwTkhsWMmy4FvRW3F); do not build from it.
 
+## Status
+
+Last updated Dec 6, 2026.
+
+- **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop only.
+- **Still to check on real devices:** whether the song starts from the start button on iOS and Android or needs a tap on the video, the fade, sound on an iPhone with the ringer on silent, tap timing on Android, and locking the phone mid-take. `/dev/video/` is a bare test page for the player.
+- **Still to come from the instructor:** the intro text (marked DRAFT on screen), and whether "Find the tempo" is the final name. The name is part of the address, so settle it before students get links.
+- **Open question:** whether the 5% tempo pass mark and the 8% steadiness bar suit non-musicians. Both were tuned on the instructor's takes alone.
+- **Next:** milestone 2, submitting a result link to a Canvas test assignment. It needs that assignment from the instructor.
+
+To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
+
 ## Decisions to confirm
 
 These calls were made while writing the brief. Each stands unless the instructor changes it.
