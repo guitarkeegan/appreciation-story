@@ -123,7 +123,7 @@ A ruined take stops at once, says why in a few words, and offers another take. T
 | Steadiness | How much each gap differs from the one before it, as a percentage of the student's own average beat. A smooth speed-up is left to the drift score | "Steady" under 8%, "Wobbly" from 8% to 12%, "Inconsistent" above 12%. Raised from 4% and 7% on Dec 6, 2026, after the instructor's own good take measured 5.2% |
 | Drift | Tempo of the last bar compared with the first | "You sped up 6% by the end", or "You held the tempo to the end" under 2% |
 
-- **Passing:** one take that is within 5% of the target tempo and rated "Steady".
+- **Passing:** one take that is within 5% of the target tempo and rated "Steady". The instructor confirmed 5% on Dec 6, 2026, knowing that takes 6% to 8% fast then fail. Revisit once non-musicians have played.
 - **Best take:** a passing take beats a failing one, then the steadier take wins. The result records the first completed take and the best.
 - **All of these numbers are starting values** in the lesson data, to be tuned by playing.
 
@@ -259,6 +259,13 @@ Things to test on real devices, not only in a desktop browser:
 - Sound on an iPhone with the ringer switch set to silent.
 - Tap timing on a mid-range Android phone.
 - What happens when the phone locks or the student switches apps during a take.
+
+## Play-test notes
+
+Observations from playing, recorded so they can be checked later. None has changed the build yet.
+
+- **Dec 6, 2026, instructor, laptop keyboard:** tapping felt more accurate with the letter keys than with the space bar. Not yet measured. If it holds up, compare steadiness for the two over several takes, and consider telling students which to use.
+- **Dec 6, 2026, instructor:** every take tapped alone came out faster than the 121 heard, by 1% to 8%. People may tend to speed up once the music stops.
 
 ## Out of scope
 
