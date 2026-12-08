@@ -1,8 +1,8 @@
 /** Entry for every activity address. The lesson is named by the page's own path. */
+import "../styles/index.css";
 import { render } from "@solidjs/web";
 import { findLesson, type FeelItLesson } from "../foundation/lesson";
 import { FeelIt } from "../mechanics/feel-it/FeelIt";
-import "../styles.css";
 
 const base = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search);

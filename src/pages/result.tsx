@@ -1,4 +1,5 @@
 /** The result page: shows whatever result is carried in the address. */
+import "../styles/index.css";
 import { Show } from "solid-js";
 import { render } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
@@ -7,7 +8,7 @@ import { decodeResult, readResultParam, type DecodeFailure, type ResultEnvelope 
 import { ScoreLines, TempoChart } from "../mechanics/feel-it/ResultParts";
 import type { FeelItDetail } from "../mechanics/feel-it/summary";
 import { leadInWords, verdictWords } from "../mechanics/feel-it/words";
-import "../styles.css";
+import styles from "./result.module.css";
 
 const FAILURE_WORDS: Record<DecodeFailure, string> = {
   missing: "This address does not contain a result. Open the full link the student submitted.",
@@ -50,11 +51,11 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; lesson: FeelI
   const bpm = () => props.result.d.bpm;
   const made = () => whenWords(props.result.t);
   return (
-    <main class="activity result-page">
+    <main class="activity">
       <header class="activity-header">
         <p class="eyebrow">Result</p>
         <h1>{props.lesson.title}</h1>
-        <p class="student-name">{props.result.w || "No name on this result"}</p>
+        <p class={styles.studentName}>{props.result.w || "No name on this result"}</p>
       </header>
 
       <p class={["verdict", "large", { pass: best().p === 1, fail: best().p === 0 }]}>

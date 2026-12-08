@@ -1,0 +1,73 @@
+/*
+ * Design tokens: the values the rest of the CSS reuses. Reach for a token
+ * before writing a new colour, space, text size, corner radius or duration.
+ * If nothing fits, add a token here, not a one-off value in a component.
+ */
+
+:root {
+  /* Colours, named by job, not by hue. Each has a dark-mode value below. */
+  --bg: #f6f3ec;
+  --surface: #ffffff;
+  --text: #1c1b19;
+  --muted: #5b5750;
+  --line: #cfc8ba;
+  --accent: #9a3412;
+  --accent-text: #ffffff;
+  --pass: #166534;
+  --fail: #9f1239;
+  --notice-bg: #fdf0c8;
+  --focus: #1d4ed8;
+  --pad: #26221d;
+  --pad-text: #f6f3ec;
+  --pulse: #f59e0b;
+
+  /* Space: margins, padding and gaps. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 3rem;
+
+  /* Text sizes. 1rem is the body size, set in base.css. */
+  --text-xs: 0.8rem;
+  --text-sm: 0.875rem;
+  --text-md: 1.1rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.35rem;
+  --text-2xl: 1.65rem;
+
+  /* Corner radius. */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-round: 50%;
+
+  /* How long beat feedback stays on screen. Changing these changes how tapping feels. */
+  --motion-fast: 140ms;
+  --motion-base: 180ms;
+  --motion-slow: 220ms;
+
+  /* Smallest size of anything tapped: 44px is the accessibility floor. */
+  --target-min: 44px;
+  --target-large: 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171512;
+    --surface: #221f1b;
+    --text: #f2ede3;
+    --muted: #b5ad9f;
+    --line: #4a443b;
+    --accent: #fdba74;
+    --accent-text: #1c1b19;
+    --pass: #86efac;
+    --fail: #fda4af;
+    --notice-bg: #3d3212;
+    --focus: #93c5fd;
+    --pad: #f2ede3;
+    --pad-text: #171512;
+    --pulse: #f59e0b;
+  }
+}

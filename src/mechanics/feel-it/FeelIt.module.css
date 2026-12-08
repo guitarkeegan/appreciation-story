@@ -1,0 +1,165 @@
+/* Styles used only by the "Feel it" mechanic. */
+
+/* ----- A take in progress ----- */
+
+.live {
+  text-align: center;
+}
+
+.status {
+  font-size: var(--text-xl);
+  font-weight: 700;
+}
+
+.counter {
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  min-height: 1.6em;
+}
+
+.stage {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+}
+
+.light {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-round);
+  border: 3px solid var(--line);
+  background: transparent;
+}
+
+.pad {
+  width: 100%;
+  min-height: 34vh;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--pad);
+  color: var(--pad-text);
+  font: inherit;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  /* Taps must register at once: no double-tap zoom, no text selection. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+/*
+ * The tap path adds and removes these three classes by their plain names, so
+ * they are marked global: the script never has to look a name up mid-take.
+ */
+.pad:global(.pulse) {
+  animation: pad-pulse var(--motion-fast) ease-out;
+}
+
+.light:global(.flash) {
+  animation: light-flash var(--motion-base) ease-out;
+}
+
+.light:global(.flash-strong) {
+  animation: light-flash-strong var(--motion-slow) ease-out;
+}
+
+@keyframes pad-pulse {
+  from {
+    box-shadow: inset 0 0 0 10px var(--pulse);
+    transform: scale(0.985);
+  }
+  to {
+    box-shadow: inset 0 0 0 0 var(--pulse);
+    transform: scale(1);
+  }
+}
+
+@keyframes light-flash {
+  from {
+    background: var(--pulse);
+    border-color: var(--pulse);
+  }
+}
+
+@keyframes light-flash-strong {
+  from {
+    background: var(--pulse);
+    border-color: var(--text);
+    transform: scale(1.5);
+  }
+}
+
+/* Reduced motion keeps the flash, which carries the beat, and drops movement. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes pad-pulse {
+    from {
+      box-shadow: inset 0 0 0 10px var(--pulse);
+    }
+    to {
+      box-shadow: inset 0 0 0 0 var(--pulse);
+    }
+  }
+
+  @keyframes light-flash-strong {
+    from {
+      background: var(--pulse);
+      border-color: var(--text);
+    }
+  }
+}
+
+/* ----- Handing in ----- */
+
+.handin {
+  border-top: 1px solid var(--line);
+  margin-top: var(--space-4);
+}
+
+.field {
+  display: block;
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.field > span {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+/* At least 16px, or an iPhone zooms the page when the field is focused. */
+.textField {
+  width: 100%;
+  max-width: 24rem;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+
+.linkField {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-2);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+/* ----- Debug mode ----- */
+
+.debug ul {
+  padding-left: var(--space-4);
+  font-family: ui-monospace, Menlo, monospace;
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+}

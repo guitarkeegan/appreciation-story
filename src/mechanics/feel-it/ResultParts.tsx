@@ -4,6 +4,7 @@ import type { JSX } from "@solidjs/web";
 import type { FeelItLesson } from "../../foundation/lesson";
 import type { TakeSummary } from "./summary";
 import { driftWords, steadinessWords, tempoWords } from "./words";
+import styles from "./ResultParts.module.css";
 
 export function ScoreLines(props: {
   take: TakeSummary;
@@ -11,7 +12,7 @@ export function ScoreLines(props: {
   rules: FeelItLesson["scores"];
 }): JSX.Element {
   return (
-    <dl class="scores">
+    <dl class="facts">
       <div>
         <dt>Tempo</dt>
         <dd>{tempoWords(props.take, props.targetBpm)}</dd>
@@ -73,7 +74,7 @@ function describeChart(bars: readonly number[], target: number): string {
 /** Tempo of each bar against the target. Every value is also printed as a number. */
 export function TempoChart(props: { bars: readonly number[]; targetBpm: number }): JSX.Element {
   return (
-    <figure class="chart">
+    <figure class={styles.chart}>
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
@@ -83,24 +84,24 @@ export function TempoChart(props: { bars: readonly number[]; targetBpm: number }
           {(column) => (
             <g>
               <rect
-                class="chart-column"
+                class={styles.column}
                 x={column.x}
                 y={column.y}
                 width={column.width}
                 height={column.height}
                 rx="3"
               />
-              <text class="chart-value" x={column.x + column.width / 2} y={column.valueY} text-anchor="middle">
+              <text class={styles.value} x={column.x + column.width / 2} y={column.valueY} text-anchor="middle">
                 {Math.round(column.bpm)}
               </text>
-              <text class="chart-label" x={column.x + column.width / 2} y={BOTTOM + 18} text-anchor="middle">
+              <text class={styles.label} x={column.x + column.width / 2} y={BOTTOM + 18} text-anchor="middle">
                 {column.label}
               </text>
             </g>
           )}
         </For>
         <line
-          class="chart-target"
+          class={styles.target}
           x1="0"
           x2={WIDTH}
           y1={chartModel(props.bars, props.targetBpm).targetY}

@@ -28,6 +28,7 @@ import {
 } from "./scoring";
 import { summarize, toEnvelope, type LeadIn, type Progress, type TakeSummary } from "./summary";
 import { RUIN_WORDS, verdictWords } from "./words";
+import styles from "./FeelIt.module.css";
 
 type Phase = "ready" | "running" | "practiceDone" | "ruined" | "result";
 type Status = "starting" | "listen" | "along" | "solo";
@@ -419,7 +420,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
       </header>
 
       <Show when={options.debug && phase() !== "running"}>
-        <section class="panel debug" aria-label="Debug numbers">
+        <section class={["panel", styles.debug]} aria-label="Debug numbers">
           <h3>Debug numbers from your last run</h3>
           <Show when={debugLines().length > 0} fallback={<p>None yet. They appear here after a practice or a take.</p>}>
             <ul>
@@ -488,8 +489,8 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
         </Match>
 
         <Match when={phase() === "running"}>
-          <section class="panel live">
-            <p class="status" role="status" aria-live="polite">
+          <section class={["panel", styles.live]}>
+            <p class={styles.status} role="status" aria-live="polite">
               <Switch>
                 <Match when={status() === "starting"}>Starting the song…</Match>
                 <Match when={status() === "listen"}>Listen for the beat…</Match>
@@ -498,7 +499,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
                 <Match when={status() === "solo"}>Keep going on your own</Match>
               </Switch>
             </p>
-            <p class="counter">
+            <p class={styles.counter}>
               <Show
                 when={status() === "solo"}
                 fallback={
@@ -553,16 +554,16 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
               )}
             </Show>
 
-            <div class="handin">
+            <div class={styles.handin}>
               <h3>Hand it in</h3>
               <p>
                 Type your name, then copy your result link and paste it into your Canvas assignment. The link
                 carries your name, your first take and your best take.
               </p>
-              <label class="field">
+              <label class={styles.field}>
                 <span>Your name, as it appears in Canvas</span>
                 <input
-                  class="text-field"
+                  class={styles.textField}
                   type="text"
                   autocomplete="name"
                   autocapitalize="words"
@@ -590,7 +591,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
               </p>
               <Show when={copyState() === "manual"}>
                 <input
-                  class="link-field"
+                  class={styles.linkField}
                   type="text"
                   readonly
                   aria-label="Result link"
@@ -607,9 +608,9 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
         </Match>
       </Switch>
 
-      <div class="stage" hidden={phase() !== "running"}>
-        <div class="light" ref={(element) => (light = element)} aria-hidden="true" hidden={leadIn() !== "click"} />
-        <button class="pad" type="button" ref={(element) => (pad = element)}>
+      <div class={styles.stage} hidden={phase() !== "running"}>
+        <div class={styles.light} ref={(element) => (light = element)} aria-hidden="true" hidden={leadIn() !== "click"} />
+        <button class={styles.pad} type="button" ref={(element) => (pad = element)}>
           Tap
         </button>
       </div>

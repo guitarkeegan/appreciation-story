@@ -1,0 +1,38 @@
+/* The bar-by-bar tempo chart. */
+
+.chart {
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chart figcaption {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.column {
+  fill: var(--accent);
+}
+
+/* Sizes inside the drawing are in the drawing's own units, not screen pixels. */
+.value {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.label {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.target {
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}

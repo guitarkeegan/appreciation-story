@@ -6,7 +6,7 @@ This brief tells a coding agent what to build for week 1 of a free music lessons
 
 ## Status
 
-Last updated Dec 7, 2026.
+Last updated Dec 8, 2026.
 
 - **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop and, for one take each, in Chrome and Safari on an iPhone. A take runs from start to result link on the iPhone.
 - **Checked on the iPhone (Dec 7, 2026):** the song starts from the start button alone, the music cuts off at the stop time instead of fading, as expected, and the tap clicks sound with the ringer on silent.
@@ -37,6 +37,7 @@ These calls were made while writing the brief. Each stands unless the instructor
 | Sound and artwork | Placeholder sounds and simple drawings first. Real recordings and illustrations replace them later | Lets the activities be played and tuned before content is finished |
 | Orchestra playback | The student's line is played inside a synthesized rising cluster, with no other element of the song | The college's open-textbook librarian should review this before the site is public |
 | Hosting and license | GitHub Pages, from a public repository, at `guitarkeegan.github.io/appreciation-story/`. The code gets an open-source license, not yet chosen | Fits "free for any student or teacher". Result links contain the address, so the final address must be settled before students submit any |
+| Styles | Plain CSS with the project's own tokens for colour, space, text size, corner radius and duration, in `src/styles/tokens.css`. Styles used by one component sit in a CSS module beside it. No Tailwind. Screens are built from native HTML elements. Kobalte, a library of accessible unstyled widgets, is held back until a widget needs it (decided Dec 8, 2026) | The site is small enough to own its tokens. Native buttons, fields and links are already accessible, and Kobalte's Solid 2 version was days old with open bugs in its dialog and slider |
 | Tools | TypeScript, Vite, Solid 2 for the screens, Vitest for tests, pnpm, and the browser's own audio system. Tap timing and sound stay in plain TypeScript, outside Solid | Keeps the site static and easy to host, and keeps drawing the screen from delaying a tap |
 
 ## What is being built

@@ -1,0 +1,7 @@
+.activityList {
+  padding-left: var(--space-4);
+}
+
+.activityList li {
+  padding: var(--space-2) 0;
+}

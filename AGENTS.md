@@ -18,6 +18,17 @@ Use pnpm, not npm.
 - Lesson content and every threshold live in `src/lessons/**/*.json`. Mechanics in `src/mechanics/` hold no content.
 - Scoring is pure logic with unit tests, separate from the screen.
 
+## Styles
+
+Plain CSS with project tokens. No Tailwind and no CSS-in-JS.
+
+- `src/styles/tokens.css` holds every colour, space, text size, corner radius and duration. Use a token before writing a value. If nothing fits, add a token there, not a one-off value in a component.
+- `src/styles/base.css` styles bare elements. `src/styles/shared.css` holds classes that more than one screen uses.
+- Styles that one component uses go in a CSS module beside it, such as `FeelIt.module.css`.
+- Every page imports `src/styles/index.css` before anything else, so component styles load after the global ones.
+- Build with native elements first: `<button>`, `<input type="range">`, `<dialog>`, `<details>`, the `popover` attribute. Kobalte (`@kobalte/core` 2.x, built for Solid 2) is not installed. Propose it to Keegan only for a widget native HTML cannot cover, and check that component's open Solid 2 issues first.
+- Extract a shared component, such as a `Button`, when a second mechanic needs it, not before.
+
 ## Solid 2
 
 This is Solid 2, not Solid 1 or React. Before writing components, read these in order:
@@ -25,7 +36,7 @@ This is Solid 2, not Solid 1 or React. Before writing components, read these in 
 1. `node_modules/solid-js/skills/solid-2.0/SKILL.md`: the primer. Three core rules and the Solid 1 habits that no longer exist.
 2. `node_modules/solid-js/CHEATSHEET.md`: the full reference. Check unfamiliar names against it.
 
-When a dev build prints a `[CODE]` warning, look the code up in `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md` and fix the cause. Never suppress a code.
+When a dev build prints a `[CODE]` warning, look the code up in `node_modules/solid-js/skills/reactivity-diagnostics/SKILL.md` and tell Keegan the code, where it comes from and the likely fix. Keegan decides whether to fix it. Do not hide a warning without saying so.
 
 To check reactive behaviour with evidence, use `@solidjs/diagnostics`. See `node_modules/@solidjs/diagnostics/skills/agent-loops/SKILL.md`. `pnpm dev` also serves a diagnostics endpoint and prints its address at startup.
 

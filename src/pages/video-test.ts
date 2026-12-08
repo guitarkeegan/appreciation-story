@@ -2,9 +2,10 @@
  * Bare test of the embedded video on a real device: does it load from the
  * privacy-enhanced address, start from a button, report its position and stop?
  */
+import "../styles/index.css";
+import "./video-test.css";
 import lesson from "../lessons/week-1/find-the-tempo.json";
 import { createVideo, watchUrl, type Video } from "../foundation/video";
-import "../styles.css";
 
 const log = document.getElementById("log")!;
 const say = (line: string) => {

@@ -1,0 +1,162 @@
+/*
+ * Classes used by more than one screen. Each becomes a shared component once
+ * a second mechanic needs it. Styles used by one component live in a CSS
+ * module beside that component.
+ */
+
+/* ----- Page ----- */
+
+.activity {
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+.activity-header h1,
+.activity h1 {
+  font-size: var(--text-2xl);
+  line-height: 1.2;
+  margin: var(--space-2) 0 var(--space-4);
+}
+
+.eyebrow {
+  margin: var(--space-2) 0 0;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--text-xs);
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  margin: var(--space-4) 0;
+}
+
+.panel p {
+  margin: var(--space-2) 0;
+}
+
+.hint {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.notice {
+  background: var(--notice-bg);
+  border-left: 4px solid var(--pulse);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+/* ----- Buttons ----- */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--target-large);
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.link {
+  min-height: var(--target-min);
+  padding: var(--space-2) 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-align: left;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ----- The song ----- */
+
+.song {
+  margin: var(--space-4) 0;
+}
+
+.song-frame {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  background: #000;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.song-frame iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+/* ----- Results ----- */
+
+.verdict {
+  font-size: var(--text-md);
+  font-weight: 700;
+}
+
+.verdict.large {
+  font-size: var(--text-2xl);
+  margin: var(--space-1) 0 var(--space-3);
+}
+
+.verdict.pass {
+  color: var(--pass);
+}
+
+.verdict.fail {
+  color: var(--fail);
+}
+
+.facts {
+  margin: var(--space-3) 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+}

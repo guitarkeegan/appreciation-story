@@ -1,0 +1,4 @@
+/* The global styles, in the order they must load. Import this first in every page. */
+@import "./tokens.css";
+@import "./base.css";
+@import "./shared.css";
