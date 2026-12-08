@@ -1,7 +1,8 @@
 /**
  * Browser storage for convenience data only, such as an unfinished attempt.
- * Never holds personal information. Every call tolerates storage being
- * unavailable, as it is in some private windows.
+ * The one piece of personal information it holds is the name the student
+ * types for their result links, so they type it once. Every call tolerates
+ * storage being unavailable, as it is in some private windows.
  */
 
 const PREFIX = "tape-op:";
@@ -21,4 +22,16 @@ export function saveStored(key: string, value: unknown): void {
   } catch {
     /* storage is a convenience; carry on without it */
   }
+}
+
+const NAME_KEY = "student-name";
+
+/** The name the student last typed on this device, for any activity. */
+export function loadStudentName(): string {
+  const stored = loadStored<unknown>(NAME_KEY);
+  return typeof stored === "string" ? stored : "";
+}
+
+export function saveStudentName(name: string): void {
+  saveStored(NAME_KEY, name);
 }

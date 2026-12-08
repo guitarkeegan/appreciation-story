@@ -6,10 +6,13 @@ This brief tells a coding agent what to build for week 1 of a free music lessons
 
 ## Status
 
-Last updated Dec 6, 2026.
+Last updated Dec 7, 2026.
 
-- **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop only.
-- **Still to check on real devices:** whether the song starts from the start button on iOS and Android or needs a tap on the video, the fade, sound on an iPhone with the ringer on silent, tap timing on Android, and locking the phone mid-take. `/dev/video/` is a bare test page for the player.
+- **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop and, for one take each, in Chrome and Safari on an iPhone. A take runs from start to result link on the iPhone.
+- **Checked on the iPhone (Dec 7, 2026):** the song starts from the start button alone, the music cuts off at the stop time instead of fading, as expected, and the tap clicks sound with the ringer on silent.
+- **Still to check on the iPhone:** whether the song itself plays with the ringer on silent, and locking the phone mid-take.
+- **Still to check in Canvas:** that a pasted results link keeps the part after the `#`, which now holds the whole result. If Canvas drops it, the result has to move back after the `?`.
+- **Android is untested.** The instructor has no Android phone, so someone else has to check that the song starts and that tap timing feels right. `/dev/video/` is a bare test page for the player.
 - **Still to come from the instructor:** the intro text (marked DRAFT on screen), and whether "Find the tempo" is the final name. The name is part of the address, so settle it before students get links.
 - **Open question:** whether the 5% tempo pass mark and the 8% steadiness bar suit non-musicians. Both were tuned on the instructor's takes alone.
 - **Next:** milestone 2, submitting a result link to a Canvas test assignment. It needs that assignment from the instructor.
@@ -29,7 +32,7 @@ These calls were made while writing the brief. Each stands unless the instructor
 | Tape box difficulty | Guided mode first: sections are pre-cut and the student labels them. Open mode, where the student marks the boundaries, comes second | Guided mode is quicker to build and to grade, and proves the embedded video works |
 | Retries and feedback | Unlimited retries. The result records the first score and the best score | Practice is the point, and the instructor can still see the first attempt |
 | Studio tricks | Three separate activities, each with its own link | Matches the one-link-per-activity decision and lets any subset be assigned |
-| Student identity | Results carry no name. Canvas ties a submission to the student | Keeps the no-personal-information rule |
+| Student identity | The student types their name on the finish screen and it travels in the results link, so the result page shows whose it is. The name is not checked (changed Dec 7, 2026: results carried no name before) | An open result page did not say whose it was. The name also shows when a student hands in someone else's link |
 | Copied or faked results | Each result carries a time stamp and a random attempt code, so duplicates are visible. It is not tamper-proof | Acceptable for low-stakes work without a server |
 | Sound and artwork | Placeholder sounds and simple drawings first. Real recordings and illustrations replace them later | Lets the activities be played and tuned before content is finished |
 | Orchestra playback | The student's line is played inside a synthesized rising cluster, with no other element of the song | The college's open-textbook librarian should review this before the site is public |
@@ -61,7 +64,7 @@ Week 1 has one story moment and six activities:
 These rules apply to every activity and are not open to trade-offs.
 
 - **Static site only.** No server, no database, no accounts, no sign-in.
-- **No personal information.** No names, emails, analytics, tracking or cookies. Browser storage may hold only convenience data, such as an unfinished attempt.
+- **No personal information, except the student's name in their own link.** No emails, analytics, tracking or cookies. The name the student types goes into their results link and is remembered in their browser so they type it once. It is never sent to the site's server. Browser storage otherwise holds only convenience data, such as an unfinished attempt.
 - **No microphone or camera.**
 - **No protected recordings in the site.** Commercial music plays only through an embedded official YouTube video. Sounds the app plays or alters are original or out of copyright.
 - **No lyrics from protected songs** anywhere on screen or in the data. Moments in a song are identified by time.
@@ -85,11 +88,12 @@ Five pieces are shared by every activity. Build each one inside milestone 1 or 2
 ### Results link
 
 - **What it is:** when an activity is finished, the app builds a web address that contains the result. Opening it shows a result page. Nothing is stored anywhere else. One shared result page at `/result/` serves every activity.
-- **Contents:** activity ID, content version, scores, number of attempts, a time stamp, and a random attempt code. For creative activities it also holds the creation, so the page can replay it.
+- **Contents:** activity ID, content version, scores, number of attempts, a time stamp, a random attempt code, and the name the student typed. For creative activities it also holds the creation, so the page can replay it.
+- **Address:** the result sits after the `#`, the part of an address a browser does not send to the server, so the name never reaches the host. Links made before Dec 7, 2026 put it after a `?` and still open.
 - **Size:** keep the encoded result under about 2,000 characters.
-- **Result page:** shows the activity name, the scores in plain words, the date and time, and a replay where there is one. It must be readable at a glance by an instructor grading 40 of them.
-- **Honesty:** add a simple checksum to discourage casual editing, and do not describe results as secure.
-- **Submit step:** the finish screen has a "copy result link" button and one line telling the student to paste it into Canvas.
+- **Result page:** shows the activity name, the student's name, the scores in plain words, the date and time, and a replay where there is one. It must be readable at a glance by an instructor grading 40 of them.
+- **Honesty:** add a simple checksum to discourage casual editing, and do not describe results as secure. The checksum covers the name, but the name is whatever the student typed, so do not describe a result as signed or verified.
+- **Submit step:** the finish screen has a name box, a "copy result link" button and one line telling the student to paste the link into Canvas. There is no link until a name is typed. The name is at most 60 characters.
 
 ### Embedded video
 
@@ -146,7 +150,7 @@ A ruined take stops at once, says why in a few words, and offers another take. T
 - **Scoring basis:** only the gaps between the taps made alone are used. No tap is compared with a clock or with the recording, so device delay does not affect the score.
 - **Click track:** the student can choose a click track in place of the song: 4 bars of clicks at the target tempo, each with a flash, then silence. It is the path for a student who cannot hear the song, and the fallback when the video will not play. The result records which one was used.
 - **Fade:** the music fades over about a second before it stops. iPhones ignore volume changes from a page, so the music is expected to cut off there.
-- **Result contents:** target tempo, takes started, the scores of the first and best takes, what the student tapped along with, and the tempo of each bar of the best take so the result page can redraw the chart.
+- **Result contents:** the student's name, target tempo, takes started, the scores of the first and best takes, what the student tapped along with, and the tempo of each bar of the best take so the result page can redraw the chart.
 - **Take count:** kept in browser storage, so reloading the page does not reset it. Ruined and stopped takes count.
 - **Debug mode:** adding `?debug` to the address shows the raw numbers after each take, including the tempo the player tapped while the song was playing, and accepts overrides such as `&bpm=128&stop=26.5&bars=8&steady=5`. Results made in debug mode are marked as test results.
 - **Seeing the beat:** every tap pulses on screen, and the click track flashes.
@@ -278,6 +282,8 @@ Observations from playing, recorded so they can be checked later. None has chang
 
 - **Dec 6, 2026, instructor, laptop keyboard:** tapping felt more accurate with the letter keys than with the space bar. Not measured. The instructions now tell students to use a letter key.
 - **Dec 6, 2026, instructor:** every take tapped alone came out faster than the 121 heard, by 1% to 8%. People may tend to speed up once the music stops.
+- **Dec 7, 2026, instructor, iPhone, Chrome:** one take passed at 125.9 against the target of 121, which is 4.0% over, with steadiness at 2.2%. All four bars were above 121, so the speeding-up shows on a phone too, and this take was one point inside the 5% pass mark.
+- **Dec 7, 2026, instructor, iPhone, Safari:** one take worked. Copying the result link worked, but moving the link from the phone to a laptop was awkward. Students paste into Canvas on the same device, so this may only affect testing. A share button that opens the phone's share sheet would fix it. Not built.
 
 ## Out of scope
 

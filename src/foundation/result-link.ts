@@ -1,6 +1,8 @@
 /**
  * Results link: the whole result travels inside a web address. Nothing is
- * stored anywhere else.
+ * stored anywhere else. The result sits after the "#", the one part of an
+ * address a browser never sends to the server, because it carries the
+ * student's name.
  *
  * The checksum only discourages casual editing. Anyone who reads this file can
  * forge a result, so results must never be described as secure.
@@ -17,6 +19,8 @@ export interface ResultEnvelope<Detail = unknown> {
   k: string;
   /** Number of takes started, including ruined ones. */
   n: number;
+  /** The name the student typed. It is not checked against anything. */
+  w?: string;
   /** Scores and anything else the activity needs to redraw its result. */
   d: Detail;
 }
@@ -76,6 +80,7 @@ export function decodeResult<Detail = unknown>(encoded: string | null): Decoded<
       typeof result.t !== "number" ||
       typeof result.k !== "string" ||
       typeof result.n !== "number" ||
+      (result.w !== undefined && typeof result.w !== "string") ||
       typeof result.d !== "object" ||
       result.d === null
     ) {
@@ -89,11 +94,23 @@ export function decodeResult<Detail = unknown>(encoded: string | null): Decoded<
 
 /** Full address of the result page for a result. */
 export function resultUrl(result: ResultEnvelope, siteRoot: string): string {
-  return `${siteRoot}result/?${PARAM}=${encodeResult(result)}`;
+  return `${siteRoot}result/#${PARAM}=${encodeResult(result)}`;
 }
 
-export function readResultParam(search: string): string | null {
-  return new URLSearchParams(search).get(PARAM);
+/**
+ * Reads the result from an address. Links made before results carried a name
+ * put it after the "?", so that place is still read.
+ */
+export function readResultParam(address: { search: string; hash: string }): string | null {
+  const fromHash = new URLSearchParams(address.hash.replace(/^#/, "")).get(PARAM);
+  return fromHash ?? new URLSearchParams(address.search).get(PARAM);
+}
+
+export const MAX_NAME_LENGTH = 60;
+
+/** A typed name as it goes into a link: single spaces, no ends, a sane length. */
+export function cleanName(typed: string): string {
+  return typed.replace(/\s+/g, " ").trim().slice(0, MAX_NAME_LENGTH).trim();
 }
 
 /** Six characters, avoiding ones that are easy to misread. */

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  cleanName,
   decodeResult,
   encodeResult,
   MAX_ENCODED_LENGTH,
@@ -30,7 +31,40 @@ describe("results link", () => {
   it("survives being put in an address and read back", () => {
     const url = new URL(resultUrl(result, "https://example.org/site/"));
     expect(url.pathname).toBe("/site/result/");
-    expect(decodeResult(readResultParam(url.search))).toEqual({ ok: true, result });
+    expect(decodeResult(readResultParam(url))).toEqual({ ok: true, result });
+  });
+
+  it("keeps the result out of the part of the address sent to the server", () => {
+    const url = new URL(resultUrl({ ...result, w: "Ada Lovelace" }, "https://example.org/site/"));
+    expect(url.search).toBe("");
+    expect(url.hash).toMatch(/^#r=/);
+  });
+
+  it("still reads a link made before results moved after the #", () => {
+    const old = new URL(`https://example.org/site/result/?r=${encodeResult(result)}`);
+    expect(decodeResult(readResultParam(old))).toEqual({ ok: true, result });
+  });
+
+  it("carries the student's name, accents included", () => {
+    const signed = { ...result, w: "Zoë Nguyễn-O'Brien" };
+    expect(decodeResult(encodeResult(signed))).toEqual({ ok: true, result: signed });
+  });
+
+  it("rejects a link whose name was swapped for another", () => {
+    const [format, , sum] = encodeResult({ ...result, w: "Ada Lovelace" }).split(".");
+    const other = encodeResult({ ...result, w: "Someone Else" }).split(".")[1];
+    expect(decodeResult(`${format}.${other}.${sum}`)).toEqual({ ok: false, reason: "checksum" });
+  });
+
+  it("rejects a name that is not text", () => {
+    const odd = encodeResult({ ...result, w: 7 } as unknown as ResultEnvelope);
+    expect(decodeResult(odd)).toEqual({ ok: false, reason: "malformed" });
+  });
+
+  it("tidies a typed name", () => {
+    expect(cleanName("  Ada   Lovelace \n")).toBe("Ada Lovelace");
+    expect(cleanName("   ")).toBe("");
+    expect(cleanName("x".repeat(200))).toHaveLength(60);
   });
 
   it("keeps text outside the basic alphabet intact", () => {
@@ -40,7 +74,7 @@ describe("results link", () => {
 
   it("stays under the size limit for a 24-bar result", () => {
     const bars = Array.from({ length: 24 }, (_, i) => 80 + i / 10);
-    const big = { ...result, d: { bpm: 80, best: { bars }, first: { bars } } };
+    const big = { ...result, w: "é".repeat(60), d: { bpm: 80, best: { bars }, first: { bars } } };
     expect(encodeResult(big).length).toBeLessThan(MAX_ENCODED_LENGTH);
   });
 

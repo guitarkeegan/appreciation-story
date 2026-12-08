@@ -11,8 +11,8 @@ import { createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { playClick, unlockAudio } from "../../foundation/audio";
 import type { FeelItLesson } from "../../foundation/lesson";
-import { newAttemptCode, resultUrl } from "../../foundation/result-link";
-import { loadStored, saveStored } from "../../foundation/storage";
+import { cleanName, MAX_NAME_LENGTH, newAttemptCode, resultUrl } from "../../foundation/result-link";
+import { loadStored, loadStudentName, saveStored, saveStudentName } from "../../foundation/storage";
 import { listenForTaps } from "../../foundation/tap-input";
 import { createVideo, watchUrl, type Video } from "../../foundation/video";
 import { ScoreLines, TempoChart } from "./ResultParts";
@@ -81,6 +81,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
     loadStored<Progress>(storageKey) ?? { code: newAttemptCode(), takes: 0 },
   );
   const [copyState, setCopyState] = createSignal<"idle" | "copied" | "manual">("idle");
+  const [typedName, setTypedName] = createSignal(loadStudentName());
   const [debugLines, setDebugLines] = createSignal<string[]>([]);
 
   // ----- Timing state, kept out of the reactive system -----
@@ -302,9 +303,19 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
 
   // ----- The results link -----
 
+  const name = () => cleanName(typedName());
+
+  /** Empty until the student has typed a name. */
   const link = () => {
-    const envelope = toEnvelope(lesson, progress(), options.debug);
+    const envelope = toEnvelope(lesson, progress(), options.debug, name());
     return envelope ? resultUrl(envelope, options.siteRoot) : "";
+  };
+
+  const typeName = (typed: string) => {
+    setTypedName(typed);
+    saveStudentName(cleanName(typed));
+    // A link copied before this change carries the old name.
+    setCopyState("idle");
   };
 
   const copyLink = async () => {
@@ -546,18 +557,35 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
             <div class="handin">
               <h3>Hand it in</h3>
               <p>
-                Copy your result link and paste it into your Canvas assignment. It carries your first take and
-                your best take.
+                Type your name, then copy your result link and paste it into your Canvas assignment. The link
+                carries your name, your first take and your best take.
               </p>
+              <label class="field">
+                <span>Your name, as it appears in Canvas</span>
+                <input
+                  class="text-field"
+                  type="text"
+                  autocomplete="name"
+                  autocapitalize="words"
+                  spellcheck={false}
+                  maxlength={MAX_NAME_LENGTH}
+                  value={typedName()}
+                  onInput={(event) => typeName(event.currentTarget.value)}
+                />
+              </label>
+              <p class="hint">Your name is kept on this device and in your link, and nowhere else.</p>
               <div class="actions">
-                <button class="button primary" type="button" onClick={copyLink}>
+                <button class="button primary" type="button" disabled={!link()} onClick={copyLink}>
                   Copy result link
                 </button>
-                <a class="button" href={link()} target="_blank" rel="noopener">
-                  See the result page
-                </a>
+                <Show when={link()}>
+                  <a class="button" href={link()} target="_blank" rel="noopener">
+                    See the result page
+                  </a>
+                </Show>
               </div>
               <p class="hint" role="status">
+                <Show when={!link()}>Type your name to get your link.</Show>
                 <Show when={copyState() === "copied"}>Copied. Paste it into Canvas.</Show>
                 <Show when={copyState() === "manual"}>Copying was blocked. Select the link below and copy it.</Show>
               </p>

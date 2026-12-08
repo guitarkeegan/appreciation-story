@@ -47,6 +47,7 @@ function ResultPage(result: ResultEnvelope<FeelItDetail>): JSX.Element {
       <header class="activity-header">
         <p class="eyebrow">Result</p>
         <h1>{lesson.title}</h1>
+        <p class="student-name">{result.w || "No name on this result"}</p>
       </header>
 
       <p class={["verdict", "large", { pass: best.p === 1, fail: best.p === 0 }]}>
@@ -94,7 +95,8 @@ function ResultPage(result: ResultEnvelope<FeelItDetail>): JSX.Element {
 
       <p class="hint">
         The whole result is carried in this page's address and is stored nowhere else. It can show that a link
-        was edited by accident, but it is not secure against deliberate changes. Lesson version {result.c}.
+        was edited by accident, but it is not secure against deliberate changes. The name is whatever the student typed and is not
+        checked. Lesson version {result.c}.
       </p>
       <p>
         <a href={activityUrl(lesson.id)}>Open this activity</a>
@@ -103,7 +105,9 @@ function ResultPage(result: ResultEnvelope<FeelItDetail>): JSX.Element {
   );
 }
 
-const decoded = decodeResult<FeelItDetail>(readResultParam(location.search));
+const decoded = decodeResult<FeelItDetail>(readResultParam(location));
+// Pasting another result link into this tab changes only the part after the #.
+window.addEventListener("hashchange", () => location.reload());
 render(
   () => (decoded.ok ? ResultPage(decoded.result) : Problem(FAILURE_WORDS[decoded.reason])),
   document.getElementById("app")!,

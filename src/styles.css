@@ -378,6 +378,43 @@ h3 {
   margin-top: 1rem;
 }
 
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.field {
+  display: block;
+  margin: 0.75rem 0 0.25rem;
+}
+
+.field > span {
+  display: block;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+/* At least 16px, or an iPhone zooms the page when the field is focused. */
+.text-field {
+  width: 100%;
+  max-width: 24rem;
+  min-height: 44px;
+  padding: 0.5rem 0.6rem;
+  border: 2px solid var(--text);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+
+.student-name {
+  margin: 0.4rem 0 0;
+  font-size: 1.35rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .link-field {
   width: 100%;
   min-height: 44px;

@@ -64,8 +64,9 @@ export function toEnvelope(
   lesson: FeelItLesson,
   progress: Progress,
   debug: boolean,
+  name: string,
 ): ResultEnvelope<FeelItDetail> | undefined {
-  if (!progress.best || !progress.first || !progress.t) return undefined;
+  if (!progress.best || !progress.first || !progress.t || !name) return undefined;
   const { bars: _unused, ...first } = progress.first;
   return {
     a: lesson.id,
@@ -73,6 +74,7 @@ export function toEnvelope(
     t: progress.t,
     k: progress.code,
     n: progress.takes,
+    w: name,
     d: {
       bpm: lesson.take.targetBpm,
       bb: lesson.take.beatsPerBar,
