@@ -77,15 +77,14 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
   const [beatNow, setBeatNow] = createSignal(0);
   const [ruinReason, setRuinReason] = createSignal<RuinReason>("missed");
   const [lastTake, setLastTake] = createSignal<TakeSummary>();
-  const [progress, setProgress] = createSignal<Progress>(
-    loadStored<Progress>(storageKey) ?? { code: newAttemptCode(), takes: 0 },
-  );
+  const startingProgress: Progress = loadStored<Progress>(storageKey) ?? { code: newAttemptCode(), takes: 0 };
+  const [progress, setProgress] = createSignal<Progress>(startingProgress);
   const [copyState, setCopyState] = createSignal<"idle" | "copied" | "manual">("idle");
   const [typedName, setTypedName] = createSignal(loadStudentName());
   const [debugLines, setDebugLines] = createSignal<string[]>([]);
 
   // ----- Timing state, kept out of the reactive system -----
-  let current: Progress = progress();
+  let current: Progress = startingProgress;
   let currentLeadIn: LeadIn = "song";
   let running = false;
   let run: Run | undefined;
@@ -567,7 +566,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
                   type="text"
                   autocomplete="name"
                   autocapitalize="words"
-                  spellcheck={false}
+                  spellcheck="false"
                   maxlength={MAX_NAME_LENGTH}
                   value={typedName()}
                   onInput={(event) => typeName(event.currentTarget.value)}
