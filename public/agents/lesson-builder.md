@@ -37,6 +37,8 @@ If you cannot build a link, give the teacher the JSON itself. The first step of 
 
 No other setting is accepted. A setting the format does not have is reported as a mistake, by name.
 
+Times and percentages may have a fraction, such as `6.5`. A setting that is not required may be left out or given: both make the same lesson.
+
 Rules that span more than one setting:
 
 - video.stopSec must be at least 4 seconds after video.startSec.
@@ -47,7 +49,7 @@ Rules that span more than one setting:
 
 ## Choosing good values
 
-- **Video.** Use the label's or artist's official upload where there is one. An unofficial upload can disappear, and the lesson stops working when it does. The builder tells the teacher at once if a video refuses to be embedded.
+- **Video.** Use the label's or artist's official upload where there is one. If you cannot tell whether an upload is official, say so to the teacher and name the channel, so they can choose. An unofficial upload can disappear, and the lesson stops working when it does. The builder tells the teacher at once if a video refuses to be embedded.
 - **Clip.** A few bars are enough for a student to find the tempo. Choose a stretch with a clear, steady beat, and stop it at the end of a bar.
 - **Tempo.** Set `take.targetBpm` to the tempo of the clip itself, for the beat a listener would tap. Published tempos often describe another part of the song. Give your best estimate, and tell the teacher to measure it on the "Tempo" step: the builder works it out from their taps.
 - **Bars and beats.** One steady tempo per lesson, tapped as an even beat. In 12/8, for example, choose 4 slow beats in a bar or 12 fast ones, and set the tempo to match.
