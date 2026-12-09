@@ -24,6 +24,14 @@ export function saveStored(key: string, value: unknown): void {
   }
 }
 
+export function removeStored(key: string): void {
+  try {
+    localStorage.removeItem(PREFIX + key);
+  } catch {
+    /* nothing was stored, or storage is unavailable */
+  }
+}
+
 const NAME_KEY = "student-name";
 
 /** The name the student last typed on this device, for any activity. */

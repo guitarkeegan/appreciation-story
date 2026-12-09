@@ -224,7 +224,8 @@ Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does n
 - **Moving between steps** is free: any step can be opened at any time. Each step lists what is still to do on it, and "Try it" and "Share" list everything still to fix when the lesson is not ready.
 - **Try-out takes** are counted apart from real ones, so a teacher's practice never adds to a take count.
 - **Devices:** built for a laptop, and nothing breaks on a phone. Tapping uses the tap pad students get.
-- **Unfinished work** is remembered in the browser, so a reload loses nothing.
+- **Unfinished work** is remembered in the browser, so a reload loses nothing. Two pieces of work are kept apart: a lesson started from nothing, and the lesson last opened from a link and changed. Opening a link never replaces a lesson started from nothing, and only looking at a lesson replaces nothing.
+- **A changed lesson** shows a notice at the top of every step and on "Share", with one button to undo the changes and go back to the lesson as it was opened.
 
 **Assignment code**
 
@@ -235,9 +236,10 @@ Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does n
 **Grading page**
 
 - **In:** the teacher's lesson link or assignment code, and any pasted text. The page pulls every results link out of the text.
-- **Out:** one row per result with name, passed or not, tempo, steadiness, takes, time and flags. Flagged rows come first. A button copies the table for a spreadsheet.
-- **Flags:** a different assignment code, the same attempt handed in twice, a link edited by hand, and test results.
-- **Privacy:** it runs in the teacher's browser. Names are never sent anywhere.
+- **Assignment:** the teacher can also give the address of a lesson built into the site. With nothing given, results are listed without checking which assignment they came from.
+- **Out:** one row per result with name, passed or not, tempo, steadiness, takes, time and flags. The tempo and steadiness are those of the best take. Flagged rows come first, the most serious first, then rows are in order of name. Each name opens that result's page. A button copies the table for a spreadsheet.
+- **Flags:** a link that is incomplete, a link changed since it was made or cut short, a lesson that cannot be read, a different assignment code, the same attempt handed in more than once, and test results.
+- **Privacy:** it runs in the teacher's browser. Names are never sent anywhere, and what the teacher pastes is not kept. Only the assignment the teacher gave is remembered for next time.
 
 **Agents**
 

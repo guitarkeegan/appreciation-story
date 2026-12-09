@@ -90,7 +90,10 @@ function repaired(saved: unknown): SavedDraft | undefined {
 /**
  * Chooses what the builder opens with: the lesson in the address, or the
  * unfinished work kept in the browser. Work that was started from the same
- * setup link wins over the link, so a reload loses nothing.
+ * link wins over the link, so a reload loses nothing.
+ *
+ * `saved` is the work kept for a lesson opened from a link when the address
+ * holds one, and the work kept for a lesson started from nothing otherwise.
  */
 export function startFrom(linked: LinkedSpec, encoded: string | null, saved: unknown): BuilderStart {
   const kept = repaired(saved);
@@ -99,7 +102,9 @@ export function startFrom(linked: LinkedSpec, encoded: string | null, saved: unk
     return { draft: draftFromSpec(linked.spec), from: encoded, unreadable: false };
   }
   const unreadable = !linked.ok && linked.reason !== "missing";
-  return { ...(kept ?? { draft: blankDraft() }), unreadable };
+  // Work that belongs to some other link is not opened under this address.
+  const usable = kept && kept.from === undefined ? kept : undefined;
+  return { draft: usable?.draft ?? blankDraft(), unreadable };
 }
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
@@ -194,7 +199,7 @@ export function problemOf(error: FieldError): Problem {
   for (const [field, { label }] of Object.entries(FIELDS)) {
     message = message.replaceAll(field, label.charAt(0).toLowerCase() + label.slice(1));
   }
-  if (error.field === "video.id") message = error.message === "is required" ? "is not chosen yet" : "is not a YouTube link";
+  if (error.field === "video.id") message = error.missing ? "is not chosen yet" : "is not a YouTube link";
   return { step: known?.step ?? "words", words: `${known?.label ?? error.field} ${message}.` };
 }
 

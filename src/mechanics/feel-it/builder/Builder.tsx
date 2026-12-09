@@ -12,7 +12,7 @@ import { createEffect, createMemo, createSignal, createStore, For, Match, onSett
 import type { JSX } from "@solidjs/web";
 import { playClick, unlockAudio } from "../../../foundation/audio";
 import { createUrl, playUrl } from "../../../foundation/lesson-link";
-import { saveStored } from "../../../foundation/storage";
+import { removeStored, saveStored } from "../../../foundation/storage";
 import { listenForTaps } from "../../../foundation/tap-input";
 import { createVideo, type Video } from "../../../foundation/video";
 import { FeelIt } from "../FeelIt";
@@ -33,6 +33,7 @@ import { clockWords } from "../words";
 import {
   blankDraft,
   checkDraft,
+  draftFromSpec,
   measureTempo,
   parseVideoId,
   problemsOf,
@@ -43,9 +44,21 @@ import {
   type SavedDraft,
   type Step,
 } from "./draft";
+import settings from "./builder-settings.json";
 import styles from "./Builder.module.css";
 
-export const BUILDER_STORAGE_KEY = "builder:feel-it";
+/**
+ * Unfinished work is kept in two places, so opening a link never replaces a
+ * lesson that was started from nothing: one for that lesson, and one for the
+ * lesson last opened from a link and changed.
+ */
+const NEW_LESSON_KEY = "builder:feel-it";
+const LINKED_LESSON_KEY = "builder:feel-it:linked";
+
+/** Where unfinished work is kept, for a lesson opened from a link or not. */
+export function builderStorageKey(openedFromLink: boolean): string {
+  return openedFromLink ? LINKED_LESSON_KEY : NEW_LESSON_KEY;
+}
 
 export interface BuilderOptions {
   /** Address of the site's home, used to build the links a teacher shares. */
@@ -67,8 +80,6 @@ const STEP_NAMES: Record<Step, string> = {
 };
 
 const POLL_MS = 40;
-/** A clip is "playing" once the player is inside it, allowing for a seek that lands a little early. */
-const SEEK_SLACK_SEC = 0.5;
 
 /** A link or code with a button that copies it, and the link shown to copy by hand. */
 function CopyRow(props: { label: string; value: string; hint: string }): JSX.Element {
@@ -114,8 +125,8 @@ function CopyRow(props: { label: string; value: string; hint: string }): JSX.Ele
 export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Element {
   // ----- The lesson being built -----
   const [draft, setDraft] = createStore<Draft>({ ...start.draft });
-  /** The setup link this work started from. Cleared by "start a new lesson". */
-  const [from, setFrom] = createSignal(start.from);
+  /** The link this work was opened from, after "l=". */
+  const from = start.from;
   const checked = createMemo(() => checkDraft(draft));
   const problems = createMemo(() => problemsOf(checked()));
   const spec = createMemo<FeelItSpec | undefined>(() => {
@@ -130,12 +141,11 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
     const ready = spec();
     return ready ? specCode(ready) : undefined;
   });
-  /** The code of the lesson as it was shared, when this work started from a setup link. */
-  const sharedCode = createMemo(() => {
-    const linked = specFromLink(from() ?? null);
-    return linked.ok ? specCode(linked.spec) : undefined;
-  });
-  const codeChanged = () => sharedCode() !== undefined && code() !== undefined && code() !== sharedCode();
+  /** The lesson as it was in the link this work was opened from. */
+  const opened = specFromLink(from ?? null);
+  const openedCode = opened.ok ? specCode(opened.spec) : undefined;
+  /** True from the first change, even while the changed lesson is not ready to share. */
+  const changedSinceOpened = () => from !== undefined && link() !== from;
 
   const set = (key: keyof Draft) => (event: FieldEvent) => {
     const value = event.currentTarget.value;
@@ -144,10 +154,17 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
     });
   };
 
-  // Unfinished work is kept in the browser, so a reload loses nothing.
+  // Unfinished work is kept in the browser, so a reload loses nothing. Nothing
+  // is written until the first change, so only looking at a lesson replaces nothing.
+  const asOpened = JSON.stringify({ draft: start.draft, from } satisfies SavedDraft);
+  let touched = false;
   createEffect(
-    () => JSON.stringify({ draft, from: from() } satisfies SavedDraft),
-    (saved) => saveStored(BUILDER_STORAGE_KEY, JSON.parse(saved)),
+    () => JSON.stringify({ draft, from } satisfies SavedDraft),
+    (saved) => {
+      if (!touched && saved === asOpened) return;
+      touched = true;
+      saveStored(builderStorageKey(from !== undefined), JSON.parse(saved));
+    },
   );
 
   // ----- Screen state -----
@@ -156,12 +173,18 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
   const [playing, setPlaying] = createSignal<Playing>("no");
   const [readings, setReadings] = createSignal<number[]>([]);
   const [tapNote, setTapNote] = createSignal("");
+  const [clipNote, setClipNote] = createSignal("");
+  const [blocked, setBlocked] = createSignal(false);
+  /** Counts tries at loading the video, so "try again" loads the same link again. */
+  const [loadTry, setLoadTry] = createSignal(0);
   const [confirmingReset, setConfirmingReset] = createSignal(false);
 
   // ----- The teacher's player, kept out of the reactive system -----
   let video: Video | undefined;
   let videoMount!: HTMLDivElement;
   let pad!: HTMLButtonElement;
+  let tapAlongButton: HTMLButtonElement | undefined;
+  let tryMount: HTMLDivElement | undefined;
   let stepHeading: HTMLHeadingElement | undefined;
   let poll: ReturnType<typeof setInterval> | undefined;
   let tapping = false;
@@ -179,6 +202,7 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
     poll = undefined;
     tapping = false;
     video?.pause();
+    setBlocked(false);
     setPlaying("no");
   };
 
@@ -190,11 +214,12 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
 
   // A new link loads its video at once, so a video that refuses to embed is known on step one.
   createEffect(
-    () => videoId(),
-    (id) => {
+    () => [videoId(), loadTry()] as const,
+    ([id]) => {
       dropVideo();
       setReadings([]);
       setTapNote("");
+      setClipNote("");
       if (!id) {
         videoMount.replaceChildren();
         setVideoStatus("none");
@@ -205,12 +230,14 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
       const fail = () => {
         if (replaced) return;
         dropVideo();
+        videoMount.replaceChildren();
         setVideoStatus("failed");
       };
       createVideo(videoMount, {
         videoId: id,
         title: "The video for this lesson",
         controls: true,
+        onBlocked: () => setBlocked(true),
         onState: (state) => {
           // A click on the video moves keyboard focus into it; bring it back for tapping.
           if (state === "playing" && tapping) pad.focus({ preventScroll: true });
@@ -246,30 +273,47 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
     const player = video;
     const { start, stop } = clip();
     if (!player || !clipReady()) return;
+    const rules = settings.clipPlayer;
     unlockAudio();
     stopClip();
     taps = [];
     setTapNote("");
+    setClipNote("");
     setPlaying(mode);
     player.playFrom(start);
+    const askedAt = performance.now();
     // The player may still report where it was before the seek, so the clip
     // counts as playing only once the player is inside it.
     let inside = false;
     poll = setInterval(() => {
       const state = player.state();
       const position = player.time();
-      if (state === "playing" && position >= start - SEEK_SLACK_SEC && position < stop) {
+      if (state === "playing" && position >= start - rules.seekSlackSec && position < stop) {
         inside = true;
-        tapping = mode === "tapping";
+        setBlocked(false);
       }
+      // Taps count only while the song is sounding, not while it is stalled.
+      tapping = inside && mode === "tapping" && state === "playing";
       if (inside && (position >= stop || state === "ended" || state === "paused")) finishClip(mode);
+      else if (!inside && state === "ended" && performance.now() - askedAt > rules.giveUpStartingAfterMs) {
+        stopClip();
+        setClipNote("The clip did not play. Its start time may be after the end of the video.");
+      }
     }, POLL_MS);
     if (mode === "tapping") setTimeout(() => pad.focus({ preventScroll: true }), 60);
+  };
+
+  /** One button starts a run and stops it, so keyboard focus stays on it throughout. */
+  const toggleClip = (mode: "clip" | "tapping") => {
+    if (playing() === mode) stopClip();
+    else playClip(mode);
   };
 
   const finishClip = (mode: "clip" | "tapping") => {
     stopClip();
     if (mode !== "tapping") return;
+    // The tap pad is about to be hidden, and focus must not be left on it.
+    setTimeout(() => tapAlongButton?.focus(), 60);
     const bpm = measureTempo(taps);
     if (bpm === undefined) {
       setTapNote("Not enough steady taps to measure. Tap on every beat until the clip stops.");
@@ -281,8 +325,8 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
     if (draft.targetBpm.trim() === "") useMeasured(next);
   };
 
-  const useMeasured = (from: readonly number[]) => {
-    const summary = summarizeTempo(from);
+  const useMeasured = (tempos: readonly number[]) => {
+    const summary = summarizeTempo(tempos);
     if (!summary) return;
     setDraft((next) => {
       next.targetBpm = String(summary.bpm);
@@ -311,21 +355,38 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
     stopClip();
     setConfirmingReset(false);
     setStep(next);
-    setTimeout(() => stepHeading?.focus(), 60);
+    // On "Try it" with a ready lesson, the activity's own first heading takes focus.
+    setTimeout(() => {
+      const tryHeading = next === "try" ? tryMount?.querySelector<HTMLElement>("h2") : undefined;
+      (tryHeading ?? stepHeading)?.focus();
+    }, 60);
   };
   const neighbour = (offset: number): Step | undefined => STEPS[STEPS.indexOf(step()) + offset];
   const usesVideo = () => step() === "video" || step() === "clip" || step() === "tempo";
   const stepProblems = () => problems().filter((problem) => problem.step === step());
 
-  const startOver = () => {
-    const blank = blankDraft();
+  const setWholeDraft = (whole: Draft) => {
     setDraft((next) => {
-      Object.assign(next, blank);
+      Object.assign(next, whole);
     });
-    setFrom(undefined);
-    // The setup link is still in the address, and a reload would open it again.
+  };
+
+  /** Throws away the changes made since the lesson was opened from its link. */
+  const backToOpened = () => {
+    if (opened.ok) setWholeDraft(draftFromSpec(opened.spec));
+  };
+
+  const startOver = () => {
+    if (from === undefined) {
+      setWholeDraft(blankDraft());
+      go("video");
+      return;
+    }
+    // A lesson opened from a link is closed, not cleared: the link still holds
+    // it. The builder opens again without the link, on a lesson started from nothing.
+    removeStored(builderStorageKey(true));
     history.replaceState(null, "", location.pathname + location.search);
-    go("video");
+    location.reload();
   };
 
   // ----- Screen -----
@@ -346,6 +407,29 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
       <ul class={["hint", styles.todo]}>
         <For each={stepProblems()}>{(problem) => <li>{problem.words}</li>}</For>
       </ul>
+    </Show>
+  );
+  const changedNotice = () => (
+    <Show when={changedSinceOpened()}>
+      <div class="notice" role="status">
+        <p>
+          You have changed this lesson since it was opened from its link.{" "}
+          <Show when={code()} fallback="When it is ready, it will have a new assignment code and a new student link.">
+            It now has a new assignment code, <strong>{code()}</strong>
+            <Show when={openedCode}>
+              {" "}
+              in place of <strong>{openedCode}</strong>
+            </Show>
+            , and a new student link.
+          </Show>{" "}
+          Students who use the old link will hand in results with the old code.
+        </p>
+        <Show when={opened.ok}>
+          <button class="link" type="button" onClick={backToOpened}>
+            Undo the changes and go back to the lesson as it was opened
+          </button>
+        </Show>
+      </div>
     </Show>
   );
   const notReady = () => (
@@ -376,13 +460,7 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
             The lesson in this link could not be read, so the builder has opened without it.
           </p>
         </Show>
-        <Show when={codeChanged()}>
-          <p class="notice" role="status">
-            You have changed a lesson that was already shared. It now has a new assignment code,{" "}
-            <strong>{code()}</strong>, in place of <strong>{sharedCode()}</strong>, and a new student link. Students
-            who use the old link will hand in results with the old code.
-          </p>
-        </Show>
+        {changedNotice()}
         <nav aria-label="Steps">
           <ol class={styles.steps}>
             <For each={STEPS}>
@@ -409,11 +487,20 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
           <Show when={videoStatus() === "loading"}>
             <p class="hint">Loading the video…</p>
           </Show>
+          <Show when={blocked()}>
+            <p class="notice" role="status">
+              Press play on the video to start it.
+            </p>
+          </Show>
         </section>
         <Show when={usesVideo() && videoStatus() === "failed"}>
           <p class="notice" role="status">
-            This video cannot be played here. It may not exist, or its owner may not allow it to be embedded in
-            other sites. Choose another video.
+            This video cannot be played here. It may not exist, its owner may not allow it to be embedded in other
+            sites, or it may not have loaded.{" "}
+            <button class="link" type="button" onClick={() => setLoadTry((count) => count + 1)}>
+              Try again
+            </button>{" "}
+            or choose another video.
           </p>
         </Show>
 
@@ -490,19 +577,18 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
                 </p>
               </Show>
               <div class="actions">
-                <Show
-                  when={playing() === "clip"}
-                  fallback={
-                    <button class="button primary" type="button" disabled={!clipReady()} onClick={() => playClip("clip")}>
-                      Play the clip
-                    </button>
-                  }
+                <button
+                  class={["button", { primary: playing() !== "clip" }]}
+                  type="button"
+                  disabled={!clipReady()}
+                  onClick={() => toggleClip("clip")}
                 >
-                  <button class="button" type="button" onClick={stopClip}>
-                    Stop
-                  </button>
-                </Show>
+                  {playing() === "clip" ? "Stop" : "Play the clip"}
+                </button>
               </div>
+              <p class="hint" role="status">
+                {clipNote()}
+              </p>
               <p class="hint">
                 The clip must run at least {LIMITS.clipMinSec} seconds. A few bars are enough to find the tempo.
               </p>
@@ -518,24 +604,21 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
                 times: the readings should agree.
               </p>
               <div class="actions">
-                <Show
-                  when={playing() === "tapping"}
-                  fallback={
-                    <button class="button primary" type="button" disabled={!clipReady()} onClick={() => playClip("tapping")}>
-                      Tap along with the clip
-                    </button>
-                  }
+                <button
+                  class={["button", { primary: playing() !== "tapping" }]}
+                  type="button"
+                  disabled={!clipReady()}
+                  ref={(element) => (tapAlongButton = element)}
+                  onClick={() => toggleClip("tapping")}
                 >
-                  <button class="button" type="button" onClick={stopClip}>
-                    Stop
-                  </button>
-                </Show>
+                  {playing() === "tapping" ? "Stop" : "Tap along with the clip"}
+                </button>
               </div>
               <Show when={!clipReady()}>
                 <p class="hint">Choose the video and set the clip first.</p>
               </Show>
               <p class="hint" role="status">
-                {tapNote()}
+                {tapNote() || clipNote()}
               </p>
               <Show when={measured()}>
                 {(summary) => (
@@ -625,8 +708,9 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
                 />
               </label>
               <p class="hint">
-                Leave the intro empty to use the words shown in grey. Students see plain text: links and formatting
-                are not kept. At most {LIMITS.introChars} characters in {LIMITS.introParagraphs} paragraphs.
+                Leave the intro empty to use these words: "{DEFAULTS.intro.join(" ")}" Students see plain text: links
+                and formatting are not kept. At most {LIMITS.introChars} characters in {LIMITS.introParagraphs}{" "}
+                paragraphs.
               </p>
               <Show when={tapsAlone()}>
                 <p>Students tap {tapsAlone()} beats alone.</p>
@@ -686,6 +770,7 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
               <Show when={link()} fallback={notReady()}>
                 {(encoded) => (
                   <>
+                    {changedNotice()}
                     <p>Keep all three of these. Nothing is saved on this site.</p>
                     <CopyRow
                       label="Student link"
@@ -728,19 +813,21 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
       </main>
 
       {/* The real activity, with the lesson as it stands. A changed lesson starts it afresh. */}
-      <Show when={step() === "try" ? link() : undefined} keyed>
-        {(encoded) => {
-          const linked = specFromLink(encoded);
-          if (!linked.ok) return undefined;
-          return FeelIt(specToLesson(linked.spec), {
-            debug: false,
-            test: true,
-            siteRoot: options.siteRoot,
-            notice: "You are trying out your lesson. Results made here are marked as test results.",
-            settings: minimalSpec(linked.spec),
-          });
-        }}
-      </Show>
+      <div ref={(element) => (tryMount = element)}>
+        <Show when={step() === "try" ? link() : undefined} keyed>
+          {(encoded) => {
+            const linked = specFromLink(encoded);
+            if (!linked.ok) return undefined;
+            return FeelIt(specToLesson(linked.spec), {
+              debug: false,
+              test: true,
+              siteRoot: options.siteRoot,
+              notice: "You are trying out your lesson. Results made here are marked as test results.",
+              settings: minimalSpec(linked.spec),
+            });
+          }}
+        </Show>
+      </div>
 
       <footer class={["activity", styles.bottom]}>
         <div class="actions">
@@ -768,9 +855,14 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
               </button>
             }
           >
-            This clears everything typed here.{" "}
+            <Show
+              when={from === undefined}
+              fallback="This closes the lesson and drops any changes you have not shared. Its link still opens it as it was."
+            >
+              This clears everything typed here.
+            </Show>{" "}
             <button class="link" type="button" onClick={startOver}>
-              Clear it and start a new lesson
+              {from === undefined ? "Clear it and start a new lesson" : "Close it and start a new lesson"}
             </button>{" "}
             <button class="link" type="button" onClick={() => setConfirmingReset(false)}>
               Keep this lesson

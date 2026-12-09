@@ -31,6 +31,8 @@ export interface FeelItSpec {
 export interface FieldError {
   field: string;
   message: string;
+  /** The setting was not given at all, as opposed to given wrongly. */
+  missing?: true;
 }
 
 export type SpecResult = { ok: true; spec: FeelItSpec } | { ok: false; errors: FieldError[] };
@@ -59,6 +61,10 @@ class Reader {
     this.errors.push({ field, message });
   }
 
+  missing(field: string): void {
+    this.errors.push({ field, message: "is required", missing: true });
+  }
+
   /** A group of settings. A missing group is read as empty, so defaults apply. */
   group(parent: Fields, key: string, allowed: readonly string[]): Fields {
     const value = parent[key];
@@ -83,7 +89,7 @@ class Reader {
     // Only a missing setting takes the default. A null is a mistake, and is refused below.
     const value = fields[key] === undefined ? options.fallback : fields[key];
     if (value === undefined) {
-      this.fail(field, "is required");
+      this.missing(field);
       return NaN;
     }
     if (typeof value !== "number" || !Number.isFinite(value)) {
@@ -128,7 +134,7 @@ function readIntro(reader: Reader, value: unknown): string[] {
 function readVideo(reader: Reader, body: Fields): FeelItSpec["video"] {
   const video = reader.group(body, "video", ["id", "startSec", "stopSec"]);
   const id = video.id;
-  if (id === undefined) reader.fail("video.id", "is required");
+  if (id === undefined) reader.missing("video.id");
   else if (typeof id !== "string" || !VIDEO_ID.test(id)) {
     reader.fail("video.id", "must be the 11-character ID of a YouTube video");
   }

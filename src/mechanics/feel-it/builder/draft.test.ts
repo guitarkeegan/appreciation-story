@@ -167,6 +167,11 @@ describe("where the builder starts", () => {
     expect(startFrom(linked, encoded, other).draft.title).toBe("Take Five");
   });
 
+  it("does not open work that belongs to a link when the address has none", () => {
+    const linkedWork = { draft: { ...blankDraft(), title: "From a link" }, from: encoded };
+    expect(startFrom(none, null, linkedWork)).toEqual({ draft: blankDraft(), unreadable: false });
+  });
+
   it("says when the address holds a lesson it cannot read", () => {
     expect(startFrom(specFromLink("1.garbage"), "1.garbage", undefined)).toEqual({ draft: blankDraft(), unreadable: true });
   });

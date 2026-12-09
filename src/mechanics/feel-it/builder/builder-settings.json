@@ -3,5 +3,9 @@
     "minGaps": 4,
     "ignoreGapOverMedian": 1.6,
     "ignoreGapUnderMedian": 0.6
+  },
+  "clipPlayer": {
+    "seekSlackSec": 0.5,
+    "giveUpStartingAfterMs": 8000
   }
 }
