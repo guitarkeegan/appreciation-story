@@ -22,6 +22,11 @@ export interface ResultEnvelope<Detail = unknown> {
   n: number;
   /** The name the student typed. It is not checked against anything. */
   w?: string;
+  /**
+   * The settings of a teacher-made lesson, as they sit in its lesson link.
+   * Absent for a lesson built into the site, which is found by its ID.
+   */
+  l?: object;
   /** Scores and anything else the activity needs to redraw its result. */
   d: Detail;
 }
@@ -53,6 +58,26 @@ export function encodeResult(result: ResultEnvelope): string {
   return `${FORMAT}.${body}.${checksum(body)}`;
 }
 
+function isGroup(value: unknown): value is object {
+  return typeof value === "object" && value !== null;
+}
+
+/** Whether a decoded value has every part of a result, with the right types. */
+function isEnvelope(value: unknown): value is ResultEnvelope {
+  if (!isGroup(value)) return false;
+  const result = value as Partial<Record<keyof ResultEnvelope, unknown>>;
+  const required =
+    typeof result.a === "string" &&
+    typeof result.c === "number" &&
+    typeof result.t === "number" &&
+    typeof result.k === "string" &&
+    typeof result.n === "number" &&
+    isGroup(result.d);
+  const optional =
+    (result.w === undefined || typeof result.w === "string") && (result.l === undefined || isGroup(result.l));
+  return required && optional;
+}
+
 export function decodeResult<Detail = unknown>(encoded: string | null): Decoded<Detail> {
   if (!encoded) return { ok: false, reason: "missing" };
   const [format, body, sum, ...extra] = encoded.split(".");
@@ -61,20 +86,9 @@ export function decodeResult<Detail = unknown>(encoded: string | null): Decoded<
   }
   if (checksum(body) !== sum) return { ok: false, reason: "checksum" };
   try {
-    const result = JSON.parse(fromBase64Url(body)) as ResultEnvelope<Detail>;
-    if (
-      typeof result?.a !== "string" ||
-      typeof result.c !== "number" ||
-      typeof result.t !== "number" ||
-      typeof result.k !== "string" ||
-      typeof result.n !== "number" ||
-      (result.w !== undefined && typeof result.w !== "string") ||
-      typeof result.d !== "object" ||
-      result.d === null
-    ) {
-      return { ok: false, reason: "malformed" };
-    }
-    return { ok: true, result };
+    const result: unknown = JSON.parse(fromBase64Url(body));
+    if (!isEnvelope(result)) return { ok: false, reason: "malformed" };
+    return { ok: true, result: result as ResultEnvelope<Detail> };
   } catch {
     return { ok: false, reason: "malformed" };
   }

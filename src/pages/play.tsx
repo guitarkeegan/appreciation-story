@@ -1,11 +1,11 @@
 /** The student page for a teacher-made lesson. The lesson is in the address. */
 import "../styles/index.css";
 import { render } from "@solidjs/web";
-import type { JSX } from "@solidjs/web";
 import { readLessonParam } from "../foundation/lesson-link";
 import { siteRoot, TEACHER_MADE_LINE } from "../foundation/site";
 import { FeelIt } from "../mechanics/feel-it/FeelIt";
-import { specFromLink, specToLesson, type LinkedSpec } from "../mechanics/feel-it/spec";
+import { minimalSpec, specFromLink, specToLesson, type LinkedSpec } from "../mechanics/feel-it/spec";
+import { Problem } from "./Problem";
 
 type Failure = Extract<LinkedSpec, { ok: false }>["reason"];
 
@@ -16,25 +16,19 @@ const FAILURE_WORDS: Record<Failure, string> = {
   invalid: "This lesson link has settings that cannot be played. Ask your teacher for the link again.",
 };
 
-function Problem(props: { message: string }): JSX.Element {
-  return (
-    <main class="activity">
-      <h1>Lesson not shown</h1>
-      <p class="verdict fail">
-        <span aria-hidden="true">✕ </span>
-        {props.message}
-      </p>
-    </main>
-  );
-}
-
 const linked = specFromLink(readLessonParam(location));
 // Pasting another lesson link into this tab changes only the part after the #.
 window.addEventListener("hashchange", () => location.reload());
 
+if (linked.ok) document.title = linked.spec.title;
+
 render(() => {
-  if (!linked.ok) return <Problem message={FAILURE_WORDS[linked.reason]} />;
+  if (!linked.ok) return <Problem heading="Lesson not shown" message={FAILURE_WORDS[linked.reason]} />;
   const lesson = specToLesson(linked.spec);
-  document.title = lesson.title;
-  return FeelIt(lesson, { debug: false, siteRoot: siteRoot(), notice: TEACHER_MADE_LINE });
+  return FeelIt(lesson, {
+    debug: false,
+    siteRoot: siteRoot(),
+    notice: TEACHER_MADE_LINE,
+    settings: minimalSpec(linked.spec),
+  });
 }, document.getElementById("app")!);

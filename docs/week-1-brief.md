@@ -176,7 +176,7 @@ Nothing is stored on a server at any step.
 - **Contents:** the lesson's major version, its mechanic, and only the settings that differ from the defaults.
 - **Two addresses, one format:** `/create/#l=…` opens the builder filled in. `/play/#l=…` is the student page.
 - **Setup link:** the teacher's only saved copy of a lesson. Changing a shared lesson makes a new student link and a new assignment code, and the builder warns before it does.
-- **Size:** a lesson link is roughly 300 to 600 characters. A result that carries its lesson must stay under the 2,000-character limit, so the intro text is capped at about 500 characters. These are estimates until measured.
+- **Size:** the lesson in a link is at most 1,150 characters, measured after encoding. The longest title and intro in plain letters come to 1,114. Accented letters, other scripts and emoji take two to four times the room, so a lesson in those may have to be shorter than the text caps below. A result that carries the longest lesson, with a 60-letter name, measures about 1,860 characters, inside the 2,000 limit (measured Dec 8, 2026).
 
 **Versions**
 
@@ -196,12 +196,15 @@ The lesson format has a version in the usual three parts, such as `1.2.0`.
 | Setting | Limits |
 | --- | --- |
 | Video | A pasted YouTube link |
-| Clip start and stop | The clip runs at least 4 seconds |
+| Clip start and stop | The clip runs at least 4 seconds. If the stop time is past the end of the video, the take goes on when the video ends |
 | Target tempo | 40 to 220 beats per minute. One steady tempo per lesson |
 | Beats per bar | 2 to 16 |
 | Bars tapped alone | 2 to 8, and bars times beats per bar is at most 48 taps |
-| Title and intro text | Plain text with length caps |
-| Advanced: tempo pass mark and steadiness bands | Default to the built-in lesson's values |
+| Title | Plain text, at most 80 characters, with at least one letter or number |
+| Intro text | Plain text, at most 4 paragraphs and 500 characters in all. Left out, it reads: "Listen to the opening of the song and tap along with the beat. When the music stops, keep tapping at the same speed." |
+| Advanced: tempo pass mark | 2% to 20%. Defaults to 5% |
+| Advanced: "Steady" under | 1% to 30%. Defaults to 8% |
+| Advanced: "Wobbly" under | More than "Steady", at most 50%. Defaults to 12% |
 
 Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does not say otherwise starts the clip at 0:00 and has 4 bars of 4 beats.
 

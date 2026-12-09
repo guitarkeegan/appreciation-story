@@ -87,6 +87,9 @@ describe("reading a lesson's settings", () => {
     ["an intro that is not a list", { intro: "Listen." }, "intro"],
     ["a pass mark tighter than right on", { scoring: { passWithinPct: 1 } }, "scoring.passWithinPct"],
     ["a wobbly band under the steady one", { scoring: { steadyUnderPct: 10, wobblyUnderPct: 10 } }, "scoring.wobblyUnderPct"],
+    ["a title with nothing to read", { title: " \u200b " }, "title"],
+    ["a setting given as null", { take: { targetBpm: 100, bars: null } }, "take.bars"],
+    ["text too long for a link once encoded", { intro: ["\u4e2d".repeat(LIMITS.introChars)] }, "intro"],
     ["a setting the format does not have", { take: { targetBpm: 100, swing: true } }, "take.swing"],
     ["another version", { version: 2 }, "version"],
   ])("refuses %s", (_name, change, field) => {
@@ -136,9 +139,16 @@ describe("a lesson in a link", () => {
     expect(specFromLink(link)).toMatchObject({ ok: false, reason: "invalid", errors: [{ field: "take.targetBpm" }] });
   });
 
-  it("stays well inside the length a result link allows, at the longest intro", () => {
-    const spec = read({ ...body, title: "t".repeat(LIMITS.titleChars), intro: ["x".repeat(LIMITS.introChars)] });
-    expect(specToLink(spec).length).toBeLessThan(1000);
+  it("fits the longest title and intro in plain letters, with every setting spelled out", () => {
+    const spec = read({
+      ...body,
+      title: "t".repeat(LIMITS.titleChars),
+      intro: Array.from({ length: LIMITS.introParagraphs }, () => "x".repeat(LIMITS.introChars / LIMITS.introParagraphs)),
+      video: { id: "vmDDOFXSgAs", startSec: 13600.55, stopSec: 13720.55 },
+      take: { targetBpm: 172.55, beatsPerBar: 6, bars: 8 },
+      scoring: { passWithinPct: 7.55, steadyUnderPct: 9.55, wobblyUnderPct: 14.55 },
+    });
+    expect(specToLink(spec).length).toBeLessThanOrEqual(LIMITS.linkChars);
   });
 });
 

@@ -2,6 +2,7 @@
 import "../styles/index.css";
 import { render } from "@solidjs/web";
 import { findLesson, type FeelItLesson } from "../foundation/lesson";
+import { siteRoot } from "../foundation/site";
 import { FeelIt } from "../mechanics/feel-it/FeelIt";
 
 const base = import.meta.env.BASE_URL;
@@ -44,10 +45,7 @@ if (!lesson) {
   document.title = lesson.title;
   render(
     () =>
-      FeelIt(debug ? withOverrides(lesson) : lesson, {
-        debug,
-        siteRoot: new URL(base, location.origin).href,
-      }),
+      FeelIt(debug ? withOverrides(lesson) : lesson, { debug, siteRoot: siteRoot() }),
     root,
   );
 }

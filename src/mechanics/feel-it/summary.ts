@@ -65,6 +65,8 @@ export function toEnvelope(
   progress: Progress,
   debug: boolean,
   name: string,
+  /** For a teacher-made lesson, its settings as they sit in its lesson link. */
+  settings?: object,
 ): ResultEnvelope<FeelItDetail> | undefined {
   if (!progress.best || !progress.first || !progress.t || !name) return undefined;
   const { bars: _unused, ...first } = progress.first;
@@ -75,6 +77,7 @@ export function toEnvelope(
     k: progress.code,
     n: progress.takes,
     w: name,
+    ...(settings ? { l: settings } : {}),
     d: {
       bpm: lesson.take.targetBpm,
       bb: lesson.take.beatsPerBar,

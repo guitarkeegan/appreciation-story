@@ -75,8 +75,11 @@ class Reader {
     }
   }
 
-  number(fields: Fields, key: string, field: string, range: Range, fallback?: number, whole = false): number {
-    const value = fields[key] ?? fallback;
+  /** `field` is the setting's full name, such as "take.bars". Its last part is its key in `fields`. */
+  number(fields: Fields, field: string, range: Range, options: { fallback?: number; whole?: boolean } = {}): number {
+    const key = field.slice(field.lastIndexOf(".") + 1);
+    // Only a missing setting takes the default. A null is a mistake, and is refused below.
+    const value = fields[key] === undefined ? options.fallback : fields[key];
     if (value === undefined) {
       this.fail(field, "is required");
       return NaN;
@@ -85,7 +88,7 @@ class Reader {
       this.fail(field, "must be a number");
       return NaN;
     }
-    if (whole && !Number.isInteger(value)) this.fail(field, "must be a whole number");
+    if (options.whole && !Number.isInteger(value)) this.fail(field, "must be a whole number");
     else if (value < range.min || value > range.max) {
       this.fail(field, `must be between ${range.min} and ${range.max}`);
     }
@@ -94,8 +97,9 @@ class Reader {
 }
 
 function readTitle(reader: Reader, value: unknown): string {
-  if (typeof value !== "string" || tidy(value) === "") {
-    reader.fail("title", "is required");
+  // A title needs something to read: spaces and invisible characters do not count.
+  if (typeof value !== "string" || !/[\p{L}\p{N}]/u.test(value)) {
+    reader.fail("title", "is required, and needs at least one letter or number");
     return "";
   }
   const title = tidy(value);
@@ -126,9 +130,9 @@ function readVideo(reader: Reader, body: Fields): FeelItSpec["video"] {
   else if (typeof id !== "string" || !VIDEO_ID.test(id)) {
     reader.fail("video.id", "must be the 11-character ID of a YouTube video");
   }
-  const seconds = { min: 0, max: LIMITS.videoMaxSec };
-  const startSec = reader.number(video, "startSec", "video.startSec", seconds, DEFAULTS.video.startSec);
-  const stopSec = reader.number(video, "stopSec", "video.stopSec", seconds);
+  const seconds = LIMITS.videoSec;
+  const startSec = reader.number(video, "video.startSec", seconds, { fallback: DEFAULTS.video.startSec });
+  const stopSec = reader.number(video, "video.stopSec", seconds);
   if (stopSec - startSec < LIMITS.clipMinSec) {
     reader.fail("video.stopSec", `must be at least ${LIMITS.clipMinSec} seconds after video.startSec`);
   }
@@ -137,16 +141,12 @@ function readVideo(reader: Reader, body: Fields): FeelItSpec["video"] {
 
 function readTake(reader: Reader, body: Fields): FeelItSpec["take"] {
   const take = reader.group(body, "take", ["targetBpm", "beatsPerBar", "bars"]);
-  const targetBpm = reader.number(take, "targetBpm", "take.targetBpm", LIMITS.targetBpm);
-  const beatsPerBar = reader.number(
-    take,
-    "beatsPerBar",
-    "take.beatsPerBar",
-    LIMITS.beatsPerBar,
-    DEFAULTS.take.beatsPerBar,
-    true,
-  );
-  const bars = reader.number(take, "bars", "take.bars", LIMITS.bars, DEFAULTS.take.bars, true);
+  const targetBpm = reader.number(take, "take.targetBpm", LIMITS.targetBpm);
+  const beatsPerBar = reader.number(take, "take.beatsPerBar", LIMITS.beatsPerBar, {
+    fallback: DEFAULTS.take.beatsPerBar,
+    whole: true,
+  });
+  const bars = reader.number(take, "take.bars", LIMITS.bars, { fallback: DEFAULTS.take.bars, whole: true });
   if (bars * beatsPerBar > LIMITS.scoredTapsMax) {
     reader.fail(
       "take.bars",
@@ -157,19 +157,17 @@ function readTake(reader: Reader, body: Fields): FeelItSpec["take"] {
 }
 
 function readScoring(reader: Reader, body: Fields): FeelItSpec["scoring"] {
-  const keys = ["passWithinPct", "steadyUnderPct", "wobblyUnderPct"] as const;
-  const scoring = reader.group(body, "scoring", keys);
-  const d = DEFAULTS.scoring;
-  const passWithinPct = reader.number(scoring, keys[0], "scoring.passWithinPct", LIMITS.passWithinPct, d.passWithinPct);
-  const steadyUnderPct = reader.number(
-    scoring,
-    keys[1],
-    "scoring.steadyUnderPct",
-    LIMITS.steadyUnderPct,
-    d.steadyUnderPct,
-  );
-  const wobblyRange = { min: 0, max: LIMITS.wobblyUnderPct.max };
-  const wobblyUnderPct = reader.number(scoring, keys[2], "scoring.wobblyUnderPct", wobblyRange, d.wobblyUnderPct);
+  const scoring = reader.group(body, "scoring", ["passWithinPct", "steadyUnderPct", "wobblyUnderPct"]);
+  const defaults = DEFAULTS.scoring;
+  const passWithinPct = reader.number(scoring, "scoring.passWithinPct", LIMITS.passWithinPct, {
+    fallback: defaults.passWithinPct,
+  });
+  const steadyUnderPct = reader.number(scoring, "scoring.steadyUnderPct", LIMITS.steadyUnderPct, {
+    fallback: defaults.steadyUnderPct,
+  });
+  const wobblyUnderPct = reader.number(scoring, "scoring.wobblyUnderPct", LIMITS.wobblyUnderPct, {
+    fallback: defaults.wobblyUnderPct,
+  });
   if (wobblyUnderPct <= steadyUnderPct) {
     reader.fail("scoring.wobblyUnderPct", "must be more than scoring.steadyUnderPct");
   }
@@ -198,7 +196,21 @@ export function readSpec(body: unknown): SpecResult {
     take: readTake(reader, body),
     scoring: readScoring(reader, body),
   };
-  return reader.errors.length > 0 ? { ok: false, errors: reader.errors } : { ok: true, spec };
+  if (reader.errors.length > 0) return { ok: false, errors: reader.errors };
+  // The caps above count characters. A link counts bytes, and letters outside
+  // the basic Latin alphabet take two to four each, so the link is measured too.
+  if (specToLink(spec).length > LIMITS.linkChars) {
+    return {
+      ok: false,
+      errors: [
+        {
+          field: "intro",
+          message: "and the title are too long to fit in a link. Accented letters, other scripts and emoji take more room",
+        },
+      ],
+    };
+  }
+  return { ok: true, spec };
 }
 
 function sameJson(a: unknown, b: unknown): boolean {

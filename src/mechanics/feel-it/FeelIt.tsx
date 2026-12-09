@@ -54,6 +54,11 @@ export interface FeelItOptions {
   siteRoot: string;
   /** A line shown under the title, such as who made the lesson. */
   notice?: string;
+  /**
+   * For a teacher-made lesson, its settings as they sit in its lesson link.
+   * They travel in the result, so the result shows which lesson it came from.
+   */
+  settings?: object;
 }
 
 /** How long to wait for the song to start before asking for a tap on the video. */
@@ -172,6 +177,9 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
     let reported = -1;
     let reportedAt = 0;
     poll = setInterval(() => {
+      // A stop time past the end of the video: the song is over, so go on.
+      // "Ended" can be left over from the last run until this one has played.
+      if (player.state() === "ended" && reported >= 0) endLeadIn();
       if (player.state() !== "playing") return;
       setBlocked(false);
       const now = performance.now();
@@ -309,7 +317,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
 
   /** Empty until the student has typed a name. */
   const link = () => {
-    const envelope = toEnvelope(lesson, progress(), options.debug, name());
+    const envelope = toEnvelope(lesson, progress(), options.debug, name(), options.settings);
     return envelope ? resultUrl(envelope, options.siteRoot) : "";
   };
 

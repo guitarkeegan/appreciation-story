@@ -38,3 +38,18 @@ export const RUIN_WORDS: Record<RuinReason, string> = {
   doubled: "Two taps landed too close together.",
   left: "You left the page.",
 };
+
+/** A position in a video as minutes and seconds, such as "1:05" or "0:06.5". */
+export function clockWords(seconds: number): string {
+  const tenths = Math.round(seconds * 10);
+  const minutes = Math.floor(tenths / 600);
+  const rest = (tenths % 600) / 10;
+  const whole = Math.floor(rest);
+  const tenth = Math.round((rest - whole) * 10);
+  return `${minutes}:${String(whole).padStart(2, "0")}${tenth ? `.${tenth}` : ""}`;
+}
+
+/** The part of the video the student hears before tapping alone. */
+export function clipWords(video: Pick<FeelItLesson["video"], "startSec" | "stopSec">): string {
+  return `${clockWords(video.startSec)} to ${clockWords(video.stopSec)}`;
+}
