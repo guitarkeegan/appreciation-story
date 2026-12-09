@@ -33,7 +33,7 @@ import {
 } from "./draft";
 import { blankPasted, type Pasted } from "./PasteBox";
 import { ShareStep } from "./ShareStep";
-import { ChangedNotice, FailedSettings, NotReady } from "./StepParts";
+import { ChangedNotice, FailedSettings, NotReady, StepHeading } from "./StepParts";
 import { TeacherVideo } from "./TeacherVideo";
 import { TempoStep } from "./TempoStep";
 import { TryOut } from "./TryOut";
@@ -279,7 +279,7 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
           </Match>
           <Match when={step() === "try"}>
             <section class="panel">
-              <h2 tabindex="-1">Try it</h2>
+              <StepHeading text="Try it" />
               <NotReady problems={problems()} onGo={go} />
             </section>
           </Match>

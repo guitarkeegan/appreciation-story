@@ -5,7 +5,7 @@ import { AGENT_INSTRUCTIONS_PATH, SCHEMA_PATH } from "../schema";
 import { specFromJson, type FieldError } from "../spec";
 import { draftFromBody, draftFromSpec, type Draft } from "./draft";
 import { FailedSettings } from "./StepParts";
-import shared from "./StepParts.module.css";
+import stepStyles from "./StepParts.module.css";
 import styles from "./PasteBox.module.css";
 
 /** What the box holds. The builder keeps it, so it is still there after a visit to another step. */
@@ -47,7 +47,7 @@ export function PasteBox(props: {
   };
 
   return (
-    <details class={shared.advanced}>
+    <details class={stepStyles.advanced}>
       <summary>Have the lesson as JSON? Paste it here</summary>
       <p class="hint">
         For a lesson written by an AI agent or by hand. The format is described in the{" "}

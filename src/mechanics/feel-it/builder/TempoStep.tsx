@@ -12,10 +12,10 @@ import { listenForTaps } from "../../../foundation/tap-input";
 import { LIMITS, TAP_DEBOUNCE_MS } from "../spec";
 import { measureTempo, summarizeTempo } from "../tempo";
 import type { ClipPlayer } from "./clip-player";
-import type { Draft, Problem } from "./draft";
-import { Todo, type DraftProps, type FieldEvent } from "./StepParts";
+import type { Problem } from "./draft";
+import { StepHeading, Todo, typeInto, type DraftProps } from "./StepParts";
 import settings from "./builder-settings.json";
-import shared from "./StepParts.module.css";
+import stepStyles from "./StepParts.module.css";
 import styles from "./TempoStep.module.css";
 
 export function TempoStep(
@@ -42,7 +42,6 @@ export function TempoStep(
   let tapAlongButton!: HTMLButtonElement;
   let taps: number[] = [];
 
-  const type = (key: keyof Draft) => (event: FieldEvent) => props.onField(key, event.currentTarget.value);
   const measured = () => summarizeTempo(props.readings);
 
   const useMeasured = (tempos: readonly number[]) => {
@@ -100,7 +99,7 @@ export function TempoStep(
   return (
     <>
       <section class="panel">
-        <h2 tabindex="-1">Set the tempo</h2>
+        <StepHeading text="Set the tempo" />
         <p>
           Tap along with the clip to measure its tempo. Tap with any letter key, or the tap pad. Do it a few times:
           the readings should agree.
@@ -155,10 +154,10 @@ export function TempoStep(
             type="text"
             inputmode="decimal"
             value={props.draft.targetBpm}
-            onInput={type("targetBpm")}
+            onInput={typeInto(props, "targetBpm")}
           />
         </label>
-        <div class={shared.row}>
+        <div class={stepStyles.row}>
           <label class="field">
             <span>Beats in a bar</span>
             <input
@@ -166,12 +165,12 @@ export function TempoStep(
               type="text"
               inputmode="numeric"
               value={props.draft.beatsPerBar}
-              onInput={type("beatsPerBar")}
+              onInput={typeInto(props, "beatsPerBar")}
             />
           </label>
           <label class="field">
             <span>Bars tapped alone</span>
-            <input class="text-field short" type="text" inputmode="numeric" value={props.draft.bars} onInput={type("bars")} />
+            <input class="text-field short" type="text" inputmode="numeric" value={props.draft.bars} onInput={typeInto(props, "bars")} />
           </label>
         </div>
         <Show when={props.tapsAlone}>

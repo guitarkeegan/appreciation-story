@@ -2,9 +2,9 @@
 import { Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { DEFAULTS, LIMITS } from "../spec";
-import type { Draft, Problem } from "./draft";
-import { Todo, type DraftProps, type FieldEvent } from "./StepParts";
-import shared from "./StepParts.module.css";
+import type { Problem } from "./draft";
+import { StepHeading, Todo, typeInto, type DraftProps } from "./StepParts";
+import stepStyles from "./StepParts.module.css";
 
 export function WordsStep(
   props: DraftProps & {
@@ -13,14 +13,13 @@ export function WordsStep(
     problems: readonly Problem[];
   },
 ): JSX.Element {
-  const type = (key: keyof Draft) => (event: FieldEvent) => props.onField(key, event.currentTarget.value);
 
   return (
     <section class="panel">
-      <h2 tabindex="-1">Write the words</h2>
+      <StepHeading text="Write the words" />
       <label class="field">
         <span>Title</span>
-        <input class="text-field" type="text" maxlength={LIMITS.titleChars} value={props.draft.title} onInput={type("title")} />
+        <input class="text-field" type="text" maxlength={LIMITS.titleChars} value={props.draft.title} onInput={typeInto(props, "title")} />
       </label>
       <label class="field">
         <span>Intro, one paragraph per line</span>
@@ -30,7 +29,7 @@ export function WordsStep(
           maxlength={LIMITS.introChars + LIMITS.introParagraphs}
           placeholder={DEFAULTS.intro.join("\n")}
           value={props.draft.intro}
-          onInput={type("intro")}
+          onInput={typeInto(props, "intro")}
         />
       </label>
       <p class="hint">
@@ -41,7 +40,7 @@ export function WordsStep(
         <p>Students tap {props.tapsAlone} beats alone.</p>
       </Show>
 
-      <details class={shared.advanced}>
+      <details class={stepStyles.advanced}>
         <summary>Advanced: how a take is passed</summary>
         <p class="hint">
           These start at the values of this site's own lesson. A take passes when its tempo is within the pass mark
@@ -54,7 +53,7 @@ export function WordsStep(
             type="text"
             inputmode="decimal"
             value={props.draft.passWithinPct}
-            onInput={type("passWithinPct")}
+            onInput={typeInto(props, "passWithinPct")}
           />
         </label>
         <label class="field">
@@ -64,7 +63,7 @@ export function WordsStep(
             type="text"
             inputmode="decimal"
             value={props.draft.steadyUnderPct}
-            onInput={type("steadyUnderPct")}
+            onInput={typeInto(props, "steadyUnderPct")}
           />
         </label>
         <label class="field">
@@ -74,7 +73,7 @@ export function WordsStep(
             type="text"
             inputmode="decimal"
             value={props.draft.wobblyUnderPct}
-            onInput={type("wobblyUnderPct")}
+            onInput={typeInto(props, "wobblyUnderPct")}
           />
         </label>
       </details>

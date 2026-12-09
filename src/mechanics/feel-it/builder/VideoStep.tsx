@@ -3,7 +3,7 @@ import { Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import type { Draft, Problem } from "./draft";
 import { PasteBox, type Pasted } from "./PasteBox";
-import { Todo, type DraftProps, type FieldEvent } from "./StepParts";
+import { StepHeading, Todo, typeInto, type DraftProps } from "./StepParts";
 
 export function VideoStep(
   props: DraftProps & {
@@ -18,7 +18,7 @@ export function VideoStep(
 ): JSX.Element {
   return (
     <section class="panel">
-      <h2 tabindex="-1">Choose the video</h2>
+      <StepHeading text="Choose the video" />
       <label class="field">
         <span>YouTube link</span>
         <input
@@ -29,7 +29,7 @@ export function VideoStep(
           spellcheck="false"
           placeholder="https://www.youtube.com/watch?v=…"
           value={props.draft.video}
-          onInput={(event: FieldEvent) => props.onField("video", event.currentTarget.value)}
+          onInput={typeInto(props, "video")}
         />
       </label>
       <p class="hint">

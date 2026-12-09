@@ -14,6 +14,19 @@ export interface DraftProps {
   onField: (key: keyof Draft, value: string) => void;
 }
 
+/** The handler for typing in the field that holds one of the draft's settings. */
+export function typeInto(props: DraftProps, key: keyof Draft): (event: FieldEvent) => void {
+  return (event) => props.onField(key, event.currentTarget.value);
+}
+
+/**
+ * The heading of a step. Every step starts with one, because the builder moves
+ * keyboard focus to it when the step opens.
+ */
+export function StepHeading(props: { text: string }): JSX.Element {
+  return <h2 tabindex="-1">{props.text}</h2>;
+}
+
 /** Settings that failed their checks, each under the name the JSON gives it. */
 export function FailedSettings(props: { errors: readonly FieldError[] }): JSX.Element {
   return (

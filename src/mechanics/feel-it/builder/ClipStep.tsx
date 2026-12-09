@@ -4,9 +4,9 @@ import type { JSX } from "@solidjs/web";
 import { LIMITS } from "../spec";
 import { clockWords } from "../words";
 import type { ClipPlayer } from "./clip-player";
-import type { Draft, Problem } from "./draft";
-import { Todo, type DraftProps, type FieldEvent } from "./StepParts";
-import shared from "./StepParts.module.css";
+import type { Problem } from "./draft";
+import { StepHeading, Todo, typeInto, type DraftProps } from "./StepParts";
+import stepStyles from "./StepParts.module.css";
 
 export function ClipStep(
   props: DraftProps & {
@@ -23,7 +23,6 @@ export function ClipStep(
     problems: readonly Problem[];
   },
 ): JSX.Element {
-  const type = (key: keyof Draft) => (event: FieldEvent) => props.onField(key, event.currentTarget.value);
 
   /** Puts the player's current position, to a tenth of a second, in a time field. */
   const mark = (key: "startSec" | "stopSec") => {
@@ -39,13 +38,13 @@ export function ClipStep(
 
   return (
     <section class="panel">
-      <h2 tabindex="-1">Set the clip</h2>
+      <StepHeading text="Set the clip" />
       <p>
         Students hear the video from the start time to the stop time, then keep tapping alone. Play the video, and
         mark each time as it goes by. You can also type a time in minutes and seconds, such as 1:05.
       </p>
-      <div class={shared.row}>
-        <div class={shared.grow}>
+      <div class={stepStyles.row}>
+        <div class={stepStyles.grow}>
           <label class="field">
             <span>Start time</span>
             <input
@@ -54,14 +53,14 @@ export function ClipStep(
               autocomplete="off"
               placeholder="0:00"
               value={props.draft.startSec}
-              onInput={type("startSec")}
+              onInput={typeInto(props, "startSec")}
             />
           </label>
           <button class="button" type="button" disabled={!props.videoReady} onClick={() => mark("startSec")}>
             Mark start
           </button>
         </div>
-        <div class={shared.grow}>
+        <div class={stepStyles.grow}>
           <label class="field">
             <span>Stop time</span>
             <input
@@ -70,7 +69,7 @@ export function ClipStep(
               autocomplete="off"
               placeholder="0:00"
               value={props.draft.stopSec}
-              onInput={type("stopSec")}
+              onInput={typeInto(props, "stopSec")}
             />
           </label>
           <button class="button" type="button" disabled={!props.videoReady} onClick={() => mark("stopSec")}>

@@ -4,7 +4,7 @@ import type { JSX } from "@solidjs/web";
 import { createUrl, playUrl } from "../../../foundation/lesson-link";
 import { CopyRow } from "./CopyRow";
 import type { Problem, Step } from "./draft";
-import { NotReady } from "./StepParts";
+import { NotReady, StepHeading } from "./StepParts";
 import styles from "./ShareStep.module.css";
 
 export function ShareStep(props: {
@@ -20,7 +20,7 @@ export function ShareStep(props: {
 }): JSX.Element {
   return (
     <section class="panel">
-      <h2 tabindex="-1">Share the lesson</h2>
+      <StepHeading text="Share the lesson" />
       <Show when={props.link} fallback={<NotReady problems={props.problems} onGo={props.onGo} />}>
         {(encoded) => (
           <>
