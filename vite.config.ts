@@ -59,6 +59,7 @@ export default defineConfig({
         result: resolve(root, "result/index.html"),
         play: resolve(root, "play/index.html"),
         create: resolve(root, "create/index.html"),
+        grade: resolve(root, "grade/index.html"),
         videoTest: resolve(root, "dev/video/index.html"),
       },
     },

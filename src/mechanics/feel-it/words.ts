@@ -25,7 +25,7 @@ export function driftWords(take: TakeSummary, rules: FeelItLesson["scores"]["dri
   return `You ${take.d > 0 ? "sped up" : "slowed down"} ${whole(take.d)}% by the end`;
 }
 
-export function verdictWords(take: TakeSummary): string {
+export function verdictWords(take: Pick<TakeSummary, "p">): string {
   return take.p ? "Passed" : "Not passed yet";
 }
 

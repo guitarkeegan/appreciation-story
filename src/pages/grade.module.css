@@ -1,0 +1,59 @@
+/* The grading page is a table, so it is wider than an activity. */
+.wide {
+  max-width: 72rem;
+}
+
+.paste {
+  min-height: 9rem;
+  font-size: var(--text-sm);
+}
+
+/* A wide table scrolls sideways inside its own box, not the whole page. */
+.scroll {
+  overflow-x: auto;
+  margin: var(--space-3) 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding: var(--space-3);
+  text-align: left;
+  font-weight: 700;
+}
+
+.table th,
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* A flagged row is marked by its words and a bar, not by colour alone. */
+.flagged {
+  box-shadow: inset 4px 0 0 var(--fail);
+}
+
+.flags {
+  color: var(--fail);
+  font-weight: 700;
+}
+
+.code {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+}

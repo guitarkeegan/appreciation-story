@@ -25,6 +25,9 @@ render(
         <li>
           <a href={`${import.meta.env.BASE_URL}create/`}>Make your own lesson</a>
         </li>
+        <li>
+          <a href={`${import.meta.env.BASE_URL}grade/`}>Grade results</a>
+        </li>
       </ul>
     </main>
   ),
