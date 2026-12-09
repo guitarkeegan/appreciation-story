@@ -11,11 +11,11 @@ Last updated Dec 8, 2026.
 - **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop and, for one take each, in Chrome and Safari on an iPhone. A take runs from start to result link on the iPhone.
 - **Checked on the iPhone (Dec 7, 2026):** the song starts from the start button alone, the music cuts off at the stop time instead of fading, as expected, and the tap clicks sound with the ringer on silent.
 - **Still to check on the iPhone:** whether the song itself plays with the ringer on silent, and locking the phone mid-take.
-- **Still to check in Canvas:** that a pasted results link keeps the part after the `#`, which now holds the whole result. If Canvas drops it, the result has to move back after the `?`.
+- **Still to check in Canvas:** one real submission of a results link. Pasting a link into the Canvas text editor keeps the part after the `#`, because the link is plain text there. Two things are unknown: whether Canvas limits the length of a link, and whether the "Website URL" submission type, where Canvas stores the address itself, keeps the `#`. Neither blocks other work (reworded Dec 8, 2026).
 - **Android is untested.** The instructor has no Android phone, so someone else has to check that the song starts and that tap timing feels right. `/dev/video/` is a bare test page for the player.
 - **Still to come from the instructor:** the intro text (marked DRAFT on screen), and whether "Find the tempo" is the final name. The name is part of the address, so settle it before students get links.
 - **Open question:** whether the 5% tempo pass mark and the 8% steadiness bar suit non-musicians. Both were tuned on the instructor's takes alone.
-- **Next:** milestone 2, submitting a result link to a Canvas test assignment. It needs that assignment from the instructor.
+- **Next:** the lesson builder, described in its own section below (decided Dec 8, 2026). Milestone 2, submitting a result link to a Canvas test assignment, follows when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
 
@@ -33,7 +33,8 @@ These calls were made while writing the brief. Each stands unless the instructor
 | Retries and feedback | Unlimited retries. The result records the first score and the best score | Practice is the point, and the instructor can still see the first attempt |
 | Studio tricks | Three separate activities, each with its own link | Matches the one-link-per-activity decision and lets any subset be assigned |
 | Student identity | The student types their name on the finish screen and it travels in the results link, so the result page shows whose it is. The name is not checked (changed Dec 7, 2026: results carried no name before) | An open result page did not say whose it was. The name also shows when a student hands in someone else's link |
-| Copied or faked results | Each result carries a time stamp and a random attempt code, so duplicates are visible. It is not tamper-proof | Acceptable for low-stakes work without a server |
+| Copied or faked results | Each result carries a time stamp and a random attempt code, so duplicates are visible. It also carries the lesson's settings, and shows an assignment code worked out from them, so a result from a changed lesson is visible (added Dec 8, 2026). It is not tamper-proof | Acceptable for low-stakes work without a server |
+| Lessons made by other teachers | Anyone can build a "Feel it" lesson with the lesson builder. The lesson travels inside its link, as a result does (decided Dec 8, 2026) | Keeps the site static, and lets a teacher or an AI agent make a lesson with no account |
 | Sound and artwork | Placeholder sounds and simple drawings first. Real recordings and illustrations replace them later | Lets the activities be played and tuned before content is finished |
 | Orchestra playback | The student's line is played inside a synthesized rising cluster, with no other element of the song | The college's open-textbook librarian should review this before the site is public |
 | Hosting and license | GitHub Pages, from a public repository, at `guitarkeegan.github.io/appreciation-story/`. The code gets an open-source license, not yet chosen | Fits "free for any student or teacher". Result links contain the address, so the final address must be settled before students submit any |
@@ -107,7 +108,7 @@ Five pieces are shared by every activity. Build each one inside milestone 1 or 2
 
 - **Content lives in data files,** one per activity: title, story text, video ID, answer key, and every threshold.
 - **Mechanics hold no content.** A new lesson on an existing mechanic is a new data file and no new code.
-- **Why it matters:** the instructor, and later other teachers, will author lessons. Do not build an authoring screen yet, but do not make one harder to add.
+- **Why it matters:** the instructor and other teachers author lessons. The lesson builder, below, is the authoring screen for "Feel it" lessons.
 
 ### Scoring and tests
 
@@ -155,6 +156,92 @@ A ruined take stops at once, says why in a few words, and offers another take. T
 - **Take count:** kept in browser storage, so reloading the page does not reset it. Ruined and stopped takes count.
 - **Debug mode:** adding `?debug` to the address shows the raw numbers after each take, including the tempo the player tapped while the song was playing, and accepts overrides such as `&bpm=128&stop=26.5&bars=8&steady=5`. Results made in debug mode are marked as test results.
 - **Seeing the beat:** every tap pulses on screen, and the click track flashes.
+
+## Lesson builder
+
+Any teacher can make their own "Feel it" lesson: pick a YouTube video, set the clip and the tempo, test it, and share a link with students. An AI agent can prepare a lesson for a teacher to review. Decided Dec 8, 2026. It covers the "Feel it" mechanic only. The tape box author mode in milestone 7 becomes the second builder and reuses the same link format and student page.
+
+**How a lesson travels**
+
+1. **Create.** A teacher fills in the builder at `/create/`, or opens a link an agent made that fills it in.
+2. **Share.** The builder's last step gives three things to keep: the student link, the setup link and the assignment code.
+3. **Play.** The student link opens `/play/` with the lesson after the `#`. The student plays under those settings.
+4. **Result.** The results link carries the lesson's settings beside the scores, the name and the attempt code.
+5. **Grade.** The result page and the grading page each work out the assignment code again from the settings in the result.
+
+Nothing is stored on a server at any step.
+
+**Lesson link**
+
+- **Contents:** the lesson's major version, its mechanic, and only the settings that differ from the defaults.
+- **Two addresses, one format:** `/create/#l=…` opens the builder filled in. `/play/#l=…` is the student page.
+- **Setup link:** the teacher's only saved copy of a lesson. Changing a shared lesson makes a new student link and a new assignment code, and the builder warns before it does.
+- **Size:** a lesson link is roughly 300 to 600 characters. A result that carries its lesson must stay under the 2,000-character limit, so the intro text is capped at about 500 characters. These are estimates until measured.
+
+**Versions**
+
+The lesson format has a version in the usual three parts, such as `1.2.0`.
+
+| Part | Changes when | Effect on links already shared |
+| --- | --- | --- |
+| Major | A default or a scoring rule changes, so an old link would be read or scored differently | Old links keep running under their own major version, for good |
+| Minor | A new optional setting is added | None |
+| Patch | A fix or wording change that touches no lesson | None |
+
+- **In the link:** the major number only. The full version is shown in the schema file, the agent instructions and the builder's footer.
+- **Frozen defaults:** the defaults for a major version never change, because a link leaves out every setting that matches them.
+
+**What a teacher can set**
+
+| Setting | Limits |
+| --- | --- |
+| Video | A pasted YouTube link |
+| Clip start and stop | The clip runs at least 4 seconds |
+| Target tempo | 40 to 220 beats per minute. One steady tempo per lesson |
+| Beats per bar | 2 to 16 |
+| Bars tapped alone | 2 to 8, and bars times beats per bar is at most 48 taps |
+| Title and intro text | Plain text with length caps |
+| Advanced: tempo pass mark and steadiness bands | Default to the built-in lesson's values |
+
+Tap debounce, the ruined-take rules and the fade are fixed.
+
+**Builder steps**
+
+1. **Video.** The teacher pastes a YouTube link. The builder loads it at once and says plainly if the video refuses to embed. There is no search, which would need a private YouTube key. One line warns that an unofficial upload can disappear mid-term.
+2. **Clip.** The teacher plays the video and presses "mark start" and "mark stop". Both can be adjusted by hand.
+3. **Tempo.** The teacher taps along with the clip. The builder shows the measured tempo and the spread across several readings, taken only from taps made while the song plays, because people speed up once it stops. The number can be typed over. The help text says the tempo is the beat the student taps: a teacher using 12/8 picks 4 slow beats per bar or 12 fast ones.
+4. **Words.** Title and intro text. The builder shows the total: "Students tap 24 beats alone."
+5. **Try it.** The teacher plays the take as a student and sees a score. The result is marked as a test result.
+6. **Share.** The student link, the setup link and the assignment code.
+
+- **Devices:** built for a laptop, and nothing breaks on a phone. Tapping uses the tap pad students get.
+- **Unfinished work** is remembered in the browser, so a reload loses nothing.
+
+**Assignment code**
+
+- **What it is:** a short code worked out from the lesson's settings, such as `TEMPO-7KQ4`. Any changed setting gives a different code. The teacher keeps nothing secret.
+- **Where it shows:** on the builder's last step, on every result page with the tempo and clip times, and on the grading page. Built-in lessons get a code the same way.
+- **Limits:** it shows that a result came from a changed lesson. It does not stop someone who reads the source code from forging a whole result. Do not describe it as secure.
+
+**Grading page**
+
+- **In:** the teacher's lesson link or assignment code, and any pasted text. The page pulls every results link out of the text.
+- **Out:** one row per result with name, passed or not, tempo, steadiness, takes, time and flags. Flagged rows come first. A button copies the table for a spreadsheet.
+- **Flags:** a different assignment code, the same attempt handed in twice, a link edited by hand, and test results.
+- **Privacy:** it runs in the teacher's browser. Names are never sent anywhere.
+
+**Agents**
+
+- **Input:** an agent builds a `/create/` link from JSON that fits the lesson schema. The address accepts plain JSON, percent-encoded, as well as the compact form the builder produces. The builder also has a "paste JSON" box.
+- **Published files:** the lesson schema as a JSON Schema file, and a short page of instructions for agents, both at fixed addresses.
+- **Errors:** the builder lists every field that fails the schema, by name.
+- **Review:** an agent's link opens the builder, not the student page, so the teacher checks and tests the lesson before sharing it.
+
+**Guardrails for a public builder**
+
+- **Plain text only:** teacher text shows with no links or formatting.
+- **A fixed line** on every custom lesson and its results: "Made by a teacher with this site's lesson builder. Not part of the course."
+- **Finding it:** the home page links to "Make your own lesson" and "Grade results". The student page of a custom lesson does not link to the builder.
 
 ## Activity 2: Label the tape box
 
@@ -269,6 +356,14 @@ Build in this order and stop after each milestone for the instructor to play it.
 6. **Week 1 is complete.** The opening story moment appears at the start of the first activity. A week 1 page lists the six activities with their links. An accessibility pass is done, and fixes from play-testing are in.
 7. **Tape box open mode and author mode.**
 
+**The lesson builder is built next,** between milestones 1 and 2 (decided Dec 8, 2026). It has no number, so the milestone numbers used elsewhere in this brief still hold. Its slices, in build order:
+
+1. The lesson link format, its frozen defaults and the `/play/` student page.
+2. Results that carry the lesson's settings, and the assignment code on the result page.
+3. The builder at `/create/`.
+4. The grading page.
+5. The published schema, the agent instructions and the "paste JSON" box.
+
 For each milestone, "done" also means: it works by keyboard, it works in portrait on a phone, and every threshold it uses is read from the lesson data.
 
 Things to test on real devices, not only in a desktop browser:
@@ -293,7 +388,8 @@ None of the following is built in week 1. Where noted, the design should avoid m
 - **Weeks 2 to 8.** Their activities reuse these mechanics, so keep content out of the code.
 - **Any server feature:** accounts, a database, saved results, or Canvas gradebook sync.
 - **Collaboration:** building on a classmate's link, and combining students' orchestra parts into a class orchestra. Keep creations inside the results link so this stays possible.
-- **An authoring screen for other teachers.** Author mode for the tape box, in milestone 7, is the only authoring tool for now.
+- **Authoring screens for mechanics other than "Feel it".** The lesson builder covers "Feel it" (changed Dec 8, 2026: no authoring screen for other teachers was planned before). Author mode for the tape box, in milestone 7, is the next one.
+- **Tempo changes inside a lesson,** in the lesson builder. A lesson has one steady tempo and the student taps an even beat.
 - **Scoring taps against a recording,** including following one instrument's rhythm. Tapping along with a song before the scored part, as in activity 1, is in scope because those taps are not scored.
 - **Microphone features,** such as singing with pitch correction.
 - **Recorded or generated voices.** Story text is shown as text. Leave room for an audio clip beside each passage.
