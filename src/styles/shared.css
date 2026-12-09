@@ -161,6 +161,14 @@
   margin: 0;
 }
 
+/* An assignment code or an attempt code: each character must be told apart. */
+.code {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide);
+  white-space: nowrap;
+}
+
 /* ----- Fields ----- */
 
 .field {

@@ -786,7 +786,7 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
                       <p>
                         <strong>Assignment code</strong>
                       </p>
-                      <p class={styles.code}>{code()}</p>
+                      <p class={["code", styles.bigCode]}>{code()}</p>
                       <p class="hint">
                         Every result from this lesson shows this code. A result with a different code came from a
                         lesson with different settings. Changing anything here makes a new code and a new student

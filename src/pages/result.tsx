@@ -7,7 +7,7 @@ import { activityUrl } from "../foundation/lesson";
 import { playUrl } from "../foundation/lesson-link";
 import { decodeResult, readResultParam, type DecodeFailure, type ResultEnvelope } from "../foundation/result-link";
 import { siteRoot, TEACHER_MADE_LINE } from "../foundation/site";
-import { lessonOfResult, type ResultLesson } from "../mechanics/feel-it/result-lesson";
+import { lessonOfResult, targetOfResult, type ResultLesson } from "../mechanics/feel-it/result-lesson";
 import { ScoreLines, TempoChart } from "../mechanics/feel-it/ResultParts";
 import type { FeelItDetail } from "../mechanics/feel-it/summary";
 import { clipWords, leadInWords, verdictWords } from "../mechanics/feel-it/words";
@@ -34,10 +34,8 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
   const lesson = () => props.from.lesson;
   const best = () => props.result.d.best;
   const first = () => props.result.d.first;
-  // A teacher-made result is shown by the settings its code is worked out
-  // from. A built-in one keeps what the take recorded, which debug mode can change.
-  const bpm = () => (props.from.link ? lesson().take.targetBpm : props.result.d.bpm);
-  const beatsPerBar = () => (props.from.link ? lesson().take.beatsPerBar : props.result.d.bb);
+  const bpm = () => targetOfResult(props.result, props.from).bpm;
+  const beatsPerBar = () => targetOfResult(props.result, props.from).beatsPerBar;
   // Debug mode overrides a built-in lesson's settings, so its code would not describe the take.
   const settingsKnown = () => !props.result.d.dbg || Boolean(props.from.link);
   const made = () => whenWords(props.result.t);
@@ -83,7 +81,7 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
         <dl class="facts">
           <div>
             <dt>Assignment code</dt>
-            <dd class={styles.code}>{props.from.code}</dd>
+            <dd class="code">{props.from.code}</dd>
           </div>
           <div>
             <dt>Target tempo</dt>

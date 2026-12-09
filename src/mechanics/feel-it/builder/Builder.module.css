@@ -74,11 +74,8 @@
   border-top: 1px solid var(--line);
 }
 
-.code {
-  font-family: var(--font-mono);
+.bigCode {
   font-size: var(--text-xl);
-  font-weight: 700;
-  letter-spacing: var(--tracking-wide);
 }
 
 .advanced {

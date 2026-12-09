@@ -78,6 +78,20 @@ describe("finding results in pasted text", () => {
     expect(gradeResults([cut], mine)[0]?.flags).toEqual(["damaged"]);
   });
 
+  it("lists a link once when it is straight after itself, as in pasted web-page source", () => {
+    const ada = link({ name: "Ada", attempt: "AAAAAA" });
+    const grace = link({ name: "Grace", attempt: "BBBBBB" });
+    const html = `<a href="${ada}">${ada}</a> <a href="${grace}">${grace}</a>`;
+    expect(findResults(html)).toHaveLength(2);
+    expect(findResults(`${ada}\n${grace}\n${ada}`)).toHaveLength(3);
+  });
+
+  it("is not fooled by another site's address, or by marks around a link", () => {
+    const one = encoded({ name: "Ada", attempt: "AAAAAA" });
+    expect(findResults("https://canvas.example/speed_grader?assignment_id=3&r=12 and ?r=abc")).toEqual([]);
+    expect(findResults(`_${SITE}result/#r=${one}_ (${SITE}result/#r=${one}-)`)).toEqual([one]);
+  });
+
   it("finds nothing in text without results, or with a lesson link", () => {
     expect(findResults("")).toEqual([]);
     expect(findResults(`Here is the lesson: ${playUrl(specToLink(lesson), SITE)}`)).toEqual([]);
@@ -99,6 +113,18 @@ describe("reading which assignment is being graded", () => {
 
   it("works the code out for a lesson built into the site, from its address", () => {
     expect(readAssignment(`${SITE}week-1/find-the-tempo/`)).toEqual({ kind: "code", code: builtInCode(builtIn as FeelItLesson) });
+  });
+
+  it("reads a code or link with marks or spaces around it", () => {
+    const code = specCode(lesson);
+    expect(readAssignment(`"${code}."`)).toEqual(mine);
+    expect(readAssignment(code.replace("-", " - "))).toEqual(mine);
+    expect(readAssignment(`<${playUrl(specToLink(lesson), SITE)}>.`)).toEqual(mine);
+    expect(readAssignment(`(${createUrl(specToLink(lesson), SITE)})`)).toEqual(mine);
+  });
+
+  it("says when a results link was given in place of the lesson link", () => {
+    expect(readAssignment(link({ name: "Ada", attempt: "AAAAAA" }))).toEqual({ kind: "result" });
   });
 
   it("tells nothing given from something it cannot read", () => {
@@ -223,6 +249,11 @@ describe("the table for a spreadsheet", () => {
       "AAAAAA",
       "",
     ]);
+  });
+
+  it("leaves the time blank when a made-up result holds one no calendar does", () => {
+    const forged = encodeResult({ ...result({ name: "Ada", attempt: "AAAAAA" }), t: 1e20 });
+    expect(toSpreadsheet(gradeResults([forged], mine), urlFor).split("\n")[1]?.split("\t")[7]).toBe("");
   });
 
   it("keeps a name from breaking the table or running as a formula", () => {

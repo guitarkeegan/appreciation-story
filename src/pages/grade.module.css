@@ -52,8 +52,3 @@
   color: var(--fail);
   font-weight: 700;
 }
-
-.code {
-  font-family: var(--font-mono);
-  white-space: nowrap;
-}

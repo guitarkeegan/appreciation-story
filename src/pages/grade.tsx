@@ -6,11 +6,12 @@
  * sent anywhere, because it holds students' names.
  */
 import "../styles/index.css";
-import { createMemo, createSignal, For, Show } from "solid-js";
+import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import { render } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
+import { resultUrlOf } from "../foundation/result-link";
 import { siteRoot } from "../foundation/site";
-import { loadStored, saveStored } from "../foundation/storage";
+import { loadStored, removeStored, saveStored } from "../foundation/storage";
 import {
   FLAG_WORDS,
   findResults,
@@ -22,11 +23,14 @@ import {
 import { verdictWords } from "../mechanics/feel-it/words";
 import styles from "./grade.module.css";
 
-/** The lesson link or code is kept for next time. It holds nothing about a student. */
+/**
+ * The assignment code is kept for next time. Only a code that was read is
+ * kept, never the text typed, which could be a student's result pasted by mistake.
+ */
 const ASSIGNMENT_KEY = "grade:assignment";
 
 const root = siteRoot();
-const resultUrlFor = (encoded: string) => `${root}result/#r=${encoded}`;
+const resultUrlFor = (encoded: string) => resultUrlOf(encoded, root);
 
 function madeWords(seconds: number): string {
   return new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
@@ -35,7 +39,7 @@ function madeWords(seconds: number): string {
 function ResultRow(props: { row: Row }): JSX.Element {
   const flags = () => props.row.flags.map((flag) => FLAG_WORDS[flag]).join(". ");
   return (
-    <tr class={{ [styles.flagged ?? ""]: props.row.flags.length > 0 }}>
+    <tr class={props.row.flags.length > 0 ? styles.flagged : undefined}>
       <td class={styles.flags}>{flags()}</td>
       <Show
         when={props.row.scores}
@@ -63,8 +67,8 @@ function ResultRow(props: { row: Row }): JSX.Element {
             </td>
             <td>{scores().takes}</td>
             <td>{madeWords(scores().madeAt)}</td>
-            <td class={styles.code}>{scores().assignmentCode}</td>
-            <td class={styles.code}>{scores().attemptCode}</td>
+            <td class="code">{scores().assignmentCode}</td>
+            <td class="code">{scores().attemptCode}</td>
           </>
         )}
       </Show>
@@ -80,13 +84,19 @@ function GradePage(): JSX.Element {
   let tableText: HTMLTextAreaElement | undefined;
 
   const assignment = createMemo(() => readAssignment(given()));
+  const assignmentCode = () => {
+    const known = assignment();
+    return known.kind === "code" ? known.code : undefined;
+  };
   const rows = createMemo(() => gradeResults(findResults(pasted()), assignment()));
   const flagged = () => rows().filter((row) => row.flags.length > 0).length;
   const spreadsheet = () => toSpreadsheet(rows(), resultUrlFor);
 
   const giveAssignment = (text: string) => {
     setGiven(text);
-    saveStored(ASSIGNMENT_KEY, text);
+    const read = readAssignment(text);
+    if (read.kind === "code") saveStored(ASSIGNMENT_KEY, read.code);
+    else removeStored(ASSIGNMENT_KEY);
   };
 
   const copyTable = async () => {
@@ -125,15 +135,20 @@ function GradePage(): JSX.Element {
           />
         </label>
         <p class="hint" role="status">
-          <Show when={assignment().kind === "none"}>
-            Leave this empty to list results without checking which assignment they came from.
-          </Show>
-          <Show when={assignment().kind === "unreadable"}>
-            This is not an assignment code or a lesson link, so results are listed without checking their assignment.
-          </Show>
-          <Show when={assignment()} keyed>
-            {(known) => (known.kind === "code" ? `Checking against assignment code ${known.code}.` : "")}
-          </Show>
+          <Switch>
+            <Match when={assignment().kind === "none"}>
+              Leave this empty to list results without checking which assignment they came from.
+            </Match>
+            <Match when={assignment().kind === "result"}>
+              This is a student's result link. Give your own assignment code or lesson link here, and paste results
+              below. Until then, results are listed without checking their assignment.
+            </Match>
+            <Match when={assignment().kind === "unreadable"}>
+              This is not an assignment code or a lesson link, so results are listed without checking their
+              assignment.
+            </Match>
+            <Match when={assignmentCode()}>Checking against assignment code {assignmentCode()}.</Match>
+          </Switch>
         </p>
       </section>
 
@@ -207,7 +222,7 @@ function GradePage(): JSX.Element {
           />
         </Show>
         <p class="hint">
-          Each name opens that student's result page. The tempo and steadiness are those of the best take. These
+          Each name opens that student's result page in a new tab. The tempo and steadiness are those of the best take. These
           checks catch mistakes and casual changes. They cannot catch a result made up by someone who has read how
           this site works, and the name is whatever the student typed.
         </p>

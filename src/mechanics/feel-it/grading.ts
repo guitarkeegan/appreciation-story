@@ -7,8 +7,8 @@
  * describe a result as secure or verified.
  */
 import { allLessons } from "../../foundation/lesson";
-import { decodeResult } from "../../foundation/result-link";
-import { builtInCode, lessonOfResult } from "./result-lesson";
+import { decodeResult, findEncodedResults } from "../../foundation/result-link";
+import { builtInCode, lessonOfResult, targetOfResult } from "./result-lesson";
 import { specCode, specFromLink } from "./spec";
 import type { FeelItDetail } from "./summary";
 
@@ -56,24 +56,29 @@ function unescaped(text: string): string {
   return text.replace(/%23/gi, "#").replace(/%3D/gi, "=").replace(/&amp;/gi, "&");
 }
 
-// Loose on purpose: a link that lost its end in copying is still found, and
-// is then flagged, where a strict pattern would pass over it in silence.
-const RESULT_IN_TEXT = /[#?&]r=([A-Za-z0-9_.-]+)/g;
-
-/** Every results link in a block of pasted text, in the order they appear. */
+/**
+ * Every results link in a block of pasted text, in the order they appear.
+ *
+ * A link straight after an identical one is left out: pasted web-page source
+ * holds each link twice, once as the address and once as its text. The same
+ * link further apart is kept, and is then flagged as handed in more than once.
+ */
 export function findResults(text: string): string[] {
-  // A full stop that ends a sentence is not part of the link before it.
-  return Array.from(unescaped(text).matchAll(RESULT_IN_TEXT), (match) => match[1]!.replace(/\.+$/, ""));
+  return findEncodedResults(unescaped(text)).filter((encoded, index, all) => encoded !== all[index - 1]);
 }
 
 export type Assignment =
   /** Nothing was given, so results are listed without checking their code. */
   | { kind: "none" }
   | { kind: "code"; code: string }
+  /** A results link was given where the lesson link belongs. */
+  | { kind: "result" }
   | { kind: "unreadable" };
 
-const CODE_ALONE = /^([2-9A-HJ-NP-Z]{4})[\s-]?([2-9A-HJ-NP-Z]{4})$/i;
-const LESSON_IN_TEXT = /[#?&]l=([^\s&#]+)/;
+const CODE_ALONE = /^([2-9A-HJ-NP-Z]{4})[\s-]*([2-9A-HJ-NP-Z]{4})$/i;
+const LESSON_IN_TEXT = /[#?&]l=([A-Za-z0-9_.-]+)/;
+/** Brackets, quotes and full stops that came along with what was pasted. */
+const AROUND = /^[^A-Za-z0-9]+|[^A-Za-z0-9]+$/g;
 
 /**
  * Reads what a teacher gave to say which assignment they are grading: an
@@ -81,12 +86,14 @@ const LESSON_IN_TEXT = /[#?&]l=([^\s&#]+)/;
  * into the site.
  */
 export function readAssignment(given: string): Assignment {
-  const text = unescaped(given).trim();
+  const text = unescaped(given).replace(AROUND, "");
   if (text === "") return { kind: "none" };
   const code = CODE_ALONE.exec(text);
   if (code) return { kind: "code", code: `${code[1]}-${code[2]}`.toUpperCase() };
-  const linked = specFromLink(LESSON_IN_TEXT.exec(text)?.[1] ?? null);
+  const inLink = LESSON_IN_TEXT.exec(text)?.[1]?.replace(/[._-]+$/, "");
+  const linked = specFromLink(inLink ?? null);
   if (linked.ok) return { kind: "code", code: specCode(linked.spec) };
+  if (findEncodedResults(text).length > 0) return { kind: "result" };
   const builtIn = allLessons().find((lesson) => text.includes(`/${lesson.id}`));
   return builtIn ? { kind: "code", code: builtInCode(builtIn) } : { kind: "unreadable" };
 }
@@ -107,8 +114,7 @@ function readRow(encoded: string): Row {
       title: from.lesson.title,
       passed: best.p === 1,
       bpm: best.b,
-      // As on the result page: a teacher-made result is read by its own settings.
-      targetBpm: from.link ? from.lesson.take.targetBpm : result.d.bpm,
+      targetBpm: targetOfResult(result, from).bpm,
       steadinessPct: best.s,
       steadinessLabel: bands.find((band) => band.key === best.sk)?.label ?? best.sk,
       takes: result.n,
@@ -179,7 +185,9 @@ export function toSpreadsheet(rows: readonly Row[], resultUrlFor: (encoded: stri
   const lines = rows.map((row) => {
     const s = row.scores;
     const flags = row.flags.map((flag) => FLAG_WORDS[flag]).join("; ");
-    const made = s ? new Date(s.madeAt * 1000).toISOString().slice(0, 16).replace("T", " ") : "";
+    // A time no calendar holds can only come from a made-up result; it is left blank.
+    const date = new Date((s?.madeAt ?? NaN) * 1000);
+    const made = Number.isFinite(date.getTime()) ? date.toISOString().slice(0, 16).replace("T", " ") : "";
     const cells: (string | number)[] = s
       ? [s.name, s.passed ? "Yes" : "No", s.bpm, s.targetBpm, s.steadinessLabel, s.steadinessPct, s.takes, made]
       : ["", "", "", "", "", "", "", ""];

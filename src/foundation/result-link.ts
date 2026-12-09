@@ -94,9 +94,28 @@ export function decodeResult<Detail = unknown>(encoded: string | null): Decoded<
   }
 }
 
+/** Full address of the result page for a result as it sits in a link, after "r=". */
+export function resultUrlOf(encoded: string, siteRoot: string): string {
+  return `${siteRoot}result/#${PARAM}=${encoded}`;
+}
+
 /** Full address of the result page for a result. */
 export function resultUrl(result: ResultEnvelope, siteRoot: string): string {
-  return `${siteRoot}result/#${PARAM}=${encodeResult(result)}`;
+  return resultUrlOf(encodeResult(result), siteRoot);
+}
+
+/**
+ * Every result in a block of text: whatever follows "r=" in each link, in order.
+ *
+ * Loose about the end, so a link that lost its end in copying is still found
+ * and can be flagged. Strict about the start, which must be the format number
+ * and a dot, so another site's "r=" is not taken for a result.
+ */
+export function findEncodedResults(text: string): string[] {
+  const inText = new RegExp(`[#?&]${PARAM}=(\\d+\\.[A-Za-z0-9_.-]*)`, "g");
+  // A link never ends in a dot, dash or underscore, but a sentence or a
+  // "_link_" around it may add one.
+  return Array.from(text.matchAll(inText), (match) => match[1]!.replace(/[._-]+$/, ""));
 }
 
 /**

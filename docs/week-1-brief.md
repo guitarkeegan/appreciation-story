@@ -239,7 +239,8 @@ Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does n
 - **Assignment:** the teacher can also give the address of a lesson built into the site. With nothing given, results are listed without checking which assignment they came from.
 - **Out:** one row per result with name, passed or not, tempo, steadiness, takes, time and flags. The tempo and steadiness are those of the best take. Flagged rows come first, the most serious first, then rows are in order of name. Each name opens that result's page. A button copies the table for a spreadsheet.
 - **Flags:** a link that is incomplete, a link changed since it was made or cut short, a lesson that cannot be read, a different assignment code, the same attempt handed in more than once, and test results.
-- **Privacy:** it runs in the teacher's browser. Names are never sent anywhere, and what the teacher pastes is not kept. Only the assignment the teacher gave is remembered for next time.
+- **Finding links:** a link straight after an identical one is listed once, because pasted web-page source holds each link twice. The same link further apart is listed twice and flagged.
+- **Privacy:** it runs in the teacher's browser. Names are never sent anywhere, and what the teacher pastes is not kept. Only the assignment code that was read is remembered for next time.
 
 **Agents**
 

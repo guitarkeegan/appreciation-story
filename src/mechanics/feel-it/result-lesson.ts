@@ -40,3 +40,16 @@ export function lessonOfResult(result: ResultEnvelope<FeelItDetail>): ResultLess
   if (!lesson || lesson.mechanic !== "feel-it") return undefined;
   return { lesson, code: builtInCode(lesson) };
 }
+
+/**
+ * The tempo and bar a result was scored against. A teacher-made result is
+ * read by the settings its code is worked out from. A built-in one keeps what
+ * the take recorded, which debug mode can change.
+ */
+export function targetOfResult(
+  result: ResultEnvelope<FeelItDetail>,
+  from: ResultLesson,
+): { bpm: number; beatsPerBar: number } {
+  if (from.link) return { bpm: from.lesson.take.targetBpm, beatsPerBar: from.lesson.take.beatsPerBar };
+  return { bpm: result.d.bpm, beatsPerBar: result.d.bb };
+}
