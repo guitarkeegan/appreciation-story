@@ -15,7 +15,8 @@ Last updated Dec 8, 2026.
 - **Android is untested.** The instructor has no Android phone, so someone else has to check that the song starts and that tap timing feels right. `/dev/video/` is a bare test page for the player.
 - **Still to come from the instructor:** the intro text (marked DRAFT on screen), and whether "Find the tempo" is the final name. The name is part of the address, so settle it before students get links.
 - **Open question:** whether the 5% tempo pass mark and the 8% steadiness bar suit non-musicians. Both were tuned on the instructor's takes alone.
-- **Next:** the lesson builder, described in its own section below (decided Dec 8, 2026). Milestone 2, submitting a result link to a Canvas test assignment, follows when the instructor supplies that assignment.
+- **The lesson builder is built** on the `lesson-builder` branch, and waiting on the instructor to play it before it is merged and deployed (Dec 8, 2026). It adds four addresses: `/create/` for the builder, `/play/` for a teacher-made lesson, `/grade/` for checking many results at once, and the published schema and agent instructions. It was checked in a desktop browser with scripted taps and a click track. Not yet checked: tapping along by hand with a real song in the builder, any phone, and a real paste from Canvas into the grading page.
+- **Next:** the instructor plays the lesson builder. Milestone 2, submitting a result link to a Canvas test assignment, follows when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
 
@@ -201,7 +202,7 @@ The lesson format has a version in the usual three parts, such as `1.2.0`.
 | Beats per bar | 2 to 16 |
 | Bars tapped alone | 2 to 8, and bars times beats per bar is at most 48 taps |
 | Title | Plain text, at most 80 characters, with at least one letter or number |
-| Intro text | Plain text, at most 4 paragraphs and 500 characters in all. Left out, it reads: "Listen to the opening of the song and tap along with the beat. When the music stops, keep tapping at the same speed." |
+| Intro text | Plain text, at most 4 paragraphs and 500 characters in all. Left out or empty, it reads: "Listen to the opening of the song and tap along with the beat. When the music stops, keep tapping at the same speed." |
 | Advanced: tempo pass mark | 2% to 20%. Defaults to 5% |
 | Advanced: "Steady" under | 1% to 30%. Defaults to 8% |
 | Advanced: "Wobbly" under | More than "Steady", at most 50%. Defaults to 12% |
@@ -247,7 +248,8 @@ Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does n
 - **Input:** an agent builds a `/create/` link from JSON that fits the lesson schema. The address accepts plain JSON, percent-encoded, as well as the compact form the builder produces. The builder also has a "paste JSON" box on its first step.
 - **Version:** plain JSON must say which version it is, with `"version": 1`. The compact form carries the version in front, so it leaves it out.
 - **Published files:** the lesson schema at `/schema/feel-it-v1.json`, as a JSON Schema file, and instructions for agents at `/agents/lesson-builder.md`. Both sit in `public/`. The schema file is built from `src/formats/feel-it-v1.json` by `pnpm schema`, and a test fails when the two disagree. A JSON Schema cannot express the rules that span two settings, so those are written out in both files.
-- **Errors:** the builder lists every setting that fails, by the name the JSON gives it. It still opens, with every setting it could read filled in, so the teacher or the agent can fix the rest.
+- **Errors:** the builder lists every setting that fails, by the name the JSON gives it, until the lesson is ready. It still opens, with every setting it could read filled in, so the teacher or the agent can fix the rest.
+- **Careless links:** the builder reads plain JSON that was encoded fully, partly, twice or not at all, and ignores a full stop or bracket that a chat app put after the link.
 - **Review:** an agent's link opens the builder, not the student page, so the teacher checks and tests the lesson before sharing it. The student page does not read plain JSON.
 
 **Guardrails for a public builder**

@@ -54,9 +54,35 @@ export function decodeLesson(encoded: string | null, options: { plainJson?: bool
   }
 }
 
-/** Reads the lesson from the part of an address after the "#". */
-export function readLessonParam(address: { hash: string }): string | null {
-  return new URLSearchParams(address.hash.replace(/^#/, "")).get(PARAM);
+/**
+ * Plain JSON after "l=", however well it was encoded. An agent may have
+ * encoded it fully, partly, twice or not at all, and a chat app may have put a
+ * full stop or a bracket after the link, so this takes everything after "l="
+ * up to the last "}" and decodes it as far as it will go.
+ */
+function plainJsonIn(hash: string): string | null {
+  const found = /(?:^|&)l=((?:%7B|%257B|\{).*)$/i.exec(hash);
+  if (!found) return null;
+  let text = found[1]!;
+  for (let pass = 0; pass < 2 && /^%(25)?7B/i.test(text); pass++) {
+    try {
+      text = decodeURIComponent(text);
+    } catch {
+      break;
+    }
+  }
+  const end = text.lastIndexOf("}");
+  return end < 0 ? text : text.slice(0, end + 1);
+}
+
+/**
+ * Reads the lesson from the part of an address after the "#". Plain JSON is
+ * looked for only where `plainJson` allows it, which is the builder.
+ */
+export function readLessonParam(address: { hash: string }, options: { plainJson?: boolean } = {}): string | null {
+  const hash = address.hash.replace(/^#/, "");
+  const plain = options.plainJson ? plainJsonIn(hash) : null;
+  return plain ?? new URLSearchParams(hash).get(PARAM);
 }
 
 /** Full address of the student page for a lesson. */

@@ -7,6 +7,7 @@
  * written in `description` here and enforced by spec.ts alone.
  */
 import format from "../../formats/feel-it-v1.json";
+import { VIDEO_ID } from "./spec";
 
 /** The site's public address. Lesson and result links contain it, so it is fixed. */
 export const PUBLISHED_SITE = "https://guitarkeegan.github.io/appreciation-story/";
@@ -21,7 +22,7 @@ export function crossRules(): string[] {
     `take.bars times take.beatsPerBar must be at most ${limits.scoredTapsMax}.`,
     "scoring.wobblyUnderPct must be more than scoring.steadyUnderPct.",
     `All the intro paragraphs together must be at most ${limits.introChars} characters.`,
-    `The whole lesson must fit in a link of ${limits.linkChars} characters, which a long title and intro in a script other than plain Latin letters may not.`,
+    `The whole lesson must fit in ${limits.linkChars} characters once the builder packs it into its own short form. A title and intro inside their caps always fit in plain Latin letters, and may not in other scripts. The percent-encoded link you build is longer, and is not what is measured.`,
   ];
 }
 
@@ -45,16 +46,18 @@ export function lessonJsonSchema(): object {
       mechanic: { const: format.mechanic },
       title: {
         type: "string",
+        minLength: 1,
         maxLength: limits.titleChars,
-        pattern: "[\\p{L}\\p{N}]",
-        description: "Shown to students as plain text. Needs at least one letter or number.",
+        // No pattern: the rule needs Unicode classes, which not every JSON Schema tool reads.
+        description: "Shown to students as plain text. Needs at least one letter or number, which this schema does not check.",
       },
       intro: {
         type: "array",
         maxItems: limits.introParagraphs,
         items: { type: "string" },
         default: defaults.intro,
-        description: "Paragraphs shown to students before they start, as plain text. No lyrics from the song.",
+        description:
+          "Paragraphs shown to students before they start, as plain text. No lyrics from the song. Left out or empty, the default is used.",
       },
       video: {
         type: "object",
@@ -63,7 +66,7 @@ export function lessonJsonSchema(): object {
         properties: {
           id: {
             type: "string",
-            pattern: "^[A-Za-z0-9_-]{11}$",
+            pattern: VIDEO_ID.source,
             description: "The 11-character YouTube video ID: the part after v= in a watch link. Prefer an official upload.",
           },
           startSec: {

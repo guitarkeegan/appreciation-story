@@ -43,9 +43,12 @@ interface Range {
   max: number;
 }
 
-const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+/** A YouTube video ID. */
+export const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
+/** A title needs something to read: spaces and invisible characters do not count. */
+export const READABLE = /[\p{L}\p{N}]/u;
 
-function isFields(value: unknown): value is Fields {
+export function isFields(value: unknown): value is Fields {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
@@ -105,8 +108,7 @@ class Reader {
 }
 
 function readTitle(reader: Reader, value: unknown): string {
-  // A title needs something to read: spaces and invisible characters do not count.
-  if (typeof value !== "string" || !/[\p{L}\p{N}]/u.test(value)) {
+  if (typeof value !== "string" || !READABLE.test(value)) {
     reader.fail("title", "is required, and needs at least one letter or number");
     return "";
   }
@@ -122,6 +124,8 @@ function readIntro(reader: Reader, value: unknown): string[] {
     return [];
   }
   const intro = (value as string[]).map(tidy).filter((paragraph) => paragraph !== "");
+  // An intro with nothing in it is an intro left out.
+  if (intro.length === 0) return [...DEFAULTS.intro];
   if (intro.length > LIMITS.introParagraphs) {
     reader.fail("intro", `must be at most ${LIMITS.introParagraphs} paragraphs`);
   }
@@ -193,7 +197,7 @@ export function readSpec(body: unknown): SpecResult {
   }
   reader.onlyKeys(body, ["version", "mechanic", "title", "intro", "video", "take", "scoring"], "");
   if (body.version !== undefined && body.version !== FORMAT_MAJOR) {
-    reader.fail("version", `must be ${FORMAT_MAJOR}, the only version of the lesson format so far`);
+    reader.fail("version", `must be the number ${FORMAT_MAJOR}, the only major version of the lesson format so far`);
   }
   if (body.mechanic !== "feel-it") reader.fail("mechanic", 'must be "feel-it"');
   const spec: FeelItSpec = {
@@ -313,15 +317,17 @@ export function specFromLink(encoded: string | null, options: { plainJson?: bool
   const decoded = decodeLesson(encoded, options);
   if (!decoded.ok) return decoded;
   if (decoded.major !== undefined && decoded.major !== FORMAT_MAJOR) return { ok: false, reason: "version" };
-  return readPlain(decoded.body, decoded.major !== undefined);
+  return readVersioned(decoded.body, decoded.major !== undefined);
 }
 
-/** Reads settings that must say which version they are, as plain JSON must. */
-function readPlain(body: unknown, versionKnown: boolean): LinkedSpec {
+/** Reads settings whose version has been looked for already. Plain JSON may not have said. */
+function readVersioned(body: unknown, versionKnown: boolean): LinkedSpec {
   const read = readSpec(body);
-  const versionMissing: FieldError[] = versionKnown
-    ? []
-    : [{ field: "version", message: `is required, and must be ${FORMAT_MAJOR}`, missing: true }];
+  // A version given wrongly, such as "1.0.0", is named by readSpec. Only one left out is named here.
+  const leftOut = !versionKnown && (!isFields(body) || body.version === undefined);
+  const versionMissing: FieldError[] = leftOut
+    ? [{ field: "version", message: `is required, and must be the number ${FORMAT_MAJOR}`, missing: true }]
+    : [];
   const errors = [...versionMissing, ...(read.ok ? [] : read.errors)];
   if (read.ok && errors.length === 0) return read;
   return { ok: false, reason: "invalid", errors, body };

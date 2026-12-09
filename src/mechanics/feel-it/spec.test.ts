@@ -49,8 +49,9 @@ describe("reading a lesson's settings", () => {
     expect(spec.intro).toEqual(["One.", "Two."]);
   });
 
-  it("accepts an empty intro", () => {
-    expect(read({ ...body, intro: [] }).intro).toEqual([]);
+  it("reads an intro with nothing in it as an intro left out", () => {
+    expect(read({ ...body, intro: [] }).intro).toEqual(format.defaults.intro);
+    expect(read({ ...body, intro: ["", "  "] }).intro).toEqual(format.defaults.intro);
   });
 
   it("names every setting that fails, not only the first", () => {
@@ -174,6 +175,15 @@ describe("a lesson as plain JSON", () => {
   it("must say which version it is", () => {
     expect(specFromJson(JSON.stringify(body))).toMatchObject({ ok: false, reason: "invalid", errors: [{ field: "version", missing: true }] });
     expect(specFromJson(JSON.stringify({ version: 2, ...body }))).toEqual({ ok: false, reason: "version" });
+  });
+
+  it("names a version given wrongly once, and does not call it missing", () => {
+    for (const version of ["1", "1.0.0", 1.5, 0, null]) {
+      const read = specFromJson(JSON.stringify({ ...body, version }));
+      expect(read).toMatchObject({ ok: false, reason: "invalid" });
+      const errors = read.ok || read.reason !== "invalid" ? [] : read.errors;
+      expect(errors.map((error) => [error.field, error.missing])).toEqual([["version", undefined]]);
+    }
   });
 
   it("names every setting that fails, and hands back what it was given", () => {

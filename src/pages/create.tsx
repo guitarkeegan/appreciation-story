@@ -8,7 +8,7 @@ import { Builder, builderStorageKey } from "../mechanics/feel-it/builder/Builder
 import { startFrom } from "../mechanics/feel-it/builder/draft";
 import { specFromLink } from "../mechanics/feel-it/spec";
 
-const encoded = readLessonParam(location);
+const encoded = readLessonParam(location, { plainJson: true });
 // The builder also takes plain JSON in its address, for a lesson an agent wrote.
 const start = startFrom(specFromLink(encoded, { plainJson: true }), encoded, {
   fresh: loadStored<unknown>(builderStorageKey(false)),

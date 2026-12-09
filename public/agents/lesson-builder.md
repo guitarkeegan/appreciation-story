@@ -21,12 +21,12 @@ If you cannot build a link, give the teacher the JSON itself. The first step of 
 
 | Setting | Required | What it is | Limits |
 | --- | --- | --- | --- |
-| `version` | Yes | The major version of the lesson format | Must be `1` |
+| `version` | Yes | The major version of the lesson format | Must be the number `1`, not `"1"` or `"1.0.0"` |
 | `mechanic` | Yes | The kind of lesson | Must be `"feel-it"` |
 | `title` | Yes | Shown to students | At most 80 characters, with at least one letter or number |
-| `intro` | No | A list of paragraphs shown before the student starts | At most 4 paragraphs and 500 characters in all. Left out, a standard intro is used |
+| `intro` | No | A list of paragraphs shown before the student starts | At most 4 paragraphs and 500 characters in all. Left out or empty, a standard intro is used |
 | `video.id` | Yes | The 11-character YouTube video ID: the part after `v=` in a watch link | Letters, digits, `-` and `_` |
-| `video.startSec` | No | Where the clip starts, in seconds | 0 or more. Left out, it is 0 |
+| `video.startSec` | No | Where the clip starts, in seconds | 0 to 43200. Left out, it is 0 |
 | `video.stopSec` | Yes | Where the music stops, in seconds | At least 4 seconds after the start |
 | `take.targetBpm` | Yes | The tempo of the clip, in beats per minute | 40 to 220 |
 | `take.beatsPerBar` | No | Beats in a bar | A whole number, 2 to 16. Left out, it is 4 |
@@ -43,7 +43,7 @@ Rules that span more than one setting:
 - take.bars times take.beatsPerBar must be at most 48.
 - scoring.wobblyUnderPct must be more than scoring.steadyUnderPct.
 - All the intro paragraphs together must be at most 500 characters.
-- The whole lesson must fit in a link of 1150 characters, which a long title and intro in a script other than plain Latin letters may not.
+- The whole lesson must fit in 1150 characters once the builder packs it into its own short form. A title and intro inside their caps always fit in plain Latin letters, and may not in other scripts. The percent-encoded link you build is longer, and is not what is measured.
 
 ## Choosing good values
 
@@ -86,7 +86,7 @@ https://guitarkeegan.github.io/appreciation-story/create/#l=%7B%22version%22%3A1
 
 ## When something is wrong
 
-The builder still opens. It fills in every setting it can read and lists each setting that failed, by the name used above, with the reason. For example: `take.targetBpm must be between 40 and 220`. Fix the JSON and build the link again, or let the teacher fix it in the builder.
+The builder still opens. It fills in every setting it can read and, until the lesson is ready, lists each setting that failed, by the name used above, with the reason. For example: `take.targetBpm must be between 40 and 220`. Fix the JSON and build the link again, or let the teacher fix it in the builder.
 
 If the builder says the lesson could not be read at all, the part after `#l=` was not valid percent-encoded JSON.
 

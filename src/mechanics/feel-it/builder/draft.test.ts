@@ -202,6 +202,13 @@ describe("where the builder starts", () => {
     expect(start.opened).toBeUndefined();
   });
 
+  it("keeps an intro that was given as one piece of text, not a list", () => {
+    const json = JSON.stringify({ version: 1, mechanic: "feel-it", title: "x", intro: "Listen first.", video: { id: "vmDDOFXSgAs", stopSec: 9 }, take: { targetBpm: 100 } });
+    const start = startFrom(specFromLink(json, { plainJson: true }), json, nothing);
+    expect(start.draft.intro).toBe("Listen first.");
+    expect(checkDraft(start.draft)).toMatchObject({ ok: true, spec: { intro: ["Listen first."] } });
+  });
+
   it("repairs whatever was left in the browser", () => {
     expect(startFrom(none, null, { fresh: "nonsense", linked: 7 }).draft).toEqual(blankDraft());
     expect(startFrom(none, null, { fresh: { draft: { title: "Kept", bars: 7, extra: "x" } }, linked: undefined }).draft).toEqual({

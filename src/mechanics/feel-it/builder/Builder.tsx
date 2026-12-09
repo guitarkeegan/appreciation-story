@@ -16,6 +16,7 @@ import { removeStored, saveStored } from "../../../foundation/storage";
 import { listenForTaps } from "../../../foundation/tap-input";
 import { createVideo, type Video } from "../../../foundation/video";
 import { FeelIt } from "../FeelIt";
+import { AGENT_INSTRUCTIONS_PATH, SCHEMA_PATH } from "../schema";
 import { tapsNeeded } from "../scoring";
 import {
   DEFAULTS,
@@ -67,10 +68,6 @@ export interface BuilderOptions {
   /** Address of the site's home, used to build the links a teacher shares. */
   siteRoot: string;
 }
-
-/** Where the lesson format is published, under the site's home. */
-const AGENT_INSTRUCTIONS = "agents/lesson-builder.md";
-const LESSON_SCHEMA = "schema/feel-it-v1.json";
 
 /** Settings that failed their checks, each under the name the JSON gives it. */
 function FailedSettings(props: { errors: readonly FieldError[] }): JSX.Element {
@@ -503,12 +500,12 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
             The lesson in this link could not be read, so the builder has opened without it.
           </p>
         </Show>
-        <Show when={start.linkErrors}>
+        <Show when={spec() === undefined ? start.linkErrors : undefined}>
           {(errors) => (
             <div class="notice" role="status">
               <p>
                 The lesson in this link has settings that need fixing. What could be read is filled in. Fix these
-                in the steps below:
+                in the steps below. A setting that no step shows is left out of the lesson the builder makes.
               </p>
               <FailedSettings errors={errors()} />
             </div>
@@ -588,8 +585,8 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
                 <summary>Have the lesson as JSON? Paste it here</summary>
                 <p class="hint">
                   For a lesson written by an AI agent or by hand. The format is described in the{" "}
-                  <a href={options.siteRoot + AGENT_INSTRUCTIONS}>instructions for agents</a> and the{" "}
-                  <a href={options.siteRoot + LESSON_SCHEMA}>lesson schema</a>.
+                  <a href={options.siteRoot + AGENT_INSTRUCTIONS_PATH}>instructions for agents</a> and the{" "}
+                  <a href={options.siteRoot + SCHEMA_PATH}>lesson schema</a>.
                 </p>
                 <label class="field">
                   <span>Lesson JSON</span>

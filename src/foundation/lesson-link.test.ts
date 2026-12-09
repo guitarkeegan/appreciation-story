@@ -24,6 +24,29 @@ describe("lesson link", () => {
   });
 });
 
+describe("plain JSON in the builder's address", () => {
+  const json = '{"version":1,"title":"1+1 C++ & 100% #1 (live)"}';
+  const at = (hash: string) => readLessonParam({ hash }, { plainJson: true });
+
+  it("is read when fully encoded, partly encoded, encoded twice or not at all", () => {
+    expect(at(`#l=${encodeURIComponent(json)}`)).toBe(json);
+    expect(at(`#l=${encodeURI(json)}`)).toBe(json);
+    expect(at(`#l=${encodeURIComponent(encodeURIComponent(json))}`)).toBe(json);
+    expect(at(`#l=${json}`)).toBe(json);
+  });
+
+  it("leaves out what a chat app put after the link", () => {
+    expect(at(`#l=${encodeURIComponent(json)}.`)).toBe(json);
+    expect(at(`#l=${encodeURIComponent(json)})`)).toBe(json);
+  });
+
+  it("is not looked for unless asked, and leaves a packed lesson alone", () => {
+    expect(readLessonParam({ hash: "#l=%7B%22a%22%3A1%7D." })).toBe('{"a":1}.');
+    expect(at("#l=1.eyJ9")).toBe("1.eyJ9");
+    expect(at("")).toBeNull();
+  });
+});
+
 describe("assignment code", () => {
   it("ignores the order settings are written in", () => {
     expect(stableJson({ b: 1, a: { d: [1, 2], c: null } })).toBe('{"a":{"c":null,"d":[1,2]},"b":1}');

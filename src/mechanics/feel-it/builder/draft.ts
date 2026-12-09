@@ -6,7 +6,7 @@
  * is kept as it is. It becomes a lesson's settings only when it is checked.
  */
 import { gapsOf } from "../scoring";
-import { DEFAULTS, readSpec, type FeelItSpec, type FieldError, type LinkedSpec, type SpecResult } from "../spec";
+import { DEFAULTS, isFields, readSpec, VIDEO_ID, type FeelItSpec, type FieldError, type LinkedSpec, type SpecResult } from "../spec";
 import settings from "./builder-settings.json";
 
 export interface Draft {
@@ -61,10 +61,6 @@ export function draftFromSpec(spec: FeelItSpec): Draft {
   };
 }
 
-function isFields(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 /**
  * A draft from JSON that failed its checks, so a teacher can fix it in the
  * builder: every setting that can be read as text or a number is filled in.
@@ -80,6 +76,7 @@ export function draftFromBody(body: unknown): Draft {
   const [video, take, scoring] = [group("video"), group("take"), group("scoring")];
   fill("title", body.title);
   if (Array.isArray(body.intro)) fill("intro", body.intro.filter((line) => typeof line === "string").join("\n"));
+  else fill("intro", body.intro);
   fill("video", video.id);
   fill("startSec", video.startSec);
   fill("stopSec", video.stopSec);
@@ -145,7 +142,6 @@ export function startFrom(linked: LinkedSpec, encoded: string | null, kept: Kept
   return { draft: resumed?.from === encoded ? resumed.draft : asLinked, from: encoded, ...found, unreadable: false };
 }
 
-const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 const YOUTUBE_HOSTS = /^(www\.|m\.|music\.)?(youtube\.com|youtube-nocookie\.com)$/;
 const ID_IN_PATH = /^\/(embed|shorts|live|v)\/([^/?#]+)/;
 
