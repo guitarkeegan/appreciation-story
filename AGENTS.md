@@ -16,6 +16,7 @@ Use pnpm, not npm.
 ## Code rules from the brief
 
 - Lesson content and every threshold live in `src/lessons/**/*.json`. Mechanics in `src/mechanics/` hold no content.
+- The defaults, fixed values and limits of teacher-made lessons live in `src/formats/`, one file per major version of the lesson format. A file there is frozen once links have been shared: a changed default or scoring rule is a new major version and a new file. See "Lesson builder" in the brief.
 - Scoring is pure logic with unit tests, separate from the screen.
 
 ## Styles

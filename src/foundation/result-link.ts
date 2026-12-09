@@ -7,6 +7,7 @@
  * The checksum only discourages casual editing. Anyone who reads this file can
  * forge a result, so results must never be described as secure.
  */
+import { fromBase64Url, toBase64Url } from "./base64url";
 
 export interface ResultEnvelope<Detail = unknown> {
   /** Activity ID, e.g. "week-1/find-the-tempo". */
@@ -35,19 +36,6 @@ const FORMAT = "1";
 const PARAM = "r";
 /** The brief's limit for the encoded result. */
 export const MAX_ENCODED_LENGTH = 2000;
-
-function toBase64Url(text: string): string {
-  const bytes = new TextEncoder().encode(text);
-  let binary = "";
-  for (const byte of bytes) binary += String.fromCharCode(byte);
-  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-}
-
-function fromBase64Url(encoded: string): string {
-  const binary = atob(encoded.replace(/-/g, "+").replace(/_/g, "/"));
-  const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
-  return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
-}
 
 /** FNV-1a, 32 bit. A plain checksum, not a signature. */
 function checksum(text: string): string {

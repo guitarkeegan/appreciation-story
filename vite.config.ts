@@ -57,6 +57,7 @@ export default defineConfig({
         home: resolve(root, "index.html"),
         activity: resolve(root, "activity.html"),
         result: resolve(root, "result/index.html"),
+        play: resolve(root, "play/index.html"),
         videoTest: resolve(root, "dev/video/index.html"),
       },
     },

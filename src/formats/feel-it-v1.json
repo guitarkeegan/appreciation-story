@@ -1,0 +1,38 @@
+{
+  "mechanic": "feel-it",
+  "major": 1,
+  "version": "1.0.0",
+  "defaults": {
+    "intro": [
+      "Listen to the opening of the song and tap along with the beat.",
+      "When the music stops, keep tapping at the same speed."
+    ],
+    "video": { "startSec": 0 },
+    "take": { "beatsPerBar": 4, "bars": 4 },
+    "scoring": { "passWithinPct": 5, "steadyUnderPct": 8, "wobblyUnderPct": 12 }
+  },
+  "fixed": {
+    "videoTitle": "The song for this lesson",
+    "fadeMs": 1200,
+    "tap": { "debounceMs": 100 },
+    "ruin": { "missedOverBeats": 1.6, "doubledUnderBeats": 0.6 },
+    "rightOnWithinPct": 2,
+    "driftHeldWithinPct": 2,
+    "steadinessLabels": { "steady": "Steady", "wobbly": "Wobbly", "inconsistent": "Inconsistent" },
+    "clickLeadIn": { "minClicks": 8, "minBars": 2, "oneBarFromBeats": 8 }
+  },
+  "limits": {
+    "titleChars": 80,
+    "introParagraphs": 4,
+    "introChars": 500,
+    "clipMinSec": 4,
+    "videoMaxSec": 43200,
+    "targetBpm": { "min": 40, "max": 220 },
+    "beatsPerBar": { "min": 2, "max": 16 },
+    "bars": { "min": 2, "max": 8 },
+    "scoredTapsMax": 48,
+    "passWithinPct": { "min": 2, "max": 20 },
+    "steadyUnderPct": { "min": 1, "max": 30 },
+    "wobblyUnderPct": { "max": 50 }
+  }
+}

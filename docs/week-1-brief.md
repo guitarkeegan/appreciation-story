@@ -203,7 +203,10 @@ The lesson format has a version in the usual three parts, such as `1.2.0`.
 | Title and intro text | Plain text with length caps |
 | Advanced: tempo pass mark and steadiness bands | Default to the built-in lesson's values |
 
-Tap debounce, the ruined-take rules and the fade are fixed.
+Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does not say otherwise starts the clip at 0:00 and has 4 bars of 4 beats.
+
+- **Where the format lives:** `src/formats/feel-it-v1.json` holds the defaults, the fixed values and the limits of major version 1. It is frozen: a changed default or scoring rule goes in a new file for a new major version.
+- **Click track:** the click lead-in is the fewest whole bars that give at least 8 clicks, with at least 2 bars, or 1 bar when a bar has 8 beats or more.
 
 **Builder steps**
 
@@ -219,7 +222,7 @@ Tap debounce, the ruined-take rules and the fade are fixed.
 
 **Assignment code**
 
-- **What it is:** a short code worked out from the lesson's settings, such as `TEMPO-7KQ4`. Any changed setting gives a different code. The teacher keeps nothing secret.
+- **What it is:** a short code worked out from the lesson's settings, such as `7KQ4-M2XP`. Any changed setting gives a different code. The teacher keeps nothing secret.
 - **Where it shows:** on the builder's last step, on every result page with the tempo and clip times, and on the grading page. Built-in lessons get a code the same way.
 - **Limits:** it shows that a result came from a changed lesson. It does not stop someone who reads the source code from forging a whole result. Do not describe it as secure.
 

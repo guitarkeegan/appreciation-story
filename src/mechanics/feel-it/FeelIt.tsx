@@ -52,6 +52,8 @@ export interface FeelItOptions {
   debug: boolean;
   /** Address of the site's home, used to build result links. */
   siteRoot: string;
+  /** A line shown under the title, such as who made the lesson. */
+  notice?: string;
 }
 
 /** How long to wait for the song to start before asking for a tap on the video. */
@@ -414,6 +416,9 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
     <main class="activity">
       <header class="activity-header">
         <h1>{lesson.title}</h1>
+        <Show when={options.notice}>
+          <p class="hint">{options.notice}</p>
+        </Show>
         <Show when={options.debug}>
           <p class="notice">Debug mode. Results made here are marked as test results.</p>
         </Show>
