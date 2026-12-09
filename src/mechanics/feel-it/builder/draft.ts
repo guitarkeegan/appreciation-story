@@ -7,11 +7,13 @@
  */
 import { gapsOf } from "../scoring";
 import { DEFAULTS, isFields, readSpec, VIDEO_ID, type FeelItSpec, type FieldError, type LinkedSpec, type SpecResult } from "../spec";
+import { clockWords, readClock } from "../words";
 import settings from "./builder-settings.json";
 
 export interface Draft {
   /** Whatever the teacher pasted: a YouTube link or a video ID. */
   video: string;
+  /** The clip's start and stop as the teacher writes a time, such as "1:05". */
   startSec: string;
   stopSec: string;
   targetBpm: string;
@@ -28,7 +30,7 @@ export interface Draft {
 export function blankDraft(): Draft {
   return {
     video: "",
-    startSec: String(DEFAULTS.video.startSec),
+    startSec: clockWords(DEFAULTS.video.startSec),
     stopSec: "",
     targetBpm: "",
     beatsPerBar: String(DEFAULTS.take.beatsPerBar),
@@ -48,8 +50,8 @@ function sameIntro(intro: readonly string[]): boolean {
 export function draftFromSpec(spec: FeelItSpec): Draft {
   return {
     video: spec.video.id,
-    startSec: String(spec.video.startSec),
-    stopSec: String(spec.video.stopSec),
+    startSec: clockWords(spec.video.startSec),
+    stopSec: clockWords(spec.video.stopSec),
     targetBpm: String(spec.take.targetBpm),
     beatsPerBar: String(spec.take.beatsPerBar),
     bars: String(spec.take.bars),
@@ -78,8 +80,13 @@ export function draftFromBody(body: unknown): Draft {
   if (Array.isArray(body.intro)) fill("intro", body.intro.filter((line) => typeof line === "string").join("\n"));
   else fill("intro", body.intro);
   fill("video", video.id);
-  fill("startSec", video.startSec);
-  fill("stopSec", video.stopSec);
+  // JSON gives a time in seconds; the builder shows it as minutes and seconds.
+  const fillTime = (key: "startSec" | "stopSec", value: unknown) => {
+    if (typeof value === "number" && Number.isFinite(value) && value >= 0) draft[key] = clockWords(value);
+    else fill(key, value);
+  };
+  fillTime("startSec", video.startSec);
+  fillTime("stopSec", video.stopSec);
   fill("targetBpm", take.targetBpm);
   fill("beatsPerBar", take.beatsPerBar);
   fill("bars", take.bars);
@@ -169,6 +176,13 @@ function typedNumber(text: string): number | string | undefined {
   return Number.isFinite(value) ? value : trimmed;
 }
 
+/** A typed time, in seconds. As with a number, anything unreadable is kept so the check names it. */
+function typedTime(text: string): number | string | undefined {
+  const trimmed = text.trim();
+  if (trimmed === "") return undefined;
+  return readClock(trimmed) ?? trimmed;
+}
+
 /** The draft as the JSON a lesson link or an agent would supply. */
 export function draftToBody(draft: Draft): object {
   const intro = draft.intro
@@ -181,8 +195,8 @@ export function draftToBody(draft: Draft): object {
     ...(intro.length > 0 ? { intro } : {}),
     video: {
       id: parseVideoId(draft.video) ?? (draft.video.trim() === "" ? undefined : draft.video.trim()),
-      startSec: typedNumber(draft.startSec),
-      stopSec: typedNumber(draft.stopSec),
+      startSec: typedTime(draft.startSec),
+      stopSec: typedTime(draft.stopSec),
     },
     take: {
       targetBpm: typedNumber(draft.targetBpm),
@@ -232,6 +246,11 @@ export function problemOf(error: FieldError): Problem {
   let message = error.message;
   for (const [field, { label }] of Object.entries(FIELDS)) {
     message = message.replaceAll(field, label.charAt(0).toLowerCase() + label.slice(1));
+  }
+  // A teacher writes a time as minutes and seconds, never as a count of seconds.
+  if (error.field === "video.startSec" || error.field === "video.stopSec") {
+    if (message === "must be a number") message = "must be a time in minutes and seconds, such as 1:05";
+    else if (message.startsWith("must be between")) message = "is past the longest video this site can use";
   }
   if (error.field === "video.id") message = error.missing ? "is not chosen yet" : "is not a YouTube link";
   return { step: known?.step ?? "words", words: `${known?.label ?? error.field} ${message}.` };

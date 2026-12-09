@@ -215,7 +215,7 @@ Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does n
 **Builder steps**
 
 1. **Video.** The teacher pastes a YouTube link. The builder loads it at once and says plainly if the video refuses to embed. There is no search, which would need a private YouTube key. One line warns that an unofficial upload can disappear mid-term.
-2. **Clip.** The teacher plays the video and presses "mark start" and "mark stop". Both can be adjusted by hand.
+2. **Clip.** The teacher plays the video and presses "mark start" and "mark stop". Both can be adjusted by hand. Times are shown and typed as minutes and seconds, such as 1:05, never as a count of seconds: the builder does the conversion (changed Dec 8, 2026). A lesson written as JSON still gives its times in seconds.
 3. **Tempo.** The teacher taps along with the clip. The builder shows the measured tempo and the spread across several readings, taken only from taps made while the song plays, because people speed up once it stops. The number can be typed over. The help text says the tempo is the beat the student taps: a teacher using 12/8 picks 4 slow beats per bar or 12 fast ones.
 4. **Words.** Title and intro text. The builder shows the total: "Students tap 24 beats alone."
 5. **Try it.** The teacher plays the take as a student and sees a score. The result is marked as a test result.

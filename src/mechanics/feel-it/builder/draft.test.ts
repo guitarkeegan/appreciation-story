@@ -17,8 +17,8 @@ import {
 const filled: Draft = {
   ...blankDraft(),
   video: "https://www.youtube.com/watch?v=vmDDOFXSgAs&t=10s",
-  startSec: "20",
-  stopSec: "31.5",
+  startSec: "0:20",
+  stopSec: "0:31.5",
   targetBpm: "172",
   beatsPerBar: "5",
   title: "Take Five",
@@ -88,6 +88,41 @@ describe("a draft", () => {
   });
 });
 
+describe("clip times in a draft", () => {
+  const times = (draft: Draft) => {
+    const result = checkDraft(draft);
+    return result.ok ? [result.spec.video.startSec, result.spec.video.stopSec] : problemsOf(result);
+  };
+
+  it("are written as minutes and seconds, and worked out in seconds for the lesson", () => {
+    expect(times({ ...filled, startSec: "1:05", stopSec: "1:20.5" })).toEqual([65, 80.5]);
+    expect(times({ ...filled, startSec: "0:00", stopSec: "1:02:03" })).toEqual([0, 3723]);
+  });
+
+  it("still take a bare number as seconds", () => {
+    expect(times({ ...filled, startSec: "65", stopSec: "80.5" })).toEqual([65, 80.5]);
+  });
+
+  it("are shown as minutes and seconds when a lesson is opened", () => {
+    const opened = checkDraft({ ...filled, startSec: "1:05", stopSec: "1:20.5" });
+    if (!opened.ok) throw new Error("the draft should pass");
+    expect(draftFromSpec(opened.spec)).toMatchObject({ startSec: "1:05", stopSec: "1:20.5" });
+    expect(blankDraft().startSec).toBe("0:00");
+  });
+
+  it.each(["1:75", "one minute", "1:2:3:4", "-0:05", "1.5:00", ":30"])("name %j as not a time, with no word about seconds as a number", (written) => {
+    expect(times({ ...filled, stopSec: written })).toEqual([
+      { step: "clip", words: "The stop time must be a time in minutes and seconds, such as 1:05." },
+    ]);
+  });
+
+  it("say when a time is past the longest video", () => {
+    expect(times({ ...filled, stopSec: "13:00:00" })).toEqual([
+      { step: "clip", words: "The stop time is past the longest video this site can use." },
+    ]);
+  });
+});
+
 describe("a problem in a teacher's words", () => {
   it("names the setting as the screen does, on the step that sets it", () => {
     expect(problemOf({ field: "take.targetBpm", message: "must be between 40 and 220" })).toEqual({
@@ -98,7 +133,7 @@ describe("a problem in a teacher's words", () => {
 
   it("has no JSON names in it", () => {
     const all = [
-      ...problemsOf(checkDraft({ ...filled, stopSec: "22" })),
+      ...problemsOf(checkDraft({ ...filled, stopSec: "0:22" })),
       ...problemsOf(checkDraft({ ...filled, beatsPerBar: "16", bars: "8" })),
       ...problemsOf(checkDraft({ ...filled, steadyUnderPct: "20" })),
       ...problemsOf(checkDraft({ ...filled, video: "nonsense" })),
@@ -196,7 +231,7 @@ describe("where the builder starts", () => {
       take: { targetBpm: 900, beatsPerBar: 5, swing: true },
     });
     const start = startFrom(specFromLink(json, { plainJson: true }), json, nothing);
-    expect(start.draft).toMatchObject({ title: "Take Five", intro: "Listen.\nTap.", video: "vmDDOFXSgAs", stopSec: "12", targetBpm: "900", beatsPerBar: "5" });
+    expect(start.draft).toMatchObject({ title: "Take Five", intro: "Listen.\nTap.", video: "vmDDOFXSgAs", stopSec: "0:12", targetBpm: "900", beatsPerBar: "5" });
     expect(start.linkErrors?.map((error) => error.field)).toEqual(["take.swing", "take.targetBpm"]);
     expect(start.from).toBe(json);
     expect(start.opened).toBeUndefined();

@@ -49,6 +49,21 @@ export function clockWords(seconds: number): string {
   return `${minutes}:${String(whole).padStart(2, "0")}${tenth ? `.${tenth}` : ""}`;
 }
 
+/**
+ * Reads a position in a video as a person writes it: "1:05", "0:06.5" or
+ * "1:02:03". A bare number is seconds. Undefined if it is not a time.
+ */
+export function readClock(written: string): number | undefined {
+  const parts = written.trim().split(":");
+  if (parts.length > 3 || parts.some((part) => !/^\d+(\.\d+)?$/.test(part.trim()))) return undefined;
+  const numbers = parts.map(Number);
+  // Only the first part may run past 59, and only the last may have a fraction.
+  const later = numbers.slice(1);
+  const whole = numbers.slice(0, -1).every(Number.isInteger);
+  if (!whole || later.some((value) => value >= 60)) return undefined;
+  return numbers.reduce((total, value) => total * 60 + value, 0);
+}
+
 /** The part of the video the student hears before tapping alone. */
 export function clipWords(video: Pick<FeelItLesson["video"], "startSec" | "stopSec">): string {
   return `${clockWords(video.startSec)} to ${clockWords(video.stopSec)}`;

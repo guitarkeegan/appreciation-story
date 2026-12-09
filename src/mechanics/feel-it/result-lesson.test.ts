@@ -5,7 +5,7 @@ import { encodeResult, MAX_ENCODED_LENGTH, MAX_NAME_LENGTH, type ResultEnvelope 
 import { builtInCode, lessonOfResult } from "./result-lesson";
 import { LIMITS, minimalSpec, readSpec, specCode, specToLesson, specToLink, type FeelItSpec } from "./spec";
 import { toEnvelope, type FeelItDetail, type Progress, type TakeSummary } from "./summary";
-import { clipWords, clockWords } from "./words";
+import { clipWords, clockWords, readClock } from "./words";
 
 function read(input: unknown): FeelItSpec {
   const result = readSpec(input);
@@ -110,6 +110,10 @@ describe("clip times in words", () => {
     [3725.25, "62:05.3"],
   ])("writes %f seconds as %s", (seconds, words) => {
     expect(clockWords(seconds)).toBe(words);
+  });
+
+  it.each([0, 6, 6.5, 65, 59.9, 3725.3])("reads back %f seconds from its own words", (seconds) => {
+    expect(readClock(clockWords(seconds))).toBeCloseTo(seconds);
   });
 
   it("names the start and the stop", () => {

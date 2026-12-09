@@ -32,7 +32,7 @@ import {
   type FeelItSpec,
   type FieldError,
 } from "../spec";
-import { clockWords } from "../words";
+import { clockWords, readClock } from "../words";
 import {
   blankDraft,
   checkDraft,
@@ -214,10 +214,11 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
   let taps: number[] = [];
 
   const videoId = createMemo(() => parseVideoId(draft.video));
-  const clip = () => ({ start: Number(draft.startSec), stop: Number(draft.stopSec) });
+  /** The clip in seconds. NaN where a time is missing or cannot be read. */
+  const clip = () => ({ start: readClock(draft.startSec) ?? NaN, stop: readClock(draft.stopSec) ?? NaN });
   const clipReady = () => {
     const { start, stop } = clip();
-    return videoStatus() === "ready" && draft.stopSec.trim() !== "" && Number.isFinite(start) && stop > start;
+    return videoStatus() === "ready" && stop > start;
   };
 
   const stopClip = () => {
@@ -285,9 +286,9 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
   /** Puts the player's current position, to a tenth of a second, in a time field. */
   const mark = (key: "startSec" | "stopSec") => {
     if (!video) return;
-    const seconds = String(Math.round(video.time() * 10) / 10);
+    const time = clockWords(video.time());
     setDraft((next) => {
-      next[key] = seconds;
+      next[key] = time;
     });
   };
 
@@ -619,16 +620,17 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
               {heading("Set the clip")}
               <p>
                 Students hear the video from the start time to the stop time, then keep tapping alone. Play the video,
-                and mark each time as it goes by. You can also type the times.
+                and mark each time as it goes by. You can also type a time in minutes and seconds, such as 1:05.
               </p>
               <div class={styles.row}>
                 <div class={styles.grow}>
                   <label class="field">
-                    <span>Start, in seconds</span>
+                    <span>Start time</span>
                     <input
                       class="text-field short"
                       type="text"
-                      inputmode="decimal"
+                      autocomplete="off"
+                      placeholder="0:00"
                       value={draft.startSec}
                       onInput={set("startSec")}
                     />
@@ -639,11 +641,12 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
                 </div>
                 <div class={styles.grow}>
                   <label class="field">
-                    <span>Stop, in seconds</span>
+                    <span>Stop time</span>
                     <input
                       class="text-field short"
                       type="text"
-                      inputmode="decimal"
+                      autocomplete="off"
+                      placeholder="0:00"
                       value={draft.stopSec}
                       onInput={set("stopSec")}
                     />
