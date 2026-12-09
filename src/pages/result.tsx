@@ -34,7 +34,12 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
   const lesson = () => props.from.lesson;
   const best = () => props.result.d.best;
   const first = () => props.result.d.first;
-  const bpm = () => props.result.d.bpm;
+  // A teacher-made result is shown by the settings its code is worked out
+  // from. A built-in one keeps what the take recorded, which debug mode can change.
+  const bpm = () => (props.from.link ? lesson().take.targetBpm : props.result.d.bpm);
+  const beatsPerBar = () => (props.from.link ? lesson().take.beatsPerBar : props.result.d.bb);
+  // Debug mode overrides a built-in lesson's settings, so its code would not describe the take.
+  const settingsKnown = () => !props.result.d.dbg || Boolean(props.from.link);
   const made = () => whenWords(props.result.t);
   return (
     <main class="activity">
@@ -53,7 +58,7 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
       </p>
 
       <Show when={props.result.d.dbg}>
-        <p class="notice">Test result: made in debug mode, where the settings can be changed.</p>
+        <p class="notice">Test result: made in debug mode, or by a teacher trying out a lesson in the builder.</p>
       </Show>
 
       <dl class="facts">
@@ -73,7 +78,7 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
         </div>
       </dl>
 
-      <section class="panel">
+      <section class="panel" hidden={!settingsKnown()}>
         <h2>The assignment</h2>
         <dl class="facts">
           <div>
@@ -83,7 +88,7 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
           <div>
             <dt>Target tempo</dt>
             <dd>
-              {bpm()} beats per minute, {lesson().take.bars} bars of {props.result.d.bb}
+              {bpm()} beats per minute, {lesson().take.bars} bars of {beatsPerBar()}
             </dd>
           </div>
           <div>

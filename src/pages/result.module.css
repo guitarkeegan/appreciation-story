@@ -6,7 +6,7 @@
 }
 
 .code {
-  font-family: ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-wide);
 }

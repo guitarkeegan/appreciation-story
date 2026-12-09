@@ -41,7 +41,7 @@
   font: inherit;
   font-size: var(--text-2xl);
   font-weight: 700;
-  letter-spacing: 0.05em;
+  letter-spacing: var(--tracking-wide);
   /* Taps must register at once: no double-tap zoom, no text selection. */
   touch-action: none;
   user-select: none;
@@ -159,7 +159,7 @@
 
 .debug ul {
   padding-left: var(--space-4);
-  font-family: ui-monospace, Menlo, monospace;
+  font-family: var(--font-mono);
   font-size: var(--text-sm);
   overflow-wrap: anywhere;
 }

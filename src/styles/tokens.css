@@ -37,6 +37,10 @@
   --text-xl: 1.35rem;
   --text-2xl: 1.65rem;
 
+  /* For codes and raw numbers, where each character must be told apart. */
+  --font-mono: ui-monospace, Menlo, monospace;
+  --tracking-wide: 0.05em;
+
   /* Corner radius. */
   --radius-sm: 8px;
   --radius-md: 12px;
