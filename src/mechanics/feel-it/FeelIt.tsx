@@ -50,6 +50,8 @@ interface Run {
 export interface FeelItOptions {
   /** Shows raw numbers and marks results as made with overridden settings. */
   debug: boolean;
+  /** A teacher trying out a lesson: results are marked as test results. */
+  test?: boolean;
   /** Address of the site's home, used to build result links. */
   siteRoot: string;
   /** A line shown under the title, such as who made the lesson. */
@@ -72,7 +74,10 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
   const { take, video: song, scores, ruin } = lesson;
   const beat = beatMs(take.targetBpm);
   const needed = tapsNeeded(take);
-  const storageKey = `progress:${lesson.id}:v${lesson.contentVersion}${options.debug ? ":debug" : ""}`;
+  // Debug and try-out takes keep their own count, apart from real ones.
+  const marked = options.debug || Boolean(options.test);
+  const storageSuffix = options.debug ? ":debug" : options.test ? ":test" : "";
+  const storageKey = `progress:${lesson.id}:v${lesson.contentVersion}${storageSuffix}`;
 
   // ----- Screen state -----
   const [phase, setPhase] = createSignal<Phase>("ready");
@@ -317,7 +322,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
 
   /** Empty until the student has typed a name. */
   const link = () => {
-    const envelope = toEnvelope(lesson, progress(), options.debug, name(), options.settings);
+    const envelope = toEnvelope(lesson, progress(), marked, name(), options.settings);
     return envelope ? resultUrl(envelope, options.siteRoot) : "";
   };
 
@@ -573,10 +578,10 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
                 Type your name, then copy your result link and paste it into your Canvas assignment. The link
                 carries your name, your first take and your best take.
               </p>
-              <label class={styles.field}>
+              <label class="field">
                 <span>Your name, as it appears in Canvas</span>
                 <input
-                  class={styles.textField}
+                  class="text-field"
                   type="text"
                   autocomplete="name"
                   autocapitalize="words"
@@ -604,7 +609,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
               </p>
               <Show when={copyState() === "manual"}>
                 <input
-                  class={styles.linkField}
+                  class="link-field"
                   type="text"
                   readonly
                   aria-label="Result link"
@@ -623,7 +628,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
 
       <div class={styles.stage} hidden={phase() !== "running"}>
         <div class={styles.light} ref={(element) => (light = element)} aria-hidden="true" hidden={leadIn() !== "click"} />
-        <button class={styles.pad} type="button" ref={(element) => (pad = element)}>
+        <button class="tap-pad" type="button" ref={(element) => (pad = element)}>
           Tap
         </button>
       </div>

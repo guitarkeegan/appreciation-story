@@ -160,3 +160,101 @@
 .facts dd {
   margin: 0;
 }
+
+/* ----- Fields ----- */
+
+.field {
+  display: block;
+  margin: var(--space-3) 0 var(--space-1);
+}
+
+.field > span {
+  display: block;
+  margin-bottom: var(--space-1);
+  font-weight: 600;
+}
+
+/* At least 16px, or an iPhone zooms the page when the field is focused. */
+.text-field {
+  width: 100%;
+  max-width: 24rem;
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: max(1rem, 16px);
+}
+
+.text-field.short {
+  max-width: 8rem;
+}
+
+textarea.text-field {
+  max-width: none;
+  resize: vertical;
+}
+
+/* A link shown to be copied by hand. */
+.link-field {
+  width: 100%;
+  min-height: var(--target-min);
+  padding: var(--space-2);
+  border: 2px solid var(--text);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+}
+
+/* ----- The tap pad ----- */
+
+.tap-pad {
+  width: 100%;
+  min-height: 34vh;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--pad);
+  color: var(--pad-text);
+  font: inherit;
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide);
+  /* Taps must register at once: no double-tap zoom, no text selection. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: pointer;
+}
+
+/* The tap path adds and removes this class on every tap. */
+.tap-pad.pulse {
+  animation: pad-pulse var(--motion-fast) ease-out;
+}
+
+@keyframes pad-pulse {
+  from {
+    box-shadow: inset 0 0 0 10px var(--pulse);
+    transform: scale(0.985);
+  }
+  to {
+    box-shadow: inset 0 0 0 0 var(--pulse);
+    transform: scale(1);
+  }
+}
+
+/* Reduced motion keeps the flash, which carries the beat, and drops movement. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes pad-pulse {
+    from {
+      box-shadow: inset 0 0 0 10px var(--pulse);
+    }
+    to {
+      box-shadow: inset 0 0 0 0 var(--pulse);
+    }
+  }
+}

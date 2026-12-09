@@ -1,0 +1,7 @@
+{
+  "tempoReading": {
+    "minGaps": 4,
+    "ignoreGapOverMedian": 1.6,
+    "ignoreGapUnderMedian": 0.6
+  }
+}

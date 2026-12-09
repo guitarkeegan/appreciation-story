@@ -20,6 +20,12 @@ render(
           )}
         </For>
       </ul>
+      <h2>For teachers</h2>
+      <ul class={styles.activityList}>
+        <li>
+          <a href={`${import.meta.env.BASE_URL}create/`}>Make your own lesson</a>
+        </li>
+      </ul>
     </main>
   ),
   document.getElementById("app")!,

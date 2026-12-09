@@ -16,6 +16,11 @@ export interface VideoOptions {
   videoId: string;
   /** Accessible name for the player frame. */
   title: string;
+  /**
+   * Shows YouTube's own controls, for a teacher finding a place in a video.
+   * Activities leave them off and drive the player themselves.
+   */
+  controls?: boolean;
   onState?: (state: VideoState) => void;
   /** The browser refused to start playback without a tap on the video itself. */
   onBlocked?: () => void;
@@ -120,8 +125,8 @@ export async function createVideo(mount: HTMLElement, options: VideoOptions): Pr
       height: "100%",
       playerVars: {
         playsinline: 1,
-        controls: 0,
-        disablekb: 1,
+        controls: options.controls ? 1 : 0,
+        disablekb: options.controls ? 0 : 1,
         fs: 0,
         rel: 0,
         origin: window.location.origin,

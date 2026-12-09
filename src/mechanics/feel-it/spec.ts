@@ -14,6 +14,8 @@ export const FORMAT_MAJOR = format.major;
 export const FORMAT_VERSION = format.version;
 export const LIMITS = format.limits;
 export const DEFAULTS = format.defaults;
+/** How soon after a tap a second one is ignored, in milliseconds. */
+export const TAP_DEBOUNCE_MS = format.fixed.tap.debounceMs;
 
 /** Every setting of a lesson, with the defaults filled in. */
 export interface FeelItSpec {

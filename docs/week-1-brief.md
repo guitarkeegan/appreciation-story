@@ -220,6 +220,9 @@ Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does n
 5. **Try it.** The teacher plays the take as a student and sees a score. The result is marked as a test result.
 6. **Share.** The student link, the setup link and the assignment code.
 
+- **The teacher's player** shows YouTube's own controls, so the teacher can move around the video to find the clip. Student pages keep them off.
+- **Moving between steps** is free: any step can be opened at any time. Each step lists what is still to do on it, and "Try it" and "Share" list everything still to fix when the lesson is not ready.
+- **Try-out takes** are counted apart from real ones, so a teacher's practice never adds to a take count.
 - **Devices:** built for a laptop, and nothing breaks on a phone. Tapping uses the tap pad students get.
 - **Unfinished work** is remembered in the browser, so a reload loses nothing.
 
