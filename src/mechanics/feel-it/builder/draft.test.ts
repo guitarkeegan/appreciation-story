@@ -147,37 +147,66 @@ describe("where the builder starts", () => {
   const encoded = specToLink(first.spec);
   const linked = specFromLink(encoded);
   const none = specFromLink(null);
+  const nothing = { fresh: undefined, linked: undefined };
+  const freshWork = { draft: { ...blankDraft(), title: "Started from nothing" } };
 
   it("starts blank with nothing in the address or the browser", () => {
-    expect(startFrom(none, null, undefined)).toEqual({ draft: blankDraft(), unreadable: false });
+    expect(startFrom(none, null, nothing)).toEqual({ draft: blankDraft(), unreadable: false });
   });
 
   it("opens the lesson in the address", () => {
-    expect(startFrom(linked, encoded, undefined)).toEqual({ draft: draftFromSpec(first.spec), from: encoded, unreadable: false });
+    expect(startFrom(linked, encoded, nothing)).toEqual({
+      draft: draftFromSpec(first.spec),
+      from: encoded,
+      opened: first.spec,
+      unreadable: false,
+    });
   });
 
   it("carries on with unfinished work after a reload", () => {
     const edited = { ...draftFromSpec(first.spec), title: "Take Six" };
-    expect(startFrom(linked, encoded, { draft: edited, from: encoded }).draft.title).toBe("Take Six");
-    expect(startFrom(none, null, { draft: edited }).draft.title).toBe("Take Six");
+    expect(startFrom(linked, encoded, { fresh: undefined, linked: { draft: edited, from: encoded } }).draft.title).toBe("Take Six");
+    expect(startFrom(none, null, { fresh: freshWork, linked: undefined }).draft.title).toBe("Started from nothing");
   });
 
-  it("opens the lesson in the address over work started from somewhere else", () => {
+  it("opens the lesson in the address over work from another link, and leaves fresh work alone", () => {
     const other = { draft: { ...blankDraft(), title: "Something else" }, from: "1.other" };
-    expect(startFrom(linked, encoded, other).draft.title).toBe("Take Five");
+    expect(startFrom(linked, encoded, { fresh: freshWork, linked: other }).draft.title).toBe("Take Five");
   });
 
   it("does not open work that belongs to a link when the address has none", () => {
     const linkedWork = { draft: { ...blankDraft(), title: "From a link" }, from: encoded };
-    expect(startFrom(none, null, linkedWork)).toEqual({ draft: blankDraft(), unreadable: false });
+    expect(startFrom(none, null, { fresh: undefined, linked: linkedWork })).toEqual({ draft: blankDraft(), unreadable: false });
   });
 
-  it("says when the address holds a lesson it cannot read", () => {
-    expect(startFrom(specFromLink("1.garbage"), "1.garbage", undefined)).toEqual({ draft: blankDraft(), unreadable: true });
+  it("says when the address holds something that is not a lesson, and keeps fresh work", () => {
+    expect(startFrom(specFromLink("1.garbage"), "1.garbage", nothing)).toEqual({ draft: blankDraft(), unreadable: true });
+    expect(startFrom(specFromLink("1.garbage"), "1.garbage", { fresh: freshWork, linked: undefined }).draft.title).toBe(
+      "Started from nothing",
+    );
+  });
+
+  it("fills in what it can read from a lesson that fails its checks, and names what failed", () => {
+    const json = JSON.stringify({
+      version: 1,
+      mechanic: "feel-it",
+      title: "Take Five",
+      intro: ["Listen.", "Tap."],
+      video: { id: "vmDDOFXSgAs", stopSec: 12 },
+      take: { targetBpm: 900, beatsPerBar: 5, swing: true },
+    });
+    const start = startFrom(specFromLink(json, { plainJson: true }), json, nothing);
+    expect(start.draft).toMatchObject({ title: "Take Five", intro: "Listen.\nTap.", video: "vmDDOFXSgAs", stopSec: "12", targetBpm: "900", beatsPerBar: "5" });
+    expect(start.linkErrors?.map((error) => error.field)).toEqual(["take.swing", "take.targetBpm"]);
+    expect(start.from).toBe(json);
+    expect(start.opened).toBeUndefined();
   });
 
   it("repairs whatever was left in the browser", () => {
-    expect(startFrom(none, null, "nonsense").draft).toEqual(blankDraft());
-    expect(startFrom(none, null, { draft: { title: "Kept", bars: 7, extra: "x" } }).draft).toEqual({ ...blankDraft(), title: "Kept" });
+    expect(startFrom(none, null, { fresh: "nonsense", linked: 7 }).draft).toEqual(blankDraft());
+    expect(startFrom(none, null, { fresh: { draft: { title: "Kept", bars: 7, extra: "x" } }, linked: undefined }).draft).toEqual({
+      ...blankDraft(),
+      title: "Kept",
+    });
   });
 });

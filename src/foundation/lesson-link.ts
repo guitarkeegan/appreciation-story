@@ -3,6 +3,10 @@
  * does. Nothing is stored anywhere else. The link holds the major version of
  * the lesson format, then the lesson's settings: "#l=1.<settings>".
  *
+ * The builder's address also takes the settings as plain JSON, for an AI
+ * agent that cannot pack them: "#l=" then the JSON, percent-encoded. Plain
+ * JSON carries its major version inside, as "version".
+ *
  * This file knows nothing about any one mechanic. Each mechanic reads and
  * checks its own settings.
  */
@@ -13,15 +17,32 @@ const PARAM = "l";
 export type LessonLinkFailure = "missing" | "malformed";
 
 export type DecodedLesson =
-  | { ok: true; major: number; body: unknown }
+  /** `major` is undefined when plain JSON does not say which version it is. */
+  | { ok: true; major: number | undefined; body: unknown }
   | { ok: false; reason: LessonLinkFailure };
+
+/** The major version that plain JSON says it is, if it says so properly. */
+function majorInside(body: unknown): number | undefined {
+  const version = typeof body === "object" && body !== null ? (body as { version?: unknown }).version : undefined;
+  return typeof version === "number" && Number.isInteger(version) && version > 0 ? version : undefined;
+}
+
+function decodePlain(json: string): DecodedLesson {
+  try {
+    const body: unknown = JSON.parse(json);
+    return { ok: true, major: majorInside(body), body };
+  } catch {
+    return { ok: false, reason: "malformed" };
+  }
+}
 
 export function encodeLesson(major: number, body: object): string {
   return `${major}.${toBase64Url(JSON.stringify(body))}`;
 }
 
-export function decodeLesson(encoded: string | null): DecodedLesson {
+export function decodeLesson(encoded: string | null, options: { plainJson?: boolean } = {}): DecodedLesson {
   if (!encoded) return { ok: false, reason: "missing" };
+  if (options.plainJson && encoded.trimStart().startsWith("{")) return decodePlain(encoded);
   const [majorText, packed, ...extra] = encoded.split(".");
   if (!majorText || !/^[1-9]\d*$/.test(majorText) || !packed || extra.length > 0) {
     return { ok: false, reason: "malformed" };

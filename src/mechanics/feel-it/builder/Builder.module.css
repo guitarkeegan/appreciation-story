@@ -88,3 +88,8 @@
   font-weight: 600;
   cursor: pointer;
 }
+
+.json {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}

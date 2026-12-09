@@ -9,7 +9,11 @@ import { startFrom } from "../mechanics/feel-it/builder/draft";
 import { specFromLink } from "../mechanics/feel-it/spec";
 
 const encoded = readLessonParam(location);
-const start = startFrom(specFromLink(encoded), encoded, loadStored<unknown>(builderStorageKey(encoded !== null)));
+// The builder also takes plain JSON in its address, for a lesson an agent wrote.
+const start = startFrom(specFromLink(encoded, { plainJson: true }), encoded, {
+  fresh: loadStored<unknown>(builderStorageKey(false)),
+  linked: loadStored<unknown>(builderStorageKey(true)),
+});
 // Pasting another setup link into this tab changes only the part after the #.
 window.addEventListener("hashchange", () => location.reload());
 

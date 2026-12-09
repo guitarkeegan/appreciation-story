@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://guitarkeegan.github.io/appreciation-story/schema/feel-it-v1.json",
+  "title": "Feel it lesson, format version 1.0.0",
+  "description": "A tap-along lesson for the lesson builder: the student taps along with a clip of a YouTube video, then keeps the tempo alone. Rules this schema cannot express: video.stopSec must be at least 4 seconds after video.startSec. take.bars times take.beatsPerBar must be at most 48. scoring.wobblyUnderPct must be more than scoring.steadyUnderPct. All the intro paragraphs together must be at most 500 characters. The whole lesson must fit in a link of 1150 characters, which a long title and intro in a script other than plain Latin letters may not.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "mechanic",
+    "title",
+    "video",
+    "take"
+  ],
+  "properties": {
+    "version": {
+      "const": 1,
+      "description": "The major version of the lesson format."
+    },
+    "mechanic": {
+      "const": "feel-it"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 80,
+      "pattern": "[\\p{L}\\p{N}]",
+      "description": "Shown to students as plain text. Needs at least one letter or number."
+    },
+    "intro": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "string"
+      },
+      "default": [
+        "Listen to the opening of the song and tap along with the beat.",
+        "When the music stops, keep tapping at the same speed."
+      ],
+      "description": "Paragraphs shown to students before they start, as plain text. No lyrics from the song."
+    },
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "stopSec"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{11}$",
+          "description": "The 11-character YouTube video ID: the part after v= in a watch link. Prefer an official upload."
+        },
+        "startSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 43200,
+          "default": 0,
+          "description": "Where the clip starts, in seconds from the start of the video."
+        },
+        "stopSec": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 43200,
+          "description": "Where the music stops and the student goes on alone, in seconds from the start of the video."
+        }
+      }
+    },
+    "take": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetBpm"
+      ],
+      "properties": {
+        "targetBpm": {
+          "type": "number",
+          "minimum": 40,
+          "maximum": 220,
+          "description": "The tempo of the clip in beats per minute, for the beat the student taps. An estimate is fine: the teacher measures it in the builder by tapping along."
+        },
+        "beatsPerBar": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 16,
+          "default": 4
+        },
+        "bars": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 8,
+          "default": 4,
+          "description": "How many bars the student taps alone."
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How a take is passed. Leave this out unless the teacher asks for different marks.",
+      "properties": {
+        "passWithinPct": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 20,
+          "default": 5,
+          "description": "A take passes when its tempo is within this percentage of the target and it is rated Steady."
+        },
+        "steadyUnderPct": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 30,
+          "default": 8,
+          "description": "Tap-to-tap variation under this percentage is rated Steady."
+        },
+        "wobblyUnderPct": {
+          "type": "number",
+          "minimum": 2,
+          "maximum": 50,
+          "default": 12,
+          "description": "Variation under this percentage is rated Wobbly. Above it is Inconsistent."
+        }
+      }
+    }
+  }
+}

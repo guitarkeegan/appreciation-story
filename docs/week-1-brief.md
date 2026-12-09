@@ -244,10 +244,11 @@ Tap debounce, the ruined-take rules and the fade are fixed. A lesson that does n
 
 **Agents**
 
-- **Input:** an agent builds a `/create/` link from JSON that fits the lesson schema. The address accepts plain JSON, percent-encoded, as well as the compact form the builder produces. The builder also has a "paste JSON" box.
-- **Published files:** the lesson schema as a JSON Schema file, and a short page of instructions for agents, both at fixed addresses.
-- **Errors:** the builder lists every field that fails the schema, by name.
-- **Review:** an agent's link opens the builder, not the student page, so the teacher checks and tests the lesson before sharing it.
+- **Input:** an agent builds a `/create/` link from JSON that fits the lesson schema. The address accepts plain JSON, percent-encoded, as well as the compact form the builder produces. The builder also has a "paste JSON" box on its first step.
+- **Version:** plain JSON must say which version it is, with `"version": 1`. The compact form carries the version in front, so it leaves it out.
+- **Published files:** the lesson schema at `/schema/feel-it-v1.json`, as a JSON Schema file, and instructions for agents at `/agents/lesson-builder.md`. Both sit in `public/`. The schema file is built from `src/formats/feel-it-v1.json` by `pnpm schema`, and a test fails when the two disagree. A JSON Schema cannot express the rules that span two settings, so those are written out in both files.
+- **Errors:** the builder lists every setting that fails, by the name the JSON gives it. It still opens, with every setting it could read filled in, so the teacher or the agent can fix the rest.
+- **Review:** an agent's link opens the builder, not the student page, so the teacher checks and tests the lesson before sharing it. The student page does not read plain JSON.
 
 **Guardrails for a public builder**
 

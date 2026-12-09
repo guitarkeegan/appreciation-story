@@ -10,6 +10,7 @@ Use pnpm, not npm.
 - `pnpm test`: unit tests
 - `pnpm lint`: ESLint, with Solid 2 rules and nesting limits (`eslint.config.js`)
 - `pnpm build`: typecheck and build to `dist/`
+- `pnpm schema`: writes the published lesson schema, `public/schema/feel-it-v1.json`, from `src/formats/`. Run it after adding a version of the lesson format. `public/agents/lesson-builder.md` states the same limits in words, and tests check both
 
 `typescript` is aliased to TypeScript 6 because ESLint's parser cannot read TypeScript 7 yet. `tsc` is still TypeScript 7, installed as `@typescript/native`. Drop the alias once typescript-eslint supports TypeScript 7.
 

@@ -23,16 +23,19 @@ import {
   LIMITS,
   minimalSpec,
   specCode,
+  specFromJson,
   specFromLink,
   specToLesson,
   specToLink,
   TAP_DEBOUNCE_MS,
   type FeelItSpec,
+  type FieldError,
 } from "../spec";
 import { clockWords } from "../words";
 import {
   blankDraft,
   checkDraft,
+  draftFromBody,
   draftFromSpec,
   measureTempo,
   parseVideoId,
@@ -63,6 +66,25 @@ export function builderStorageKey(openedFromLink: boolean): string {
 export interface BuilderOptions {
   /** Address of the site's home, used to build the links a teacher shares. */
   siteRoot: string;
+}
+
+/** Where the lesson format is published, under the site's home. */
+const AGENT_INSTRUCTIONS = "agents/lesson-builder.md";
+const LESSON_SCHEMA = "schema/feel-it-v1.json";
+
+/** Settings that failed their checks, each under the name the JSON gives it. */
+function FailedSettings(props: { errors: readonly FieldError[] }): JSX.Element {
+  return (
+    <ul class={styles.todo}>
+      <For each={props.errors}>
+        {(error) => (
+          <li>
+            <code class="code">{error.field}</code> {error.message}
+          </li>
+        )}
+      </For>
+    </ul>
+  );
 }
 
 type VideoStatus = "none" | "loading" | "ready" | "failed";
@@ -125,7 +147,7 @@ function CopyRow(props: { label: string; value: string; hint: string }): JSX.Ele
 export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Element {
   // ----- The lesson being built -----
   const [draft, setDraft] = createStore<Draft>({ ...start.draft });
-  /** The link this work was opened from, after "l=". */
+  /** What the address held after "l=", when this work was opened from a link. */
   const from = start.from;
   const checked = createMemo(() => checkDraft(draft));
   const problems = createMemo(() => problemsOf(checked()));
@@ -142,10 +164,11 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
     return ready ? specCode(ready) : undefined;
   });
   /** The lesson as it was in the link this work was opened from. */
-  const opened = specFromLink(from ?? null);
-  const openedCode = opened.ok ? specCode(opened.spec) : undefined;
+  const opened = start.opened;
+  const openedLink = opened ? specToLink(opened) : undefined;
+  const openedCode = opened ? specCode(opened) : undefined;
   /** True from the first change, even while the changed lesson is not ready to share. */
-  const changedSinceOpened = () => from !== undefined && link() !== from;
+  const changedSinceOpened = () => opened !== undefined && link() !== openedLink;
 
   const set = (key: keyof Draft) => (event: FieldEvent) => {
     const value = event.currentTarget.value;
@@ -178,6 +201,9 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
   /** Counts tries at loading the video, so "try again" loads the same link again. */
   const [loadTry, setLoadTry] = createSignal(0);
   const [confirmingReset, setConfirmingReset] = createSignal(false);
+  const [pastedJson, setPastedJson] = createSignal("");
+  const [pasteNote, setPasteNote] = createSignal("");
+  const [pasteErrors, setPasteErrors] = createSignal<FieldError[]>([]);
 
   // ----- The teacher's player, kept out of the reactive system -----
   let video: Video | undefined;
@@ -371,9 +397,26 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
     });
   };
 
+  /** Fills the builder from a lesson pasted as JSON, and names whatever fails. */
+  const fillFromJson = () => {
+    const read = specFromJson(pastedJson());
+    setPasteErrors(!read.ok && read.reason === "invalid" ? read.errors : []);
+    if (read.ok) {
+      setWholeDraft(draftFromSpec(read.spec));
+      setPasteNote("The builder is filled in from your JSON. Go through the steps to check and try the lesson.");
+    } else if (read.reason === "invalid") {
+      setWholeDraft(draftFromBody(read.body));
+      setPasteNote("What could be read is filled in. These settings need fixing, here or in the steps:");
+    } else if (read.reason === "version") {
+      setPasteNote("This JSON is for a version of the lesson format that this site does not have.");
+    } else {
+      setPasteNote(read.reason === "missing" ? "Paste the JSON first." : "This is not JSON, or not a lesson in { }.");
+    }
+  };
+
   /** Throws away the changes made since the lesson was opened from its link. */
   const backToOpened = () => {
-    if (opened.ok) setWholeDraft(draftFromSpec(opened.spec));
+    if (opened) setWholeDraft(draftFromSpec(opened));
   };
 
   const startOver = () => {
@@ -424,7 +467,7 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
           </Show>{" "}
           Students who use the old link will hand in results with the old code.
         </p>
-        <Show when={opened.ok}>
+        <Show when={opened}>
           <button class="link" type="button" onClick={backToOpened}>
             Undo the changes and go back to the lesson as it was opened
           </button>
@@ -459,6 +502,17 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
           <p class="notice" role="status">
             The lesson in this link could not be read, so the builder has opened without it.
           </p>
+        </Show>
+        <Show when={start.linkErrors}>
+          {(errors) => (
+            <div class="notice" role="status">
+              <p>
+                The lesson in this link has settings that need fixing. What could be read is filled in. Fix these
+                in the steps below:
+              </p>
+              <FailedSettings errors={errors()} />
+            </div>
+          )}
         </Show>
         {changedNotice()}
         <nav aria-label="Steps">
@@ -529,6 +583,37 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
                 <p role="status">The video plays here, so students can use it.</p>
               </Show>
               {todo()}
+
+              <details class={styles.advanced}>
+                <summary>Have the lesson as JSON? Paste it here</summary>
+                <p class="hint">
+                  For a lesson written by an AI agent or by hand. The format is described in the{" "}
+                  <a href={options.siteRoot + AGENT_INSTRUCTIONS}>instructions for agents</a> and the{" "}
+                  <a href={options.siteRoot + LESSON_SCHEMA}>lesson schema</a>.
+                </p>
+                <label class="field">
+                  <span>Lesson JSON</span>
+                  <textarea
+                    class={["text-field", styles.json]}
+                    rows="8"
+                    spellcheck="false"
+                    autocomplete="off"
+                    value={pastedJson()}
+                    onInput={(event) => setPastedJson(event.currentTarget.value)}
+                  />
+                </label>
+                <div class="actions">
+                  <button class="button" type="button" onClick={fillFromJson}>
+                    Fill in the builder from this JSON
+                  </button>
+                </div>
+                <div role="status">
+                  <p class="hint">{pasteNote()}</p>
+                  <Show when={pasteErrors().length > 0}>
+                    <FailedSettings errors={pasteErrors()} />
+                  </Show>
+                </div>
+              </details>
             </section>
           </Match>
 

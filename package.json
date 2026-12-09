@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "schema": "WRITE_SCHEMA=1 vitest run src/mechanics/feel-it/schema.test.ts"
   },
   "dependencies": {
     "@solidjs/web": "^2.0.5",

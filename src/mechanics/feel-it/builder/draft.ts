@@ -61,50 +61,88 @@ export function draftFromSpec(spec: FeelItSpec): Draft {
   };
 }
 
+function isFields(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/**
+ * A draft from JSON that failed its checks, so a teacher can fix it in the
+ * builder: every setting that can be read as text or a number is filled in.
+ */
+export function draftFromBody(body: unknown): Draft {
+  const draft = blankDraft();
+  if (!isFields(body)) return draft;
+  const group = (key: string) => (isFields(body[key]) ? body[key] : {});
+  const fill = (key: keyof Draft, value: unknown) => {
+    if (typeof value === "string") draft[key] = value;
+    else if (typeof value === "number") draft[key] = String(value);
+  };
+  const [video, take, scoring] = [group("video"), group("take"), group("scoring")];
+  fill("title", body.title);
+  if (Array.isArray(body.intro)) fill("intro", body.intro.filter((line) => typeof line === "string").join("\n"));
+  fill("video", video.id);
+  fill("startSec", video.startSec);
+  fill("stopSec", video.stopSec);
+  fill("targetBpm", take.targetBpm);
+  fill("beatsPerBar", take.beatsPerBar);
+  fill("bars", take.bars);
+  fill("passWithinPct", scoring.passWithinPct);
+  fill("steadyUnderPct", scoring.steadyUnderPct);
+  fill("wobblyUnderPct", scoring.wobblyUnderPct);
+  return draft;
+}
+
 /** Unfinished work as it is kept in the browser. */
 export interface SavedDraft {
   draft: Draft;
-  /** The setup link the draft was opened from, after "l=", if it was. */
+  /** What the address held after "l=" when the work was opened from a link. */
   from?: string;
 }
 
 /** Where the builder starts. */
 export interface BuilderStart extends SavedDraft {
-  /** The address held a lesson that could not be read. */
+  /** The lesson in the link, when it passed its checks. Changes are measured against it. */
+  opened?: FeelItSpec;
+  /** What failed in the lesson in the link, named as the JSON names it. */
+  linkErrors?: FieldError[];
+  /** The address held something that is not a lesson at all. */
   unreadable: boolean;
 }
 
 /** Whatever was in storage, as a draft: only text, and no missing parts. */
 function repaired(saved: unknown): SavedDraft | undefined {
-  if (typeof saved !== "object" || saved === null) return undefined;
-  const { draft, from } = saved as { draft?: unknown; from?: unknown };
-  if (typeof draft !== "object" || draft === null) return undefined;
-  const blank = blankDraft();
-  for (const key of Object.keys(blank) as (keyof Draft)[]) {
-    const value = (draft as Record<string, unknown>)[key];
-    if (typeof value === "string") blank[key] = value;
+  if (!isFields(saved) || !isFields(saved.draft)) return undefined;
+  const draft = blankDraft();
+  for (const key of Object.keys(draft) as (keyof Draft)[]) {
+    const value = saved.draft[key];
+    if (typeof value === "string") draft[key] = value;
   }
-  return { draft: blank, ...(typeof from === "string" ? { from } : {}) };
+  return { draft, ...(typeof saved.from === "string" ? { from: saved.from } : {}) };
+}
+
+/** The unfinished work kept in the browser: two pieces, kept apart. */
+export interface KeptWork {
+  /** A lesson started from nothing. */
+  fresh: unknown;
+  /** The lesson last opened from a link and changed. */
+  linked: unknown;
 }
 
 /**
  * Chooses what the builder opens with: the lesson in the address, or the
  * unfinished work kept in the browser. Work that was started from the same
  * link wins over the link, so a reload loses nothing.
- *
- * `saved` is the work kept for a lesson opened from a link when the address
- * holds one, and the work kept for a lesson started from nothing otherwise.
  */
-export function startFrom(linked: LinkedSpec, encoded: string | null, saved: unknown): BuilderStart {
-  const kept = repaired(saved);
-  if (linked.ok && encoded) {
-    if (kept?.from === encoded) return { ...kept, unreadable: false };
-    return { draft: draftFromSpec(linked.spec), from: encoded, unreadable: false };
+export function startFrom(linked: LinkedSpec, encoded: string | null, kept: KeptWork): BuilderStart {
+  if (!encoded || (!linked.ok && linked.reason !== "invalid")) {
+    const fresh = repaired(kept.fresh);
+    const unreadable = !linked.ok && linked.reason !== "missing";
+    return { draft: fresh && fresh.from === undefined ? fresh.draft : blankDraft(), unreadable };
   }
-  const unreadable = !linked.ok && linked.reason !== "missing";
-  // Work that belongs to some other link is not opened under this address.
-  const usable = kept && kept.from === undefined ? kept : undefined;
-  return { draft: usable?.draft ?? blankDraft(), unreadable };
+  const resumed = repaired(kept.linked);
+  const found = linked.ok ? { opened: linked.spec } : { linkErrors: linked.errors };
+  const asLinked = linked.ok ? draftFromSpec(linked.spec) : draftFromBody(linked.body);
+  return { draft: resumed?.from === encoded ? resumed.draft : asLinked, from: encoded, ...found, unreadable: false };
 }
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;

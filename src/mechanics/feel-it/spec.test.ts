@@ -6,6 +6,7 @@ import {
   minimalSpec,
   readSpec,
   specCode,
+  specFromJson,
   specFromLink,
   specToLesson,
   specToLink,
@@ -149,6 +150,49 @@ describe("a lesson in a link", () => {
       scoring: { passWithinPct: 7.55, steadyUnderPct: 9.55, wobblyUnderPct: 14.55 },
     });
     expect(specToLink(spec).length).toBeLessThanOrEqual(LIMITS.linkChars);
+  });
+});
+
+describe("a lesson as plain JSON", () => {
+  const json = JSON.stringify({ version: 1, ...body });
+
+  it("is read where plain JSON is allowed, and gives the same lesson as the packed form", () => {
+    expect(specFromLink(json, { plainJson: true })).toEqual({ ok: true, spec: read(body) });
+    expect(specFromJson(`  ${json}\n`)).toEqual({ ok: true, spec: read(body) });
+  });
+
+  it("survives being percent-encoded into an address and read back", () => {
+    const url = new URL(`https://example.org/site/create/#l=${encodeURIComponent(JSON.stringify({ version: 1, ...body, title: "Caf\u00e9 & more #1 + 100%" }))}`);
+    const encoded = new URLSearchParams(url.hash.slice(1)).get("l");
+    expect(specFromLink(encoded, { plainJson: true })).toMatchObject({ ok: true, spec: { title: "Caf\u00e9 & more #1 + 100%" } });
+  });
+
+  it("is not read by the student page, so a teacher checks it first", () => {
+    expect(specFromLink(json)).toEqual({ ok: false, reason: "malformed" });
+  });
+
+  it("must say which version it is", () => {
+    expect(specFromJson(JSON.stringify(body))).toMatchObject({ ok: false, reason: "invalid", errors: [{ field: "version", missing: true }] });
+    expect(specFromJson(JSON.stringify({ version: 2, ...body }))).toEqual({ ok: false, reason: "version" });
+  });
+
+  it("names every setting that fails, and hands back what it was given", () => {
+    const bad = { version: 1, ...body, take: { targetBpm: 900 }, colour: 1 };
+    expect(specFromJson(JSON.stringify(bad))).toEqual({
+      ok: false,
+      reason: "invalid",
+      errors: [
+        { field: "colour", message: "is not a setting of this lesson format" },
+        { field: "take.targetBpm", message: "must be between 40 and 220" },
+      ],
+      body: bad,
+    });
+  });
+
+  it("tells text that is not JSON from nothing at all", () => {
+    expect(specFromJson("{ not json")).toEqual({ ok: false, reason: "malformed" });
+    expect(specFromJson("   ")).toEqual({ ok: false, reason: "missing" });
+    expect(specFromJson("[1, 2]")).toEqual({ ok: false, reason: "malformed" });
   });
 });
 

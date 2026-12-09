@@ -301,13 +301,34 @@ export type LinkedSpec =
   | { ok: true; spec: FeelItSpec }
   /** "version": the link was made for a lesson format this site does not have. */
   | { ok: false; reason: "missing" | "malformed" | "version" }
-  | { ok: false; reason: "invalid"; errors: FieldError[] };
+  /** `body` is what the link held, so the builder can fill in what it can read. */
+  | { ok: false; reason: "invalid"; errors: FieldError[]; body: unknown };
 
-/** Reads and checks the lesson in a link. `encoded` is the part after "l=". */
-export function specFromLink(encoded: string | null): LinkedSpec {
-  const decoded = decodeLesson(encoded);
+/**
+ * Reads and checks the lesson in a link. `encoded` is the part after "l=".
+ * Plain JSON is read only where `plainJson` allows it, which is the builder:
+ * a lesson an agent wrote is checked by a teacher before students see it.
+ */
+export function specFromLink(encoded: string | null, options: { plainJson?: boolean } = {}): LinkedSpec {
+  const decoded = decodeLesson(encoded, options);
   if (!decoded.ok) return decoded;
-  if (decoded.major !== FORMAT_MAJOR) return { ok: false, reason: "version" };
-  const read = readSpec(decoded.body);
-  return read.ok ? read : { ok: false, reason: "invalid", errors: read.errors };
+  if (decoded.major !== undefined && decoded.major !== FORMAT_MAJOR) return { ok: false, reason: "version" };
+  return readPlain(decoded.body, decoded.major !== undefined);
+}
+
+/** Reads settings that must say which version they are, as plain JSON must. */
+function readPlain(body: unknown, versionKnown: boolean): LinkedSpec {
+  const read = readSpec(body);
+  const versionMissing: FieldError[] = versionKnown
+    ? []
+    : [{ field: "version", message: `is required, and must be ${FORMAT_MAJOR}`, missing: true }];
+  const errors = [...versionMissing, ...(read.ok ? [] : read.errors)];
+  if (read.ok && errors.length === 0) return read;
+  return { ok: false, reason: "invalid", errors, body };
+}
+
+/** Reads a lesson typed or pasted as JSON text. */
+export function specFromJson(json: string): LinkedSpec {
+  if (json.trim() === "") return { ok: false, reason: "missing" };
+  return specFromLink(json, { plainJson: true });
 }
