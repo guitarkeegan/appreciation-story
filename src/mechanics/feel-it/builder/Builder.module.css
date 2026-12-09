@@ -1,4 +1,4 @@
-/* Styles used only by the lesson builder. */
+/* Styles used only by the lesson builder's frame: its top, step list and bottom. */
 
 /* The top and bottom of the page share the page column, without its tall bottom margin. */
 .top,
@@ -40,56 +40,4 @@
 .step[aria-current="step"] {
   border-color: var(--text);
   font-weight: 700;
-}
-
-.todo {
-  margin: var(--space-3) 0;
-  padding-left: var(--space-4);
-}
-
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-4);
-}
-
-.row > .grow {
-  flex: 1 1 8rem;
-}
-
-.readings {
-  margin: var(--space-2) 0;
-  padding-left: var(--space-4);
-  font-variant-numeric: tabular-nums;
-}
-
-.measured {
-  font-size: var(--text-md);
-  font-weight: 700;
-}
-
-.copyRow {
-  margin: var(--space-4) 0;
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
-}
-
-.bigCode {
-  font-size: var(--text-xl);
-}
-
-.advanced {
-  margin-top: var(--space-4);
-}
-
-.advanced summary {
-  min-height: var(--target-min);
-  padding: var(--space-2) 0;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.json {
-  font-family: var(--font-mono);
-  font-size: var(--text-sm);
 }

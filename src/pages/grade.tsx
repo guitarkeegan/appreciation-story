@@ -9,6 +9,7 @@ import "../styles/index.css";
 import { createMemo, createSignal, For, Match, Show, Switch } from "solid-js";
 import { render } from "@solidjs/web";
 import type { JSX } from "@solidjs/web";
+import { copyText } from "../foundation/copy";
 import { resultUrlOf } from "../foundation/result-link";
 import { siteRoot } from "../foundation/site";
 import { loadStored, removeStored, saveStored } from "../foundation/storage";
@@ -100,10 +101,9 @@ function GradePage(): JSX.Element {
   };
 
   const copyTable = async () => {
-    try {
-      await navigator.clipboard.writeText(spreadsheet());
+    if (await copyText(spreadsheet())) {
       setCopyState("copied");
-    } catch {
+    } else {
       // Clipboard access can be refused; show the table to copy by hand.
       setCopyState("manual");
       setTimeout(() => tableText?.select(), 60);

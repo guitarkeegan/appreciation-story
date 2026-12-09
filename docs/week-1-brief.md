@@ -17,7 +17,8 @@ Last updated Dec 8, 2026.
 - **Open question:** whether the 5% tempo pass mark and the 8% steadiness bar suit non-musicians. Both were tuned on the instructor's takes alone.
 - **The lesson builder is built and deployed** (Dec 8, 2026). It adds four addresses: `/create/` for the builder, `/play/` for a teacher-made lesson, `/grade/` for checking many results at once, and the published schema and agent instructions. The instructor built a lesson, shared it, handed in a result as a student and checked it on the grading page, all on a laptop. An AI agent given only the published instructions made a lesson link that opened the builder correctly filled in. Not yet checked: any phone, and a real paste from Canvas into the grading page.
 - **The lesson format is not frozen yet.** No real lesson link has been shared. Once one has, a changed default or limit in `src/formats/feel-it-v1.json` needs a new major version.
-- **Next:** milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment. Splitting `Builder.tsx` into smaller components is issue #6.
+- **The builder is split into smaller files** (issue #6, Dec 9, 2026), with no change to what it does: one component per step in `src/mechanics/feel-it/builder/`, and the teacher's video player in plain TypeScript in `clip-player.ts`. `FeelIt` now takes one `mode` setting, "student", "debug" or "tryout", in place of two flags.
+- **Next:** milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
 

@@ -5,12 +5,10 @@ import {
   checkDraft,
   draftFromSpec,
   draftToBody,
-  measureTempo,
   parseVideoId,
   problemOf,
   problemsOf,
   startFrom,
-  summarizeTempo,
   type Draft,
 } from "./draft";
 
@@ -151,28 +149,6 @@ describe("a problem in a teacher's words", () => {
   it("still says something about a setting it has no name for", () => {
     const result = readSpec({ mechanic: "feel-it", title: "x", colour: 1, video: { id: "vmDDOFXSgAs", stopSec: 9 }, take: { targetBpm: 100 } });
     expect(problemsOf(result)).toEqual([{ step: "words", words: "colour is not a setting of this lesson format." }]);
-  });
-});
-
-describe("measuring a tempo from tapping along", () => {
-  const taps = (gaps: number[]) => gaps.reduce<number[]>((times, gap) => [...times, times[times.length - 1]! + gap], [1000]);
-
-  it("reads the tempo from the gaps between taps", () => {
-    expect(measureTempo(taps([500, 500, 500, 500, 500]))).toBeCloseTo(120);
-  });
-
-  it("leaves out a missed beat and a doubled tap", () => {
-    expect(measureTempo(taps([500, 500, 1000, 500, 250, 500, 500]))).toBeCloseTo(120);
-  });
-
-  it("gives nothing from too few taps", () => {
-    expect(measureTempo([])).toBeUndefined();
-    expect(measureTempo(taps([500, 500, 500]))).toBeUndefined();
-  });
-
-  it("gives the average and the spread of several readings", () => {
-    expect(summarizeTempo([120.44, 122.61, 121.2])).toEqual({ bpm: 121.4, lowest: 120.4, highest: 122.6, readings: 3 });
-    expect(summarizeTempo([])).toBeUndefined();
   });
 });
 

@@ -26,7 +26,7 @@ render(() => {
   if (!linked.ok) return <Problem heading="Lesson not shown" message={FAILURE_WORDS[linked.reason]} />;
   const lesson = specToLesson(linked.spec);
   return FeelIt(lesson, {
-    debug: false,
+    mode: "student",
     siteRoot: siteRoot(),
     notice: TEACHER_MADE_LINE,
     settings: minimalSpec(linked.spec),

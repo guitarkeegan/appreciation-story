@@ -10,6 +10,7 @@
 import { createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { playClick, unlockAudio } from "../../foundation/audio";
+import { copyText } from "../../foundation/copy";
 import type { FeelItLesson } from "../../foundation/lesson";
 import { cleanName, MAX_NAME_LENGTH, newAttemptCode, resultUrl } from "../../foundation/result-link";
 import { loadStored, loadStudentName, saveStored, saveStudentName } from "../../foundation/storage";
@@ -47,11 +48,23 @@ interface Run {
   solo: number[];
 }
 
+export type FeelItMode = "student" | "debug" | "tryout";
+
+/** Added to where takes are counted, so debug and try-out takes keep their own count. */
+const STORAGE_SUFFIX: Record<FeelItMode, string> = { student: "", debug: ":debug", tryout: ":test" };
+
 export interface FeelItOptions {
-  /** Shows raw numbers and marks results as made with overridden settings. */
-  debug: boolean;
-  /** A teacher trying out a lesson: results are marked as test results. */
-  test?: boolean;
+  /**
+   * Who is playing. "debug" shows raw numbers, for tuning a lesson's settings.
+   * "tryout" is a teacher trying out a lesson in the builder. Results from
+   * both are marked as test results, and their takes are counted apart.
+   */
+  mode: FeelItMode;
+  /**
+   * The heading level of the lesson's title: 2 where the activity is shown
+   * inside a page that has its own top heading. 1 if left out.
+   */
+  titleLevel?: 1 | 2;
   /** Address of the site's home, used to build result links. */
   siteRoot: string;
   /** A line shown under the title, such as who made the lesson. */
@@ -74,10 +87,9 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
   const { take, video: song, scores, ruin } = lesson;
   const beat = beatMs(take.targetBpm);
   const needed = tapsNeeded(take);
-  // Debug and try-out takes keep their own count, apart from real ones.
-  const marked = options.debug || Boolean(options.test);
-  const storageSuffix = options.debug ? ":debug" : options.test ? ":test" : "";
-  const storageKey = `progress:${lesson.id}:v${lesson.contentVersion}${storageSuffix}`;
+  const debug = options.mode === "debug";
+  const marked = options.mode !== "student";
+  const storageKey = `progress:${lesson.id}:v${lesson.contentVersion}${STORAGE_SUFFIX[options.mode]}`;
 
   // ----- Screen state -----
   const [phase, setPhase] = createSignal<Phase>("ready");
@@ -334,10 +346,9 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
   };
 
   const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(link());
+    if (await copyText(link())) {
       setCopyState("copied");
-    } catch {
+    } else {
       // Clipboard access can be refused; show the link to copy by hand.
       setCopyState("manual");
       later(() => linkField?.select(), 60);
@@ -428,16 +439,18 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
   return (
     <main class="activity">
       <header class="activity-header">
-        <h1>{lesson.title}</h1>
+        <Show when={options.titleLevel === 2} fallback={<h1>{lesson.title}</h1>}>
+          <h2 class="activity-title">{lesson.title}</h2>
+        </Show>
         <Show when={options.notice}>
           <p class="hint">{options.notice}</p>
         </Show>
-        <Show when={options.debug}>
+        <Show when={debug}>
           <p class="notice">Debug mode. Results made here are marked as test results.</p>
         </Show>
       </header>
 
-      <Show when={options.debug && phase() !== "running"}>
+      <Show when={debug && phase() !== "running"}>
         <section class={["panel", styles.debug]} aria-label="Debug numbers">
           <h3>Debug numbers from your last run</h3>
           <Show when={debugLines().length > 0} fallback={<p>None yet. They appear here after a practice or a take.</p>}>

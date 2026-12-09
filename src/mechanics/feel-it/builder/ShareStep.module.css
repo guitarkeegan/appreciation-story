@@ -1,0 +1,12 @@
+/* Styles used only by the lesson builder's share step. */
+
+/* The things to keep, each set apart: the two links and the assignment code. */
+.kept > div {
+  margin: var(--space-4) 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--line);
+}
+
+.bigCode {
+  font-size: var(--text-xl);
+}

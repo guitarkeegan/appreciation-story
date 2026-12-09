@@ -12,8 +12,10 @@
   padding: var(--space-4) var(--space-4) var(--space-6);
 }
 
+/* The title is a second-level heading where an activity is shown inside another page. */
 .activity-header h1,
-.activity h1 {
+.activity h1,
+.activity-title {
   font-size: var(--text-2xl);
   line-height: 1.2;
   margin: var(--space-2) 0 var(--space-4);

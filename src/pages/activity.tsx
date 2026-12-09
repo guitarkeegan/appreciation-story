@@ -45,7 +45,7 @@ if (!lesson) {
   document.title = lesson.title;
   render(
     () =>
-      FeelIt(debug ? withOverrides(lesson) : lesson, { debug, siteRoot: siteRoot() }),
+      FeelIt(debug ? withOverrides(lesson) : lesson, { mode: debug ? "debug" : "student", siteRoot: siteRoot() }),
     root,
   );
 }
