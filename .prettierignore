@@ -1,0 +1,9 @@
+dist
+pnpm-lock.yaml
+.playwright-mcp
+
+# Written by `pnpm schema`.
+public/schema
+
+# Prettier pads every table cell, so one longer cell rewrites a whole table.
+*.md

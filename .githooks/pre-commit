@@ -1,0 +1,33 @@
+#!/bin/sh
+# Formats the staged files with Prettier and stages the result.
+# `pnpm install` turns this hook on by setting core.hooksPath.
+
+prettier=./node_modules/.bin/prettier
+
+if [ ! -x "$prettier" ]; then
+  echo "pre-commit: Prettier is not installed. Run pnpm install." >&2
+  exit 1
+fi
+
+refused=0
+
+# Split the file list on newlines only, so a path may hold spaces.
+IFS='
+'
+
+for file in $(git diff --cached --name-only --diff-filter=ACMR); do
+  if git diff --quiet -- "$file"; then
+    # Fully staged: format the file and stage it again.
+    "$prettier" --write --ignore-unknown --log-level warn "$file" && git add -- "$file" || refused=1
+  elif ! git show ":$file" | "$prettier" --stdin-filepath "$file" --ignore-unknown --check >/dev/null 2>&1; then
+    # Partly staged: staging the formatted file would also commit the
+    # unstaged edits, so leave it alone and stop the commit.
+    echo "pre-commit: $file is partly staged and not formatted." >&2
+    refused=1
+  fi
+done
+
+if [ "$refused" -ne 0 ]; then
+  echo "pre-commit: commit stopped. Run pnpm format, stage the files, and commit again." >&2
+  exit 1
+fi
