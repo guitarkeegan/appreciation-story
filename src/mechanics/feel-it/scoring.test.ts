@@ -33,9 +33,7 @@ function evenTake(bpm: number): number[] {
 /** A take whose gaps alternate long and short around the target beat. */
 function wobblyTake(spreadMs: number): number[] {
   const beat = beatMs(take.targetBpm);
-  return tapsFrom(
-    Array.from({ length: tapsNeeded(take) - 1 }, (_, i) => beat + (i % 2 === 0 ? spreadMs : -spreadMs)),
-  );
+  return tapsFrom(Array.from({ length: tapsNeeded(take) - 1 }, (_, i) => beat + (i % 2 === 0 ? spreadMs : -spreadMs)));
 }
 
 describe("the lesson data", () => {
@@ -53,7 +51,11 @@ describe("the lesson data", () => {
 describe("tempo", () => {
   it("is the average of the gaps, not compared with any clock", () => {
     const early = scoreTake(evenTake(120), take, rules);
-    const late = scoreTake(evenTake(120).map((t) => t + 5000), take, rules);
+    const late = scoreTake(
+      evenTake(120).map((t) => t + 5000),
+      take,
+      rules,
+    );
     expect(early.avgBpm).toBeCloseTo(120);
     expect(late).toEqual(early);
   });

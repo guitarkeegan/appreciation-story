@@ -33,9 +33,7 @@ export interface ResultEnvelope<Detail = unknown> {
 
 export type DecodeFailure = "missing" | "malformed" | "checksum";
 
-export type Decoded<Detail> =
-  | { ok: true; result: ResultEnvelope<Detail> }
-  | { ok: false; reason: DecodeFailure };
+export type Decoded<Detail> = { ok: true; result: ResultEnvelope<Detail> } | { ok: false; reason: DecodeFailure };
 
 const FORMAT = "1";
 const PARAM = "r";

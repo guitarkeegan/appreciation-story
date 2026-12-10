@@ -40,12 +40,15 @@ describe("finding the video in what was pasted", () => {
     expect(parseVideoId(pasted)).toBe("vmDDOFXSgAs");
   });
 
-  it.each(["", "take five", "https://vimeo.com/123456789", "https://www.youtube.com/watch?v=short", "https://www.youtube.com/"])(
-    "finds none in %j",
-    (pasted) => {
-      expect(parseVideoId(pasted)).toBeUndefined();
-    },
-  );
+  it.each([
+    "",
+    "take five",
+    "https://vimeo.com/123456789",
+    "https://www.youtube.com/watch?v=short",
+    "https://www.youtube.com/",
+  ])("finds none in %j", (pasted) => {
+    expect(parseVideoId(pasted)).toBeUndefined();
+  });
 });
 
 describe("a draft", () => {
@@ -63,7 +66,9 @@ describe("a draft", () => {
 
   it("uses the default intro when the intro is left empty, and one paragraph per line otherwise", () => {
     expect(draftToBody(filled)).not.toHaveProperty("intro");
-    expect(draftToBody({ ...filled, intro: "Listen.\n\n  Then tap. \n" })).toMatchObject({ intro: ["Listen.", "Then tap."] });
+    expect(draftToBody({ ...filled, intro: "Listen.\n\n  Then tap. \n" })).toMatchObject({
+      intro: ["Listen.", "Then tap."],
+    });
   });
 
   it("round-trips through a lesson's settings", () => {
@@ -76,7 +81,12 @@ describe("a draft", () => {
   });
 
   it("starts blank with only the missing things to fix", () => {
-    expect(problemsOf(checkDraft(blankDraft())).map((problem) => problem.step)).toEqual(["words", "video", "clip", "tempo"]);
+    expect(problemsOf(checkDraft(blankDraft())).map((problem) => problem.step)).toEqual([
+      "words",
+      "video",
+      "clip",
+      "tempo",
+    ]);
   });
 
   it("keeps a number it cannot read, so the check can name it", () => {
@@ -108,11 +118,14 @@ describe("clip times in a draft", () => {
     expect(blankDraft().startSec).toBe("0:00");
   });
 
-  it.each(["1:75", "one minute", "1:2:3:4", "-0:05", "1.5:00", ":30"])("name %j as not a time, with no word about seconds as a number", (written) => {
-    expect(times({ ...filled, stopSec: written })).toEqual([
-      { step: "clip", words: "The stop time must be a time in minutes and seconds, such as 1:05." },
-    ]);
-  });
+  it.each(["1:75", "one minute", "1:2:3:4", "-0:05", "1.5:00", ":30"])(
+    "name %j as not a time, with no word about seconds as a number",
+    (written) => {
+      expect(times({ ...filled, stopSec: written })).toEqual([
+        { step: "clip", words: "The stop time must be a time in minutes and seconds, such as 1:05." },
+      ]);
+    },
+  );
 
   it("say when a time is past the longest video", () => {
     expect(times({ ...filled, stopSec: "13:00:00" })).toEqual([
@@ -147,7 +160,13 @@ describe("a problem in a teacher's words", () => {
   });
 
   it("still says something about a setting it has no name for", () => {
-    const result = readSpec({ mechanic: "feel-it", title: "x", colour: 1, video: { id: "vmDDOFXSgAs", stopSec: 9 }, take: { targetBpm: 100 } });
+    const result = readSpec({
+      mechanic: "feel-it",
+      title: "x",
+      colour: 1,
+      video: { id: "vmDDOFXSgAs", stopSec: 9 },
+      take: { targetBpm: 100 },
+    });
     expect(problemsOf(result)).toEqual([{ step: "words", words: "colour is not a setting of this lesson format." }]);
   });
 });
@@ -176,7 +195,9 @@ describe("where the builder starts", () => {
 
   it("carries on with unfinished work after a reload", () => {
     const edited = { ...draftFromSpec(first.spec), title: "Take Six" };
-    expect(startFrom(linked, encoded, { fresh: undefined, linked: { draft: edited, from: encoded } }).draft.title).toBe("Take Six");
+    expect(startFrom(linked, encoded, { fresh: undefined, linked: { draft: edited, from: encoded } }).draft.title).toBe(
+      "Take Six",
+    );
     expect(startFrom(none, null, { fresh: freshWork, linked: undefined }).draft.title).toBe("Started from nothing");
   });
 
@@ -187,11 +208,17 @@ describe("where the builder starts", () => {
 
   it("does not open work that belongs to a link when the address has none", () => {
     const linkedWork = { draft: { ...blankDraft(), title: "From a link" }, from: encoded };
-    expect(startFrom(none, null, { fresh: undefined, linked: linkedWork })).toEqual({ draft: blankDraft(), unreadable: false });
+    expect(startFrom(none, null, { fresh: undefined, linked: linkedWork })).toEqual({
+      draft: blankDraft(),
+      unreadable: false,
+    });
   });
 
   it("says when the address holds something that is not a lesson, and keeps fresh work", () => {
-    expect(startFrom(specFromLink("1.garbage"), "1.garbage", nothing)).toEqual({ draft: blankDraft(), unreadable: true });
+    expect(startFrom(specFromLink("1.garbage"), "1.garbage", nothing)).toEqual({
+      draft: blankDraft(),
+      unreadable: true,
+    });
     expect(startFrom(specFromLink("1.garbage"), "1.garbage", { fresh: freshWork, linked: undefined }).draft.title).toBe(
       "Started from nothing",
     );
@@ -207,14 +234,28 @@ describe("where the builder starts", () => {
       take: { targetBpm: 900, beatsPerBar: 5, swing: true },
     });
     const start = startFrom(specFromLink(json, { plainJson: true }), json, nothing);
-    expect(start.draft).toMatchObject({ title: "Take Five", intro: "Listen.\nTap.", video: "vmDDOFXSgAs", stopSec: "0:12", targetBpm: "900", beatsPerBar: "5" });
+    expect(start.draft).toMatchObject({
+      title: "Take Five",
+      intro: "Listen.\nTap.",
+      video: "vmDDOFXSgAs",
+      stopSec: "0:12",
+      targetBpm: "900",
+      beatsPerBar: "5",
+    });
     expect(start.linkErrors?.map((error) => error.field)).toEqual(["take.swing", "take.targetBpm"]);
     expect(start.from).toBe(json);
     expect(start.opened).toBeUndefined();
   });
 
   it("keeps an intro that was given as one piece of text, not a list", () => {
-    const json = JSON.stringify({ version: 1, mechanic: "feel-it", title: "x", intro: "Listen first.", video: { id: "vmDDOFXSgAs", stopSec: 9 }, take: { targetBpm: 100 } });
+    const json = JSON.stringify({
+      version: 1,
+      mechanic: "feel-it",
+      title: "x",
+      intro: "Listen first.",
+      video: { id: "vmDDOFXSgAs", stopSec: 9 },
+      take: { targetBpm: 100 },
+    });
     const start = startFrom(specFromLink(json, { plainJson: true }), json, nothing);
     expect(start.draft.intro).toBe("Listen first.");
     expect(checkDraft(start.draft)).toMatchObject({ ok: true, spec: { intro: ["Listen first."] } });
@@ -222,7 +263,9 @@ describe("where the builder starts", () => {
 
   it("repairs whatever was left in the browser", () => {
     expect(startFrom(none, null, { fresh: "nonsense", linked: 7 }).draft).toEqual(blankDraft());
-    expect(startFrom(none, null, { fresh: { draft: { title: "Kept", bars: 7, extra: "x" } }, linked: undefined }).draft).toEqual({
+    expect(
+      startFrom(none, null, { fresh: { draft: { title: "Kept", bars: 7, extra: "x" } }, linked: undefined }).draft,
+    ).toEqual({
       ...blankDraft(),
       title: "Kept",
     });

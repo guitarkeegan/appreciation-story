@@ -388,7 +388,10 @@ function PieceMap(lesson: MapItLesson, piece: MapPiece, options: PieceOptions): 
           </div>
         </Show>
         <p class="hint">
-          <Show when={progress().checks > 0} fallback="A check shows which sections are right. It does not give the answers.">
+          <Show
+            when={progress().checks > 0}
+            fallback="A check shows which sections are right. It does not give the answers."
+          >
             Checks so far: {progress().checks}
           </Show>
         </p>

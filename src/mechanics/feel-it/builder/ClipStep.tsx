@@ -23,7 +23,6 @@ export function ClipStep(
     problems: readonly Problem[];
   },
 ): JSX.Element {
-
   /** Puts the player's current position, to a tenth of a second, in a time field. */
   const mark = (key: "startSec" | "stopSec") => {
     const position = props.player.time();
@@ -40,8 +39,8 @@ export function ClipStep(
     <section class="panel">
       <StepHeading text="Set the clip" />
       <p>
-        Students hear the video from the start time to the stop time, then keep tapping alone. Play the video, and
-        mark each time as it goes by. You can also type a time in minutes and seconds, such as 1:05.
+        Students hear the video from the start time to the stop time, then keep tapping alone. Play the video, and mark
+        each time as it goes by. You can also type a time in minutes and seconds, such as 1:05.
       </p>
       <div class={stepStyles.row}>
         <div class={stepStyles.grow}>
@@ -83,7 +82,12 @@ export function ClipStep(
         </p>
       </Show>
       <div class="actions">
-        <button class={["button", { primary: !props.playing }]} type="button" disabled={!props.clipReady} onClick={toggle}>
+        <button
+          class={["button", { primary: !props.playing }]}
+          type="button"
+          disabled={!props.clipReady}
+          onClick={toggle}
+        >
           {props.playing ? "Stop" : "Play the clip"}
         </button>
       </div>

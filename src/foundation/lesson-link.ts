@@ -18,8 +18,7 @@ export type LessonLinkFailure = "missing" | "malformed";
 
 export type DecodedLesson =
   /** `major` is undefined when plain JSON does not say which version it is. */
-  | { ok: true; major: number | undefined; body: unknown }
-  | { ok: false; reason: LessonLinkFailure };
+  { ok: true; major: number | undefined; body: unknown } | { ok: false; reason: LessonLinkFailure };
 
 /** The major version that plain JSON says it is, if it says so properly. */
 function majorInside(body: unknown): number | undefined {

@@ -32,7 +32,13 @@ const take = (bars: number): TakeSummary => ({
 });
 
 function resultFrom(spec: FeelItSpec, name = "Ada Lovelace"): ResultEnvelope<FeelItDetail> {
-  const progress: Progress = { code: "7KQ2MX", takes: 3, t: 1796558400, first: take(spec.take.bars), best: take(spec.take.bars) };
+  const progress: Progress = {
+    code: "7KQ2MX",
+    takes: 3,
+    t: 1796558400,
+    first: take(spec.take.bars),
+    best: take(spec.take.bars),
+  };
   return toEnvelope(specToLesson(spec), progress, false, name, minimalSpec(spec))!;
 }
 

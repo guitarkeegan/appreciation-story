@@ -88,7 +88,11 @@ describe("reading a lesson's settings", () => {
     ["too many intro paragraphs", { intro: ["a", "b", "c", "d", "e"] }, "intro"],
     ["an intro that is not a list", { intro: "Listen." }, "intro"],
     ["a pass mark tighter than right on", { scoring: { passWithinPct: 1 } }, "scoring.passWithinPct"],
-    ["a wobbly band under the steady one", { scoring: { steadyUnderPct: 10, wobblyUnderPct: 10 } }, "scoring.wobblyUnderPct"],
+    [
+      "a wobbly band under the steady one",
+      { scoring: { steadyUnderPct: 10, wobblyUnderPct: 10 } },
+      "scoring.wobblyUnderPct",
+    ],
     ["a title with nothing to read", { title: " \u200b " }, "title"],
     ["a setting given as null", { take: { targetBpm: 100, bars: null } }, "take.bars"],
     ["text too long for a link once encoded", { intro: ["\u4e2d".repeat(LIMITS.introChars)] }, "intro"],
@@ -145,7 +149,9 @@ describe("a lesson in a link", () => {
     const spec = read({
       ...body,
       title: "t".repeat(LIMITS.titleChars),
-      intro: Array.from({ length: LIMITS.introParagraphs }, () => "x".repeat(LIMITS.introChars / LIMITS.introParagraphs)),
+      intro: Array.from({ length: LIMITS.introParagraphs }, () =>
+        "x".repeat(LIMITS.introChars / LIMITS.introParagraphs),
+      ),
       video: { id: "vmDDOFXSgAs", startSec: 13600.55, stopSec: 13720.55 },
       take: { targetBpm: 172.55, beatsPerBar: 6, bars: 8 },
       scoring: { passWithinPct: 7.55, steadyUnderPct: 9.55, wobblyUnderPct: 14.55 },
@@ -163,9 +169,14 @@ describe("a lesson as plain JSON", () => {
   });
 
   it("survives being percent-encoded into an address and read back", () => {
-    const url = new URL(`https://example.org/site/create/#l=${encodeURIComponent(JSON.stringify({ version: 1, ...body, title: "Caf\u00e9 & more #1 + 100%" }))}`);
+    const url = new URL(
+      `https://example.org/site/create/#l=${encodeURIComponent(JSON.stringify({ version: 1, ...body, title: "Caf\u00e9 & more #1 + 100%" }))}`,
+    );
     const encoded = new URLSearchParams(url.hash.slice(1)).get("l");
-    expect(specFromLink(encoded, { plainJson: true })).toMatchObject({ ok: true, spec: { title: "Caf\u00e9 & more #1 + 100%" } });
+    expect(specFromLink(encoded, { plainJson: true })).toMatchObject({
+      ok: true,
+      spec: { title: "Caf\u00e9 & more #1 + 100%" },
+    });
   });
 
   it("is not read by the student page, so a teacher checks it first", () => {
@@ -173,7 +184,11 @@ describe("a lesson as plain JSON", () => {
   });
 
   it("must say which version it is", () => {
-    expect(specFromJson(JSON.stringify(body))).toMatchObject({ ok: false, reason: "invalid", errors: [{ field: "version", missing: true }] });
+    expect(specFromJson(JSON.stringify(body))).toMatchObject({
+      ok: false,
+      reason: "invalid",
+      errors: [{ field: "version", missing: true }],
+    });
     expect(specFromJson(JSON.stringify({ version: 2, ...body }))).toEqual({ ok: false, reason: "version" });
   });
 

@@ -104,15 +104,15 @@ export function MapItResult(props: { result: ResultEnvelope; read: MapResult }):
           </tbody>
         </table>
         <p class="hint">
-          These are the labels the student chose before the first check, with the marks they were given. A student
-          can check as often as they like, so the first check shows what they heard unaided.
+          These are the labels the student chose before the first check, with the marks they were given. A student can
+          check as often as they like, so the first check shows what they heard unaided.
         </p>
       </section>
 
       <p class="hint">
-        The whole result is carried in this page's address and is stored nowhere else. It can show that a link
-        was edited by accident, but it is not secure against deliberate changes. The name is whatever the student
-        typed and is not checked. Lesson version {props.result.c}.
+        The whole result is carried in this page's address and is stored nowhere else. It can show that a link was
+        edited by accident, but it is not secure against deliberate changes. The name is whatever the student typed and
+        is not checked. Lesson version {props.result.c}.
       </p>
       <p>
         <a href={activityUrl(props.read.lesson.id)}>Open this activity</a>

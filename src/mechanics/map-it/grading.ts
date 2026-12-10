@@ -2,14 +2,7 @@
  * Grading "Map it" results: what one result says, as a row of a table.
  * Pure logic. What every mechanic shares is in src/foundation/grading.ts.
  */
-import {
-  CLOSING_COLUMNS,
-  madeUtc,
-  spreadsheetOf,
-  type Flag,
-  type Row,
-  type RowBase,
-} from "../../foundation/grading";
+import { CLOSING_COLUMNS, madeUtc, spreadsheetOf, type Flag, type Row, type RowBase } from "../../foundation/grading";
 import type { ResultEnvelope } from "../../foundation/result-link";
 import type { MapResult } from "./result";
 
@@ -53,7 +46,16 @@ export function mapItRow(encoded: string, result: ResultEnvelope, read: MapResul
   };
 }
 
-const OWN_COLUMNS = ["Name", "Complete", "First check", "Best check", "Sections", "Checks", "Piece", "Made (UTC)"] as const;
+const OWN_COLUMNS = [
+  "Name",
+  "Complete",
+  "First check",
+  "Best check",
+  "Sections",
+  "Checks",
+  "Piece",
+  "Made (UTC)",
+] as const;
 
 export const MAP_COLUMNS = [...OWN_COLUMNS, ...CLOSING_COLUMNS] as const;
 

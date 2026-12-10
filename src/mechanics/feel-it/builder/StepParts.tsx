@@ -89,7 +89,10 @@ export function ChangedNotice(props: {
       <div class="notice" role="status">
         <p>
           You have changed this lesson since it was opened from its link.{" "}
-          <Show when={props.code} fallback="When it is ready, it will have a new assignment code and a new student link.">
+          <Show
+            when={props.code}
+            fallback="When it is ready, it will have a new assignment code and a new student link."
+          >
             It now has a new assignment code, <strong>{props.code}</strong>
             <Show when={props.openedCode}>
               {" "}

@@ -2,13 +2,7 @@
  * Grading "Feel it" results: what one result says, as a row of a table.
  * Pure logic. What every mechanic shares is in src/foundation/grading.ts.
  */
-import {
-  CLOSING_COLUMNS,
-  madeUtc,
-  spreadsheetOf,
-  type Row,
-  type RowBase,
-} from "../../foundation/grading";
+import { CLOSING_COLUMNS, madeUtc, spreadsheetOf, type Row, type RowBase } from "../../foundation/grading";
 import type { ResultEnvelope } from "../../foundation/result-link";
 import { lessonOfResult, targetOfResult } from "./result-lesson";
 import type { FeelItDetail } from "./summary";
@@ -52,7 +46,16 @@ export function feelItRow(encoded: string, result: ResultEnvelope<FeelItDetail>)
   };
 }
 
-const OWN_COLUMNS = ["Name", "Passed", "Tempo", "Target tempo", "Steadiness", "Steadiness %", "Takes", "Made (UTC)"] as const;
+const OWN_COLUMNS = [
+  "Name",
+  "Passed",
+  "Tempo",
+  "Target tempo",
+  "Steadiness",
+  "Steadiness %",
+  "Takes",
+  "Made (UTC)",
+] as const;
 
 export const COLUMNS = [...OWN_COLUMNS, ...CLOSING_COLUMNS] as const;
 
@@ -65,7 +68,16 @@ export function toSpreadsheet(rows: readonly Row[], resultUrlFor: (encoded: stri
   const cellsOf = (row: Row): (string | number)[] => {
     const s = row.scores;
     if (!isFeelIt(s)) return OWN_COLUMNS.map(() => "");
-    return [s.name, s.passed ? "Yes" : "No", s.bpm, s.targetBpm, s.steadinessLabel, s.steadinessPct, s.takes, madeUtc(s.madeAt)];
+    return [
+      s.name,
+      s.passed ? "Yes" : "No",
+      s.bpm,
+      s.targetBpm,
+      s.steadinessLabel,
+      s.steadinessPct,
+      s.takes,
+      madeUtc(s.madeAt),
+    ];
   };
   return spreadsheetOf(OWN_COLUMNS, rows, cellsOf, resultUrlFor);
 }

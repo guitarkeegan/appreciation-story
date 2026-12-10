@@ -49,7 +49,8 @@ export function lessonJsonSchema(): object {
         minLength: 1,
         maxLength: limits.titleChars,
         // No pattern: the rule needs Unicode classes, which not every JSON Schema tool reads.
-        description: "Shown to students as plain text. Needs at least one letter or number, which this schema does not check.",
+        description:
+          "Shown to students as plain text. Needs at least one letter or number, which this schema does not check.",
       },
       intro: {
         type: "array",
@@ -67,7 +68,8 @@ export function lessonJsonSchema(): object {
           id: {
             type: "string",
             pattern: VIDEO_ID.source,
-            description: "The 11-character YouTube video ID: the part after v= in a watch link. Prefer an official upload.",
+            description:
+              "The 11-character YouTube video ID: the part after v= in a watch link. Prefer an official upload.",
           },
           startSec: {
             type: "number",

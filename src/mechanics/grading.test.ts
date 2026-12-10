@@ -37,7 +37,13 @@ describe("grading map results", () => {
     const rows = gradeResults(findResults(pasted), mine);
     expect(rows.map((row) => row.flags)).toEqual([[], []]);
     const [ada, bo] = rows.map((row) => row.scores as MapRowScores);
-    expect(ada).toMatchObject({ mechanic: "map-it", name: "Ada", complete: true, firstRight: sections.length, checks: 1 });
+    expect(ada).toMatchObject({
+      mechanic: "map-it",
+      name: "Ada",
+      complete: true,
+      firstRight: sections.length,
+      checks: 1,
+    });
     expect(bo).toMatchObject({ name: "Bo", complete: false, firstRight: sections.length - 3, piece: piece.title });
   });
 
@@ -74,6 +80,14 @@ describe("grading map results", () => {
     const lines = mapSpreadsheet(rows, (encoded) => `${SITE}result/#r=${encoded}`).split("\n");
     expect(lines[0]).toBe(MAP_COLUMNS.join("\t"));
     expect(lines.every((line) => line.split("\t").length === MAP_COLUMNS.length)).toBe(true);
-    expect(lines[2]!.split("\t").slice(0, 7)).toEqual(["Ada", "No", `${sections.length - 2}`, `${sections.length - 2}`, `${sections.length}`, "1", piece.title]);
+    expect(lines[2]!.split("\t").slice(0, 7)).toEqual([
+      "Ada",
+      "No",
+      `${sections.length - 2}`,
+      `${sections.length - 2}`,
+      `${sections.length}`,
+      "1",
+      piece.title,
+    ]);
   });
 });

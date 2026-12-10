@@ -217,7 +217,8 @@ export function readSpec(body: unknown): SpecResult {
       errors: [
         {
           field: "intro",
-          message: "and the title are too long to fit in a link. Accented letters, other scripts and emoji take more room",
+          message:
+            "and the title are too long to fit in a link. Accented letters, other scripts and emoji take more room",
         },
       ],
     };

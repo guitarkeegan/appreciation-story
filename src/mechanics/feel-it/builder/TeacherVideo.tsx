@@ -28,8 +28,8 @@ export function TeacherVideo(props: {
       </section>
       <Show when={props.shown && props.status === "failed"}>
         <p class="notice" role="status">
-          This video cannot be played here. It may not exist, its owner may not allow it to be embedded in other
-          sites, or it may not have loaded.{" "}
+          This video cannot be played here. It may not exist, its owner may not allow it to be embedded in other sites,
+          or it may not have loaded.{" "}
           <button class="link" type="button" onClick={() => props.onTryAgain()}>
             Try again
           </button>{" "}

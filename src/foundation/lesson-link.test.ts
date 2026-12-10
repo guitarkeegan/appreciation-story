@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { assignmentCode, createUrl, decodeLesson, encodeLesson, playUrl, readLessonParam, stableJson } from "./lesson-link";
+import {
+  assignmentCode,
+  createUrl,
+  decodeLesson,
+  encodeLesson,
+  playUrl,
+  readLessonParam,
+  stableJson,
+} from "./lesson-link";
 
 describe("lesson link", () => {
   it("round-trips settings behind the major version", () => {
@@ -10,7 +18,10 @@ describe("lesson link", () => {
 
   it("is read from the part of the address that is not sent to the server", () => {
     const encoded = encodeLesson(1, { title: "x" });
-    for (const url of [playUrl(encoded, "https://example.org/site/"), createUrl(encoded, "https://example.org/site/")]) {
+    for (const url of [
+      playUrl(encoded, "https://example.org/site/"),
+      createUrl(encoded, "https://example.org/site/"),
+    ]) {
       const address = new URL(url);
       expect(address.search).toBe("");
       expect(readLessonParam(address)).toBe(encoded);

@@ -4,7 +4,8 @@ import { measureTempo, summarizeTempo, type TempoReadingRules } from "./tempo";
 const rules: TempoReadingRules = { minGaps: 4, ignoreGapOverMedian: 1.6, ignoreGapUnderMedian: 0.6 };
 
 describe("measuring a tempo from tapping along", () => {
-  const taps = (gaps: number[]) => gaps.reduce<number[]>((times, gap) => [...times, times[times.length - 1]! + gap], [1000]);
+  const taps = (gaps: number[]) =>
+    gaps.reduce<number[]>((times, gap) => [...times, times[times.length - 1]! + gap], [1000]);
 
   it("reads the tempo from the gaps between taps", () => {
     expect(measureTempo(taps([500, 500, 500, 500, 500]), rules)).toBeCloseTo(120);

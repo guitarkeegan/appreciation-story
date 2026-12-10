@@ -62,7 +62,10 @@ describe("finding results in pasted text", () => {
     const ada = link({ name: "Ada", attempt: "AAAAAA" });
     const grace = link({ name: "Grace", attempt: "BBBBBB" });
     const text = `Ada Lovelace  submitted Dec 9\n${ada}\n\nGrace: <a href="${grace}">my result</a>, thanks!\nNo link from Alan.`;
-    expect(findResults(text)).toEqual([encoded({ name: "Ada", attempt: "AAAAAA" }), encoded({ name: "Grace", attempt: "BBBBBB" })]);
+    expect(findResults(text)).toEqual([
+      encoded({ name: "Ada", attempt: "AAAAAA" }),
+      encoded({ name: "Grace", attempt: "BBBBBB" }),
+    ]);
   });
 
   it("reads links made before results moved after the #, and escaped ones", () => {
@@ -114,7 +117,10 @@ describe("reading which assignment is being graded", () => {
   });
 
   it("works the code out for a lesson built into the site, from its address", () => {
-    expect(readAssignment(`${SITE}week-1/find-the-tempo/`)).toEqual({ kind: "code", code: builtInCode(builtIn as FeelItLesson) });
+    expect(readAssignment(`${SITE}week-1/find-the-tempo/`)).toEqual({
+      kind: "code",
+      code: builtInCode(builtIn as FeelItLesson),
+    });
   });
 
   it("reads a code or link with marks or spaces around it", () => {
@@ -187,7 +193,10 @@ describe("grading results", () => {
     const good = encoded({ name: "Ada", attempt: "AAAAAA" });
     const [version, packed, sum] = good.split(".");
     const tampered = `${version}.${packed!.slice(0, -2)}AA.${sum}`;
-    const rows = gradeResults([encoded({ name: "Tess", attempt: "TTTTTT", test: true }), tampered, "1.x.y.z", "9.abc.def"], mine);
+    const rows = gradeResults(
+      [encoded({ name: "Tess", attempt: "TTTTTT", test: true }), tampered, "1.x.y.z", "9.abc.def"],
+      mine,
+    );
     expect(rows.map((row) => row.flags)).toEqual([["damaged"], ["damaged"], ["edited"], ["test"]]);
     expect(rows[2]?.scores).toBeUndefined();
   });
@@ -221,7 +230,10 @@ describe("grading results", () => {
   });
 
   it("checks all 40 of a class", () => {
-    const text = Array.from({ length: 40 }, (_unused, i) => `Student ${i}: ${link({ name: `Student ${i}`, attempt: `A${String(i).padStart(5, "0")}` })}`).join("\n");
+    const text = Array.from(
+      { length: 40 },
+      (_unused, i) => `Student ${i}: ${link({ name: `Student ${i}`, attempt: `A${String(i).padStart(5, "0")}` })}`,
+    ).join("\n");
     const rows = gradeResults(findResults(text), mine);
     expect(rows).toHaveLength(40);
     expect(rows.every((row) => row.flags.length === 0)).toBe(true);
@@ -255,7 +267,11 @@ describe("the table for a spreadsheet", () => {
 
   it("leaves the time blank when a made-up result holds one no calendar does", () => {
     const forged = encodeResult({ ...result({ name: "Ada", attempt: "AAAAAA" }), t: 1e20 });
-    expect(toSpreadsheet(gradeResults([forged], mine), urlFor).split("\n")[1]?.split("\t")[7]).toBe("");
+    expect(
+      toSpreadsheet(gradeResults([forged], mine), urlFor)
+        .split("\n")[1]
+        ?.split("\t")[7],
+    ).toBe("");
   });
 
   it("keeps a name from breaking the table or running as a formula", () => {

@@ -17,16 +17,7 @@ import { loadStored, saveStored } from "../../foundation/storage";
 import { listenForTaps } from "../../foundation/tap-input";
 import { createVideo, watchUrl, type Video } from "../../foundation/video";
 import { ScoreLines, TempoChart } from "./ResultParts";
-import {
-  beatMs,
-  checkGap,
-  gapsOf,
-  isBetter,
-  missedDeadline,
-  scoreTake,
-  tapsNeeded,
-  type RuinReason,
-} from "./scoring";
+import { beatMs, checkGap, gapsOf, isBetter, missedDeadline, scoreTake, tapsNeeded, type RuinReason } from "./scoring";
 import { summarize, toEnvelope, type LeadIn, type Progress, type TakeSummary } from "./summary";
 import { RUIN_WORDS, verdictWords } from "./words";
 import styles from "./FeelIt.module.css";
@@ -319,7 +310,11 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
       );
     }
     if (finished.solo.length > 1) {
-      lines.push(`Solo gaps (ms): ${gapsOf(finished.solo).map((gap) => gap.toFixed(0)).join(", ")}`);
+      lines.push(
+        `Solo gaps (ms): ${gapsOf(finished.solo)
+          .map((gap) => gap.toFixed(0))
+          .join(", ")}`,
+      );
     }
     return lines;
   };
@@ -473,8 +468,8 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
             {heading(() => "Before you start")}
             <For each={lesson.intro}>{(paragraph) => <p>{paragraph}</p>}</For>
             <p>
-              You will tap {needed} beats on your own: {take.bars} bars of {take.beatsPerBar}. Tap with
-              any letter key, or the tap pad.
+              You will tap {needed} beats on your own: {take.bars} bars of {take.beatsPerBar}. Tap with any letter key,
+              or the tap pad.
             </p>
             {startButtons(false)}
             <Show when={videoStatus() !== "failed"}>
@@ -572,12 +567,16 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
       </Switch>
 
       <div class={styles.stage} hidden={phase() !== "running"}>
-        <div class={styles.light} ref={(element) => (light = element)} aria-hidden="true" hidden={leadIn() !== "click"} />
+        <div
+          class={styles.light}
+          ref={(element) => (light = element)}
+          aria-hidden="true"
+          hidden={leadIn() !== "click"}
+        />
         <button class="tap-pad" type="button" ref={(element) => (pad = element)}>
           Tap
         </button>
       </div>
-
     </main>
   );
 }

@@ -3,12 +3,7 @@
  * every mechanic. Each result is read by the mechanic that made it. Pure
  * logic. Everything runs in the teacher's browser.
  */
-import {
-  flagAndSort,
-  unescaped,
-  type Assignment,
-  type Row,
-} from "../foundation/grading";
+import { flagAndSort, unescaped, type Assignment, type Row } from "../foundation/grading";
 import { allLessons } from "../foundation/lesson";
 import { assignmentCode } from "../foundation/lesson-link";
 import { decodeResult, findEncodedResults, type ResultEnvelope } from "../foundation/result-link";
