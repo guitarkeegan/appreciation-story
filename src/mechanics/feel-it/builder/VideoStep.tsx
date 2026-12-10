@@ -33,8 +33,8 @@ export function VideoStep(
         />
       </label>
       <p class="hint">
-        Paste the link to the song on YouTube. An official upload is the safest choice: an unofficial one can
-        disappear in the middle of a term, and the lesson stops working when it does.
+        Paste the link to the song on YouTube. An official upload is the safest choice: an unofficial one can disappear
+        in the middle of a term, and the lesson stops working when it does.
       </p>
       <Show when={props.videoReady}>
         <p role="status">The video plays here, so students can use it.</p>

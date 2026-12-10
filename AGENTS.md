@@ -11,10 +11,17 @@ Use pnpm, not npm.
 - `pnpm dev`: local site at `http://localhost:5173/appreciation-story/`. Never start this yourself. Keegan runs it in a separate terminal tab, to always know whether it is running. If you need it and it is not running, ask Keegan to start it.
 - `pnpm test`: unit tests
 - `pnpm lint`: ESLint, with Solid 2 rules and nesting limits (`eslint.config.js`)
+- `pnpm format`: Prettier rewrites every file it covers. `pnpm format:check` reports unformatted files and changes nothing. Markdown is not formatted (`.prettierignore`)
 - `pnpm build`: typecheck and build to `dist/`
 - `pnpm schema`: writes the published lesson schema, `public/schema/feel-it-v1.json`, from `src/formats/`. Run it after adding a version of the lesson format. `public/agents/lesson-builder.md` states the same limits in words, and tests check both
 
 `typescript` is aliased to TypeScript 6 because ESLint's parser cannot read TypeScript 7 yet. `tsc` is still TypeScript 7, installed as `@typescript/native`. Drop the alias once typescript-eslint supports TypeScript 7.
+
+A pre-commit hook, `.githooks/pre-commit`, formats the staged files and stages them again, so a normal commit does not add unformatted code. `pnpm install` turns it on, and `git commit --no-verify` skips it. It stops the commit when a partly staged file is unformatted: run `pnpm format`, stage the file and commit again. Stage with `git add`, then run `git commit` with no paths: `git commit <path>` leaves a staged change behind that undoes the formatting. Nothing checks formatting in CI.
+
+`.git-blame-ignore-revs` lists the commits that only reformat. GitHub skips them in blame. Merge a PR that holds such a commit with a merge commit: a squash or a rebase gives the commit a new hash, and the listed one then matches nothing. For local `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once per clone.
+
+Prettier is pinned to an exact version because a new release can change its output. Upgrade it on purpose. Commit the reformatted files alone, then add that commit's hash to `.git-blame-ignore-revs` in a second commit.
 
 ## Code rules from the brief
 

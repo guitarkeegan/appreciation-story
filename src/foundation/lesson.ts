@@ -106,9 +106,7 @@ const files = import.meta.glob<Lesson>("../lessons/**/*.json", {
   import: "default",
 });
 
-const lessons = new Map<string, Lesson>(
-  Object.values(files).map((lesson) => [lesson.id, lesson]),
-);
+const lessons = new Map<string, Lesson>(Object.values(files).map((lesson) => [lesson.id, lesson]));
 
 export function findLesson(id: string): Lesson | undefined {
   return lessons.get(id);

@@ -101,8 +101,8 @@ export function TempoStep(
       <section class="panel">
         <StepHeading text="Set the tempo" />
         <p>
-          Tap along with the clip to measure its tempo. Tap with any letter key, or the tap pad. Do it a few times:
-          the readings should agree.
+          Tap along with the clip to measure its tempo. Tap with any letter key, or the tap pad. Do it a few times: the
+          readings should agree.
         </p>
         <div class="actions">
           <button
@@ -170,7 +170,13 @@ export function TempoStep(
           </label>
           <label class="field">
             <span>Bars tapped alone</span>
-            <input class="text-field short" type="text" inputmode="numeric" value={props.draft.bars} onInput={typeInto(props, "bars")} />
+            <input
+              class="text-field short"
+              type="text"
+              inputmode="numeric"
+              value={props.draft.bars}
+              onInput={typeInto(props, "bars")}
+            />
           </label>
         </div>
         <Show when={props.tapsAlone}>

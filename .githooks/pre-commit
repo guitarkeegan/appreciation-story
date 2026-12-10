@@ -1,0 +1,68 @@
+#!/bin/sh
+# Formats the staged files with Prettier and stages the result.
+# `pnpm install` turns this hook on by setting core.hooksPath.
+
+prettier=./node_modules/.bin/prettier
+
+if [ ! -x "$prettier" ]; then
+  echo "pre-commit: Prettier is not installed. Run pnpm install." >&2
+  exit 1
+fi
+
+# An amend that only rewords the message has nothing staged, and that is fine.
+if git diff --cached --quiet; then
+  had_changes=0
+else
+  had_changes=1
+fi
+
+unformatted=0
+failed=0
+
+# Take each path as git prints it: no pattern expansion by the shell or by
+# git, split on newlines only, and no escaping of letters outside ASCII.
+export GIT_LITERAL_PATHSPECS=1
+set -f
+IFS='
+'
+
+for file in $(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMR); do
+  # Prettier does not format symbolic links.
+  [ -L "$file" ] && continue
+
+  if git diff --quiet -- "$file"; then
+    # Fully staged: format the file and stage it again.
+    "$prettier" --write --ignore-unknown --log-level warn "$file" && git add -- "$file" || failed=1
+    continue
+  fi
+
+  # Partly staged: staging the formatted file would also commit the unstaged
+  # edits. So check the staged content and change nothing.
+  case $("$prettier" --file-info "$file") in
+    *'"ignored": true'* | *'"inferredParser": null'*) continue ;;
+  esac
+
+  # With --check, Prettier reports a file it cannot parse as formatted, so
+  # format the staged content once first to catch that.
+  if ! git show ":$file" | "$prettier" --stdin-filepath "$file" >/dev/null; then
+    failed=1
+  elif ! git show ":$file" | "$prettier" --stdin-filepath "$file" --check >/dev/null; then
+    echo "pre-commit: $file is partly staged and not formatted." >&2
+    unformatted=1
+  fi
+done
+
+if [ "$failed" -ne 0 ]; then
+  echo "pre-commit: commit stopped. Prettier could not format a file: see the error above." >&2
+  exit 1
+fi
+
+if [ "$unformatted" -ne 0 ]; then
+  echo "pre-commit: commit stopped. Run pnpm format, stage the files, and commit again." >&2
+  exit 1
+fi
+
+if [ "$had_changes" -eq 1 ] && git diff --cached --quiet; then
+  echo "pre-commit: commit stopped. The staged changes were only formatting, and the files already match the last commit once formatted." >&2
+  exit 1
+fi

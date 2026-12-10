@@ -208,8 +208,8 @@ export function Builder(start: BuilderStart, options: BuilderOptions): JSX.Eleme
           {(errors) => (
             <div class="notice" role="status">
               <p>
-                The lesson in this link has settings that need fixing. What could be read is filled in. Fix these
-                in the steps below. A setting that no step shows is left out of the lesson the builder makes.
+                The lesson in this link has settings that need fixing. What could be read is filled in. Fix these in the
+                steps below. A setting that no step shows is left out of the lesson the builder makes.
               </p>
               <FailedSettings errors={errors()} />
             </div>

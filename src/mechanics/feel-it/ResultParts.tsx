@@ -75,11 +75,7 @@ function describeChart(bars: readonly number[], target: number): string {
 export function TempoChart(props: { bars: readonly number[]; targetBpm: number }): JSX.Element {
   return (
     <figure class={styles.chart}>
-      <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-        role="img"
-        aria-label={describeChart(props.bars, props.targetBpm)}
-      >
+      <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-label={describeChart(props.bars, props.targetBpm)}>
         <For each={chartModel(props.bars, props.targetBpm).columns}>
           {(column) => (
             <g>
@@ -108,9 +104,7 @@ export function TempoChart(props: { bars: readonly number[]; targetBpm: number }
           y2={chartModel(props.bars, props.targetBpm).targetY}
         />
       </svg>
-      <figcaption>
-        Tempo in each bar. The dashed line is the target, {props.targetBpm} beats per minute.
-      </figcaption>
+      <figcaption>Tempo in each bar. The dashed line is the target, {props.targetBpm} beats per minute.</figcaption>
     </figure>
   );
 }

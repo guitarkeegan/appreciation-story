@@ -5,7 +5,16 @@
  * A draft holds what the teacher has typed, as text, so a half-typed number
  * is kept as it is. It becomes a lesson's settings only when it is checked.
  */
-import { DEFAULTS, isFields, readSpec, VIDEO_ID, type FeelItSpec, type FieldError, type LinkedSpec, type SpecResult } from "../spec";
+import {
+  DEFAULTS,
+  isFields,
+  readSpec,
+  VIDEO_ID,
+  type FeelItSpec,
+  type FieldError,
+  type LinkedSpec,
+  type SpecResult,
+} from "../spec";
 import { clockWords, readClock } from "../words";
 
 export interface Draft {

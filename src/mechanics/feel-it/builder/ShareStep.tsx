@@ -43,8 +43,8 @@ export function ShareStep(props: {
                 </p>
                 <p class={["code", styles.bigCode]}>{props.code}</p>
                 <p class="hint">
-                  Every result from this lesson shows this code. A result with a different code came from a lesson
-                  with different settings. Changing anything here makes a new code and a new student link.
+                  Every result from this lesson shows this code. A result with a different code came from a lesson with
+                  different settings. Changing anything here makes a new code and a new student link.
                 </p>
               </div>
             </div>

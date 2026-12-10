@@ -151,8 +151,10 @@ export function keyProblems(lesson: MapItLesson): string[] {
     sections.forEach((section, index) => {
       const where = `${piece.id}, section ${index + 1}`;
       const previous = sections[index - 1];
-      if (!(section.startSec >= 0 && section.endSec > section.startSec)) problems.push(`${where}: ends before it starts.`);
-      if (previous && section.startSec < previous.endSec) problems.push(`${where}: starts before section ${index} ends.`);
+      if (!(section.startSec >= 0 && section.endSec > section.startSec))
+        problems.push(`${where}: ends before it starts.`);
+      if (previous && section.startSec < previous.endSec)
+        problems.push(`${where}: starts before section ${index} ends.`);
       if (section.accept.length === 0) problems.push(`${where}: accepts no label.`);
       for (const id of section.accept) {
         if (!known.has(id)) problems.push(`${where}: accepts "${id}", which is not a label.`);

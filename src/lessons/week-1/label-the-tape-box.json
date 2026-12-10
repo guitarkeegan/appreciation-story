@@ -9,13 +9,41 @@
   ],
   "pickPrompt": "Pick a song from the album",
   "labels": [
-    { "id": "intro", "name": "Intro", "definition": "DRAFT. The opening of the song, before the main material begins." },
-    { "id": "verse", "name": "Verse", "definition": "DRAFT. A section whose music returns with different words each time." },
-    { "id": "pre-chorus", "name": "Pre-chorus", "definition": "DRAFT. A short section that builds from the verse into the chorus." },
-    { "id": "chorus", "name": "Chorus", "definition": "DRAFT. The section that returns with the same words and music each time." },
-    { "id": "bridge", "name": "Bridge", "definition": "DRAFT. A contrasting section, usually heard once, that leads back to familiar material." },
-    { "id": "solo", "name": "Solo", "definition": "DRAFT. A section where one instrument takes the lead in place of the voice." },
-    { "id": "interlude", "name": "Interlude", "definition": "DRAFT. A short passage, usually without singing, that links two sections." },
+    {
+      "id": "intro",
+      "name": "Intro",
+      "definition": "DRAFT. The opening of the song, before the main material begins."
+    },
+    {
+      "id": "verse",
+      "name": "Verse",
+      "definition": "DRAFT. A section whose music returns with different words each time."
+    },
+    {
+      "id": "pre-chorus",
+      "name": "Pre-chorus",
+      "definition": "DRAFT. A short section that builds from the verse into the chorus."
+    },
+    {
+      "id": "chorus",
+      "name": "Chorus",
+      "definition": "DRAFT. The section that returns with the same words and music each time."
+    },
+    {
+      "id": "bridge",
+      "name": "Bridge",
+      "definition": "DRAFT. A contrasting section, usually heard once, that leads back to familiar material."
+    },
+    {
+      "id": "solo",
+      "name": "Solo",
+      "definition": "DRAFT. A section where one instrument takes the lead in place of the voice."
+    },
+    {
+      "id": "interlude",
+      "name": "Interlude",
+      "definition": "DRAFT. A short passage, usually without singing, that links two sections."
+    },
     { "id": "outro", "name": "Outro", "definition": "DRAFT. The closing section of the song." }
   ],
   "pieces": [

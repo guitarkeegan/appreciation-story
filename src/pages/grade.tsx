@@ -233,8 +233,8 @@ function GradePage(): JSX.Element {
         <h1>Grade results</h1>
       </header>
       <p>
-        Paste your students' submissions below to see every result in one table. Everything is checked in this
-        browser: nothing you paste is stored or sent anywhere.
+        Paste your students' submissions below to see every result in one table. Everything is checked in this browser:
+        nothing you paste is stored or sent anywhere.
       </p>
 
       <section class="panel">
@@ -260,8 +260,7 @@ function GradePage(): JSX.Element {
               below. Until then, results are listed without checking their assignment.
             </Match>
             <Match when={assignment().kind === "unreadable"}>
-              This is not an assignment code or a lesson link, so results are listed without checking their
-              assignment.
+              This is not an assignment code or a lesson link, so results are listed without checking their assignment.
             </Match>
             <Match when={assignmentCode()}>Checking against assignment code {assignmentCode()}.</Match>
           </Switch>
@@ -297,9 +296,9 @@ function GradePage(): JSX.Element {
       <Show when={rows().length > 0}>
         <For each={tables()}>{(table) => <ResultsTable mechanic={table.mechanic} rows={table.rows} />}</For>
         <p class="hint">
-          Each name opens that student's result page in a new tab. These
-          checks catch mistakes and casual changes. They cannot catch a result made up by someone who has read how
-          this site works, and the name is whatever the student typed.
+          Each name opens that student's result page in a new tab. These checks catch mistakes and casual changes. They
+          cannot catch a result made up by someone who has read how this site works, and the name is whatever the
+          student typed.
         </p>
       </Show>
     </main>

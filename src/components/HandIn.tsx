@@ -47,8 +47,8 @@ export function HandIn(props: HandInProps): JSX.Element {
     <div class={styles.handin}>
       <h3>Hand it in</h3>
       <p>
-        Type your name, then copy your result link and paste it into your Canvas assignment. The link carries
-        your name, {props.carries}.
+        Type your name, then copy your result link and paste it into your Canvas assignment. The link carries your name,{" "}
+        {props.carries}.
       </p>
       <label class="field">
         <span>Your name, as it appears in Canvas</span>

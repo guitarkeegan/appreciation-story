@@ -90,8 +90,8 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
           </div>
         </dl>
         <p class="hint">
-          The assignment code is worked out from the lesson's settings. A result from a lesson with any setting
-          changed shows a different code.
+          The assignment code is worked out from the lesson's settings. A result from a lesson with any setting changed
+          shows a different code.
         </p>
       </section>
 
@@ -113,9 +113,9 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
       </section>
 
       <p class="hint">
-        The whole result is carried in this page's address and is stored nowhere else. It can show that a link
-        was edited by accident, but it is not secure against deliberate changes. The name is whatever the student typed and is not
-        checked. Lesson version {props.result.c}.
+        The whole result is carried in this page's address and is stored nowhere else. It can show that a link was
+        edited by accident, but it is not secure against deliberate changes. The name is whatever the student typed and
+        is not checked. Lesson version {props.result.c}.
       </p>
       <p>
         <a href={props.from.link ? playUrl(props.from.link, siteRoot()) : activityUrl(lesson().id)}>

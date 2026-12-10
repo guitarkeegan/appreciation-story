@@ -3,13 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readLessonParam } from "../../foundation/lesson-link";
 import format from "../../formats/feel-it-v1.json";
-import {
-  AGENT_INSTRUCTIONS_PATH,
-  crossRules,
-  lessonJsonSchema,
-  PUBLISHED_SITE,
-  SCHEMA_PATH,
-} from "./schema";
+import { AGENT_INSTRUCTIONS_PATH, crossRules, lessonJsonSchema, PUBLISHED_SITE, SCHEMA_PATH } from "./schema";
 import { LIMITS, readSpec, specFromLink } from "./spec";
 
 const published = (path: string) => resolve(import.meta.dirname, "../../../public", path);
@@ -56,7 +50,13 @@ describe("the published lesson schema", () => {
   });
 
   it("requires what the checks require, and no more", () => {
-    const minimal = { version: 1, mechanic: "feel-it", title: "x", video: { id: "vmDDOFXSgAs", stopSec: 9 }, take: { targetBpm: 100 } };
+    const minimal = {
+      version: 1,
+      mechanic: "feel-it",
+      title: "x",
+      video: { id: "vmDDOFXSgAs", stopSec: 9 },
+      take: { targetBpm: 100 },
+    };
     expect(readSpec(minimal).ok).toBe(true);
     expect(schema.required?.sort()).toEqual(Object.keys(minimal).sort());
     expect(schema.properties?.video?.required).toEqual(["id", "stopSec"]);
@@ -74,7 +74,13 @@ describe("the published lesson schema", () => {
   ] as const)("gives %s.%s the range the checks enforce", (group, name, limit) => {
     const property = schema.properties?.[group]?.properties?.[name];
     expect([property?.minimum, property?.maximum]).toEqual([limit.min, limit.max]);
-    const base = { version: 1, mechanic: "feel-it", title: "x", video: { id: "vmDDOFXSgAs", stopSec: 9 }, take: { targetBpm: 100, bars: 2, beatsPerBar: 2 } };
+    const base = {
+      version: 1,
+      mechanic: "feel-it",
+      title: "x",
+      video: { id: "vmDDOFXSgAs", stopSec: 9 },
+      take: { targetBpm: 100, bars: 2, beatsPerBar: 2 },
+    };
     // The widest Wobbly limit keeps the rule between the two steadiness limits out of the way.
     const others =
       group === "take"
@@ -89,7 +95,10 @@ describe("the published lesson schema", () => {
 });
 
 describe("the published lesson schema, on text and defaults", () => {
-  const properties = schema.properties as Record<string, Property & { maxLength?: number; maxItems?: number; pattern?: string }>;
+  const properties = schema.properties as Record<
+    string,
+    Property & { maxLength?: number; maxItems?: number; pattern?: string }
+  >;
 
   it("caps the title and the intro as the checks do", () => {
     expect(properties.title?.maxLength).toBe(LIMITS.titleChars);
@@ -101,7 +110,12 @@ describe("the published lesson schema, on text and defaults", () => {
   });
 
   it("gives every default the checks fill in", () => {
-    const filled = readSpec({ mechanic: "feel-it", title: "x", video: { id: "vmDDOFXSgAs", stopSec: 9 }, take: { targetBpm: 100 } });
+    const filled = readSpec({
+      mechanic: "feel-it",
+      title: "x",
+      video: { id: "vmDDOFXSgAs", stopSec: 9 },
+      take: { targetBpm: 100 },
+    });
     if (!filled.ok) throw new Error("the smallest lesson should pass");
     const { spec } = filled;
     expect(properties.intro?.default).toEqual(spec.intro);
@@ -142,13 +156,19 @@ describe("the instructions for agents", () => {
     const d = format.defaults;
     const row = (setting: string) => text.split("\n").find((line) => line.startsWith(`| \`${setting}\``)) ?? "";
     for (const name of ["passWithinPct", "steadyUnderPct", "wobblyUnderPct"] as const) {
-      expect(row(`scoring.${name}`)).toContain(`${LIMITS[name].min} to ${LIMITS[name].max}. Left out, it is ${d.scoring[name]}`);
+      expect(row(`scoring.${name}`)).toContain(
+        `${LIMITS[name].min} to ${LIMITS[name].max}. Left out, it is ${d.scoring[name]}`,
+      );
     }
     expect(row("take.beatsPerBar")).toContain(`Left out, it is ${d.take.beatsPerBar}`);
     expect(row("take.bars")).toContain(`Left out, it is ${d.take.bars}`);
-    expect(row("video.startSec")).toContain(`${LIMITS.videoSec.min} to ${LIMITS.videoSec.max}. Left out, it is ${d.video.startSec}`);
+    expect(row("video.startSec")).toContain(
+      `${LIMITS.videoSec.min} to ${LIMITS.videoSec.max}. Left out, it is ${d.video.startSec}`,
+    );
     expect(row("video.stopSec")).toContain(`At least ${LIMITS.clipMinSec} seconds after the start`);
-    expect(row("intro")).toContain(`At most ${LIMITS.introParagraphs} paragraphs and ${LIMITS.introChars} characters in all`);
+    expect(row("intro")).toContain(
+      `At most ${LIMITS.introParagraphs} paragraphs and ${LIMITS.introChars} characters in all`,
+    );
     expect(row("version")).toContain(`\`${format.major}\``);
   });
 

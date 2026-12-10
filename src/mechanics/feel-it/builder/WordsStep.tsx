@@ -13,13 +13,18 @@ export function WordsStep(
     problems: readonly Problem[];
   },
 ): JSX.Element {
-
   return (
     <section class="panel">
       <StepHeading text="Write the words" />
       <label class="field">
         <span>Title</span>
-        <input class="text-field" type="text" maxlength={LIMITS.titleChars} value={props.draft.title} onInput={typeInto(props, "title")} />
+        <input
+          class="text-field"
+          type="text"
+          maxlength={LIMITS.titleChars}
+          value={props.draft.title}
+          onInput={typeInto(props, "title")}
+        />
       </label>
       <label class="field">
         <span>Intro, one paragraph per line</span>
@@ -43,8 +48,8 @@ export function WordsStep(
       <details class={stepStyles.advanced}>
         <summary>Advanced: how a take is passed</summary>
         <p class="hint">
-          These start at the values of this site's own lesson. A take passes when its tempo is within the pass mark
-          and it is rated Steady.
+          These start at the values of this site's own lesson. A take passes when its tempo is within the pass mark and
+          it is rated Steady.
         </p>
         <label class="field">
           <span>Tempo pass mark: within this percentage of the target</span>
