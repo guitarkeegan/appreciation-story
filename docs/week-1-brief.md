@@ -18,7 +18,9 @@ Last updated Dec 9, 2026.
 - **The lesson builder is built and deployed** (Dec 8, 2026). It adds four addresses: `/create/` for the builder, `/play/` for a teacher-made lesson, `/grade/` for checking many results at once, and the published schema and agent instructions. The instructor built a lesson, shared it, handed in a result as a student and checked it on the grading page, all on a laptop. An AI agent given only the published instructions made a lesson link that opened the builder correctly filled in. Not yet checked: any phone, and a real paste from Canvas into the grading page.
 - **The lesson format is not frozen yet.** No real lesson link has been shared. Once one has, a changed default or limit in `src/formats/feel-it-v1.json` needs a new major version.
 - **The builder is split into smaller files** (issue #6, Dec 9, 2026), with no change to what it does: one component per step in `src/mechanics/feel-it/builder/`, and the teacher's video player in plain TypeScript in `clip-player.ts`. `FeelIt` now takes one `mode` setting, "student", "debug" or "tryout", in place of two flags.
-- **Next:** milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
+- **"Label the tape box" is built in guided mode** (Dec 9, 2026, not deployed), issues #8 to #12: the labelling screen, checking, the hand-in step, the result page, the grading page and debug mode. It has one song, "Lucy in the Sky with Diamonds". The instructor played it on a laptop and found the placeholder section times close, but they are still marked DRAFT. Not yet done: a check on any phone, and the accessibility pass (issue #13).
+- **The hand-in step is shared** (Dec 9, 2026): the name box and "copy result link" button are one component, `src/components/HandIn.tsx`, used by "Feel it" and "Map it". Grading is split the same way: what every mechanic shares is in `src/foundation/grading.ts`, and each mechanic reads its own results.
+- **Next:** the instructor sets the final section times by ear with `?debug`, and the phone and accessibility pass for "Label the tape box" (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
 
@@ -33,6 +35,9 @@ These calls were made while writing the brief. Each stands unless the instructor
 | "Follow one part" tapping | Postponed | It needs exact alignment with a recording, which the point above rules out for now |
 | Pass and fail thresholds | The numbers in this brief are starting values, stored as settings | They can only be tuned by watching people play |
 | Tape box difficulty | Guided mode first: sections are pre-cut and the student labels them. Open mode, where the student marks the boundaries, comes second | Guided mode is quicker to build and to grade, and proves the embedded video works |
+| Shape of a map's answer key | A list of layers. A layer holds either sections, each with a start and an end, or single moments. Week 1 uses one layer of sections, and only that is built (decided Dec 9, 2026) | Later weeks mark single moments and overlapping parts. They add layers to the same shape, so old lesson files stay valid. See `docs/course-map.md` |
+| Songs in a "Map it" lesson | One lesson holds a list of pieces, each with its own answer key. The result records which piece was mapped (decided Dec 9, 2026) | The instructor grades one Canvas assignment against one assignment code |
+| Guessing on the tape box | Accepted. A check marks each section right or wrong and checks are unlimited, so a student can pass without listening in about seven checks. The result shows the first-check score beside the number of checks (decided Dec 9, 2026) | Hiding which sections are wrong would frustrate a student stuck on one. Limiting checks would go against unlimited retries. The instructor can grade the first check in Canvas |
 | Retries and feedback | Unlimited retries. The result records the first score and the best score | Practice is the point, and the instructor can still see the first attempt |
 | Studio tricks | Three separate activities, each with its own link | Matches the one-link-per-activity decision and lets any subset be assigned |
 | Student identity | The student types their name on the finish screen and it travels in the results link, so the result page shows whose it is. The name is not checked (changed Dec 7, 2026: results carried no name before) | An open result page did not say whose it was. The name also shows when a student hands in someone else's link |
@@ -76,7 +81,7 @@ These rules apply to every activity and are not open to trade-offs.
 - **No real people.** No names, likenesses or voices of the band, its producer or other recorded figures. Scenes use generic figures.
 - **Phone first.** Every activity works in portrait on a phone, in current Safari on iOS and Chrome on Android, as well as on a laptop.
 - **Accessible.** The target is WCAG 2.1 AA. Every activity works by keyboard, has visible focus, does not rely on color alone, respects reduced-motion settings, and gives all spoken or sung instructions as text.
-- **Sound and sight together.** Timing feedback is shown as well as heard, so an activity can be passed by a student who cannot hear well.
+- **Sound and sight together.** Timing feedback is shown as well as heard, so an activity can be passed by a student who cannot hear well. One exception (decided Dec 9, 2026): a "Map it" lesson on a recorded song depends on hearing, because the sections can only be told apart by listening and lyrics may not be shown. The instructor arranges an alternative assignment for a student who needs one.
 - **Sound starts on a tap.** Browsers block audio until the user acts, so every activity opens with a start button.
 
 ## Shared foundation
@@ -104,6 +109,8 @@ Five pieces are shared by every activity. Build each one inside milestone 1 or 2
 
 - **Player:** YouTube's embedded player and its scripting interface, loaded from the privacy-enhanced address.
 - **Controls:** the app provides its own play, pause, back-five-seconds and timeline controls, synced by reading the player's current time. Milestone 1 builds only what activity 1 needs: load the player, play from a set time, stop, and the failure message. The timeline and other controls come with the tape box in milestone 3.
+- **YouTube's rules** (read Dec 9, 2026): nothing may be drawn in front of any part of the player, and the player is at least 200 by 200 pixels ([Required Minimum Functionality](https://developers.google.com/youtube/terms/required-minimum-functionality)). Content may not play from "a player that is not displayed in the page, tab, or screen that the user is viewing" ([Developer Policies](https://developers.google.com/youtube/terms/developer-policies)). Whether that covers a player scrolled out of view is unclear, so the player stays on screen while it plays. The app's own buttons outside the player are allowed.
+- **One interface for sound:** a mechanic that follows a timeline asks its sound source for five things: play, pause, jump to a time, the current time and the total length. The embedded video is the first source. Music the app plays itself, in later weeks, will be a second.
 - **Failure:** if a video refuses to embed or fails to load, show a clear message and a link to open it on YouTube. Never leave a blank player.
 - **Check the current documentation** before building. One known requirement: the player returns an error when the page sends no referrer ([YouTube player revision history](https://developers.google.com/youtube/iframe_api_revision_history)).
 
@@ -266,25 +273,79 @@ The student picks a song from the finished album and labels each of its sections
 
 **Flow**
 
-1. **Pick a song** from the list in the lesson data.
-2. **Listen and label.** The song plays in the embedded video. Below it is a timeline cut into numbered segments. The student chooses a label for each one.
-3. **Check.** The app marks each segment right or wrong without revealing the answer. The student can change labels and check again.
+1. **Pick a song** from the list in the lesson data. A lesson with one piece skips this step.
+2. **Listen and label.** The song plays in the embedded video. Below it is a timeline cut into numbered sections, and below that a list with one entry per section. The student chooses a label in each entry.
+3. **Check.** The app marks each section right or wrong without revealing the answer. The student can change labels and check again.
 4. **Result.** Score on the first check, best score, number of checks, and the results link.
 
-**Details**
+The design below was decided on Dec 9, 2026 and has not been played. Expect it to change.
 
-- **Timeline:** shows the playhead moving. Selecting a segment jumps the video to its start, so any section can be heard again.
-- **Labels:** intro, verse, chorus, bridge, solo, interlude and outro, plus any special labels the song's data adds. Each label has a one-line definition the student can open.
-- **Answer key:** a list of segments, each with a start time and one or more accepted labels. More than one label can be correct.
-- **No lyrics:** segments are identified by number and time only.
-- **Passing:** the activity counts as complete when every segment is right. The first-check score is still recorded.
-- **Song data needed:** video ID, title, segments and accepted labels, for two or three songs to start.
+**Screen**
+
+- **Pinned block:** the video, the timeline and the play, pause and back-five-seconds buttons stay at the top of the screen. The list scrolls in the space below, so nothing covers the player and it is always visible. See "YouTube's rules" under "Embedded video".
+- **Timeline:** shows the playhead moving and each section's number. Labelled sections are drawn filled and unlabelled ones outlined. After a check, a section marked wrong gets a pattern as well as a colour. A gap between sections is empty space. Clicking a section plays the video from its start, as a shortcut for a mouse. The timeline cannot be dragged in guided mode.
+- **List:** the control for labelling, because a short section is too narrow to tap on a phone's timeline. Each entry has the section's number and start time, a button that plays from there, and a native drop-down of labels. The entry for the section now playing is highlighted. Playing from an entry does not stop at the section's end: hearing one section give way to the next is the skill being taught.
+- **Definitions:** one "What do these labels mean?" block above the list.
+
+**Checking**
+
+- **When:** the "Check" button is off until every section has a label, with a line saying how many are left.
+- **Marks:** each entry shows an icon and a word, "Right" or "Not yet". A line beside the "Check" button, below the list, gives the count of the last check, such as "6 of 9 right". Changing a label removes that entry's mark until the next check, and leaves the count as it was. Sections marked right can still be changed.
+- **Passing:** the activity is complete when every section is right. The labels for that piece then lock, and the finish screen appears below the list. A "Map another one" button returns to the pick step when the lesson has more than one piece.
+- **Before it is complete:** the hand-in step appears after the first check, so the student can copy a results link then. That result says "Not complete: 6 of 9 right", with the count of the latest check, which is what the student saw when they copied the link.
+- **Switching and reloading:** the browser remembers each piece's labels, first-check labels and number of checks separately. A student may switch pieces at any time. There is no "Start over" button, because it would let a student redo the first check. A private window still gives a fresh start, and that is accepted. What is remembered does not depend on the lesson's version, so a corrected key does not give a student a second first check. If a correction changes the number of sections, the piece starts over.
+
+**Lesson data**
+
+```json
+{
+  "id": "week-1/label-the-tape-box",
+  "mechanic": "map-it",
+  "contentVersion": 1,
+  "title": "Label the tape box",
+  "intro": ["DRAFT TEXT. ..."],
+  "pickPrompt": "Pick a song from the album",
+  "labels": [{ "id": "verse", "name": "Verse", "definition": "DRAFT. ..." }],
+  "pieces": [
+    {
+      "id": "song-1",
+      "title": "...",
+      "source": { "kind": "video", "id": "naoknj1ebqI" },
+      "labels": [],
+      "layers": [
+        {
+          "kind": "sections",
+          "items": [
+            { "startSec": 0, "endSec": 6.5, "accept": ["intro"] },
+            { "startSec": 6.5, "endSec": 32, "accept": ["verse"] }
+          ]
+        }
+      ]
+    }
+  ]
+}
+```
+
+- **Labels:** intro, verse, pre-chorus, chorus, bridge, solo, interlude and outro for week 1, listed in the lesson file with a one-line definition each. A label names a kind of section, never one instance: "Verse", not "Verse 1", and the student may use a label as often as it fits. A piece may add its own. The mechanic's code contains no label names, and the word "song" on screen comes from `pickPrompt`.
+- **Answer key:** each section has a start, an end and one or more accepted labels. Sections in one layer are in time order and do not overlap. Gaps are allowed. A test checks every built-in key.
+- **No lyrics:** sections are identified by number and time only.
+- **Song data needed:** video ID, title, sections and accepted labels, for two or three songs. The first is "Lucy in the Sky with Diamonds", the video "Find the tempo" uses, in eleven sections: intro, then verse, pre-chorus and chorus twice, then verse and three choruses, the last one fading. Its section times are marked DRAFT until the instructor sets them by ear.
+- **A changed key:** every change to a key raises `contentVersion`. A result carries the version its first check was marked under.
+
+**Result and grading**
+
+- **Result contents:** the piece, the first-check score, the latest and best scores, the number of checks, and for each section the label chosen on the first check and whether it was marked right then.
+- **Result page:** shows the stored marks and never marks the labels again, so a corrected key does not change what a student was told. It never shows the accepted labels. A result with a lower `contentVersion` than the lesson file says "Made with an earlier version of this lesson".
+- **Grading page:** each result is read by the mechanic that made it, and each mechanic among the pasted results gets its own table. A "Map it" row shows name, complete or not, first-check score, number of checks, piece, time and flags. Flags and link finding are shared with "Feel it". A result made with an earlier version of the lesson is flagged.
+- **Video failure:** the failure message, a link to the video on YouTube, and a suggestion to pick another song. The list still works, so a student with the song open on YouTube can label by the times shown on each entry.
+- **Debug mode:** `?debug` shows the current time to a tenth of a second, shows each section's accepted labels, and adds a "Clear this piece" button. The instructor writes the first keys by hand from that time readout. Results are marked as test results.
 
 **Second stage: open mode**
 
 - **What changes:** the timeline starts uncut. The student presses a button to mark each boundary while listening, can drag boundaries to adjust them, and then labels the sections.
 - **Grading:** a boundary is right when it falls within four seconds of one in the key.
 - **Author mode:** the same screen, opened with a special address, lets the instructor mark boundaries and labels and export them as an answer key. This is the seed of the authoring tool and of the student final project.
+- **Teacher-made lessons:** how a "Map it" lesson is packed into a link, and its frozen format file in `src/formats/`, are decided here and not before. Plan for a link to hold one piece. Only lessons built into the site hold a list.
 
 ## Activity 3: Orchestra night
 
@@ -367,7 +428,7 @@ Build in this order and stop after each milestone for the instructor to play it.
 
 1. **Find the tempo is playable.** The activity, its results link and its result page work on a laptop and on a phone, at a public address. Scoring has unit tests. The embedded video is built as far as this activity needs.
 2. **A result survives Canvas.** A result link is submitted to a Canvas "Website URL" assignment and checked from the grading view. If the result is not readable there, add a short text summary the student can paste as well.
-3. **Label the tape box works in guided mode** with one song. The embedded video gets its timeline and controls, and is tested on iOS and Android, including what happens when a video refuses to embed.
+3. **Label the tape box works in guided mode** with one song. The embedded video gets its timeline and controls, and is tested on iOS and Android, including what happens when a video refuses to embed. The result page and the grading page show "Map it" results, and debug mode has its time readout.
 4. **Orchestra night is playable,** including the playback and the replay on the result page.
 5. **The three studio tricks are playable** with placeholder audio.
 6. **Week 1 is complete.** The opening story moment appears at the start of the first activity. A week 1 page lists the six activities with their links. An accessibility pass is done, and fixes from play-testing are in.

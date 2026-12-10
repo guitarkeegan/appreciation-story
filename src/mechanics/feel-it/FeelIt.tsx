@@ -9,11 +9,11 @@
  */
 import { createSignal, For, Match, onSettled, Show, Switch } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { HandIn } from "../../components/HandIn";
 import { playClick, unlockAudio } from "../../foundation/audio";
-import { copyText } from "../../foundation/copy";
 import type { FeelItLesson } from "../../foundation/lesson";
-import { cleanName, MAX_NAME_LENGTH, newAttemptCode, resultUrl } from "../../foundation/result-link";
-import { loadStored, loadStudentName, saveStored, saveStudentName } from "../../foundation/storage";
+import { newAttemptCode, resultUrl } from "../../foundation/result-link";
+import { loadStored, saveStored } from "../../foundation/storage";
 import { listenForTaps } from "../../foundation/tap-input";
 import { createVideo, watchUrl, type Video } from "../../foundation/video";
 import { ScoreLines, TempoChart } from "./ResultParts";
@@ -104,8 +104,6 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
   const [lastTake, setLastTake] = createSignal<TakeSummary>();
   const startingProgress: Progress = loadStored<Progress>(storageKey) ?? { code: newAttemptCode(), takes: 0 };
   const [progress, setProgress] = createSignal<Progress>(startingProgress);
-  const [copyState, setCopyState] = createSignal<"idle" | "copied" | "manual">("idle");
-  const [typedName, setTypedName] = createSignal(loadStudentName());
   const [debugLines, setDebugLines] = createSignal<string[]>([]);
 
   // ----- Timing state, kept out of the reactive system -----
@@ -118,7 +116,6 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
   let light!: HTMLDivElement;
   let videoMount!: HTMLDivElement;
   let panelHeading: HTMLHeadingElement | undefined;
-  let linkField: HTMLInputElement | undefined;
   const timers = new Set<ReturnType<typeof setTimeout>>();
   let poll: ReturnType<typeof setInterval> | undefined;
   let missedTimer: ReturnType<typeof setTimeout> | undefined;
@@ -174,7 +171,6 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
     setPractising(!scored);
     setBarNow(0);
     setBeatNow(0);
-    setCopyState("idle");
     setPhase("running");
     if (run.leadIn === "song" && video) startSong(video);
     else startClicks();
@@ -330,29 +326,10 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
 
   // ----- The results link -----
 
-  const name = () => cleanName(typedName());
-
-  /** Empty until the student has typed a name. */
-  const link = () => {
-    const envelope = toEnvelope(lesson, progress(), marked, name(), options.settings);
+  /** Empty until there is a completed take and a name. */
+  const link = (name: string) => {
+    const envelope = toEnvelope(lesson, progress(), marked, name, options.settings);
     return envelope ? resultUrl(envelope, options.siteRoot) : "";
-  };
-
-  const typeName = (typed: string) => {
-    setTypedName(typed);
-    saveStudentName(cleanName(typed));
-    // A link copied before this change carries the old name.
-    setCopyState("idle");
-  };
-
-  const copyLink = async () => {
-    if (await copyText(link())) {
-      setCopyState("copied");
-    } else {
-      // Clipboard access can be refused; show the link to copy by hand.
-      setCopyState("manual");
-      later(() => linkField?.select(), 60);
-    }
   };
 
   // ----- Set-up once the screen exists -----
@@ -585,52 +562,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
               )}
             </Show>
 
-            <div class={styles.handin}>
-              <h3>Hand it in</h3>
-              <p>
-                Type your name, then copy your result link and paste it into your Canvas assignment. The link
-                carries your name, your first take and your best take.
-              </p>
-              <label class="field">
-                <span>Your name, as it appears in Canvas</span>
-                <input
-                  class="text-field"
-                  type="text"
-                  autocomplete="name"
-                  autocapitalize="words"
-                  spellcheck="false"
-                  maxlength={MAX_NAME_LENGTH}
-                  value={typedName()}
-                  onInput={(event) => typeName(event.currentTarget.value)}
-                />
-              </label>
-              <p class="hint">Your name is kept on this device and in your link, and nowhere else.</p>
-              <div class="actions">
-                <button class="button primary" type="button" disabled={!link()} onClick={copyLink}>
-                  Copy result link
-                </button>
-                <Show when={link()}>
-                  <a class="button" href={link()} target="_blank" rel="noopener">
-                    See the result page
-                  </a>
-                </Show>
-              </div>
-              <p class="hint" role="status">
-                <Show when={!link()}>Type your name to get your link.</Show>
-                <Show when={copyState() === "copied"}>Copied. Paste it into Canvas.</Show>
-                <Show when={copyState() === "manual"}>Copying was blocked. Select the link below and copy it.</Show>
-              </p>
-              <Show when={copyState() === "manual"}>
-                <input
-                  class="link-field"
-                  type="text"
-                  readonly
-                  aria-label="Result link"
-                  value={link()}
-                  ref={(element) => (linkField = element)}
-                />
-              </Show>
-            </div>
+            <HandIn linkFor={link} carries="your first take and your best take" />
 
             <h3>Play again</h3>
             <p>You can take it as many times as you like. Your best take is the one that counts.</p>

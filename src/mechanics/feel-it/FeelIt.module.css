@@ -69,13 +69,6 @@
   }
 }
 
-/* ----- Handing in ----- */
-
-.handin {
-  border-top: 1px solid var(--line);
-  margin-top: var(--space-4);
-}
-
 /* ----- Debug mode ----- */
 
 .debug ul {

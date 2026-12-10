@@ -2,6 +2,8 @@
 
 A free website of interactive music lessons for a music appreciation course. `docs/week-1-brief.md` is the source of truth for what to build and in what order. When a decision changes, update the brief in the same commit.
 
+`docs/course-map.md` lists how weeks 2 to 8 plan to reuse each mechanic. Read it before designing a mechanic or a data format. Design for it, but build only what the brief asks for.
+
 ## Commands
 
 Use pnpm, not npm.

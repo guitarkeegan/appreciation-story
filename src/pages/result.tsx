@@ -7,10 +7,13 @@ import { activityUrl } from "../foundation/lesson";
 import { playUrl } from "../foundation/lesson-link";
 import { decodeResult, readResultParam, type DecodeFailure, type ResultEnvelope } from "../foundation/result-link";
 import { siteRoot, TEACHER_MADE_LINE } from "../foundation/site";
+import { whenWords } from "../foundation/when-words";
 import { lessonOfResult, targetOfResult, type ResultLesson } from "../mechanics/feel-it/result-lesson";
 import { ScoreLines, TempoChart } from "../mechanics/feel-it/ResultParts";
 import type { FeelItDetail } from "../mechanics/feel-it/summary";
 import { clipWords, leadInWords, verdictWords } from "../mechanics/feel-it/words";
+import { readMapResult } from "../mechanics/map-it/result";
+import { MapItResult } from "./MapItResult";
 import { Problem } from "./Problem";
 import styles from "./result.module.css";
 
@@ -21,14 +24,6 @@ const FAILURE_WORDS: Record<DecodeFailure, string> = {
 };
 
 const UNKNOWN_ACTIVITY = "This result is for an activity this site does not have, or its lesson cannot be read.";
-
-function whenWords(seconds: number): { local: string; utc: string } {
-  const date = new Date(seconds * 1000);
-  return {
-    local: date.toLocaleString(undefined, { dateStyle: "full", timeStyle: "short" }),
-    utc: `${date.toISOString().slice(0, 16).replace("T", " ")} UTC`,
-  };
-}
 
 function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultLesson }): JSX.Element {
   const lesson = () => props.from.lesson;
@@ -131,13 +126,17 @@ function ResultPage(props: { result: ResultEnvelope<FeelItDetail>; from: ResultL
   );
 }
 
-const decoded = decodeResult<FeelItDetail>(readResultParam(location));
+const decoded = decodeResult(readResultParam(location));
 // Pasting another result link into this tab changes only the part after the #.
 window.addEventListener("hashchange", () => location.reload());
-const from = decoded.ok ? lessonOfResult(decoded.result) : undefined;
+// Each mechanic reads its own results and gives nothing back for another's.
+const map = decoded.ok ? readMapResult(decoded.result) : undefined;
+const feelIt = decoded.ok ? (decoded.result as ResultEnvelope<FeelItDetail>) : undefined;
+const from = feelIt && !map ? lessonOfResult(feelIt) : undefined;
 
 render(() => {
   if (!decoded.ok) return <Problem heading="Result not shown" message={FAILURE_WORDS[decoded.reason]} />;
-  if (!from) return <Problem heading="Result not shown" message={UNKNOWN_ACTIVITY} />;
-  return <ResultPage result={decoded.result} from={from} />;
+  if (map) return <MapItResult result={decoded.result} read={map} />;
+  if (!feelIt || !from) return <Problem heading="Result not shown" message={UNKNOWN_ACTIVITY} />;
+  return <ResultPage result={feelIt} from={from} />;
 }, document.getElementById("app")!);
