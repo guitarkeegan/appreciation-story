@@ -17,11 +17,11 @@ Use pnpm, not npm.
 
 `typescript` is aliased to TypeScript 6 because ESLint's parser cannot read TypeScript 7 yet. `tsc` is still TypeScript 7, installed as `@typescript/native`. Drop the alias once typescript-eslint supports TypeScript 7.
 
-A pre-commit hook, `.githooks/pre-commit`, formats the staged files and stages them again, so a commit cannot add unformatted code. `pnpm install` turns it on. It stops the commit when a partly staged file is unformatted: run `pnpm format`, stage the file and commit again. Nothing checks formatting in CI.
+A pre-commit hook, `.githooks/pre-commit`, formats the staged files and stages them again, so a normal commit does not add unformatted code. `pnpm install` turns it on, and `git commit --no-verify` skips it. It stops the commit when a partly staged file is unformatted: run `pnpm format`, stage the file and commit again. Stage with `git add`, then run `git commit` with no paths: `git commit <path>` leaves a staged change behind that undoes the formatting. Nothing checks formatting in CI.
 
-`.git-blame-ignore-revs` lists the commits that only reformat. GitHub skips them in blame. For local `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once per clone.
+`.git-blame-ignore-revs` lists the commits that only reformat. GitHub skips them in blame. Merge a PR that holds such a commit with a merge commit: a squash or a rebase gives the commit a new hash, and the listed one then matches nothing. For local `git blame`, run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once per clone.
 
-Prettier is pinned to an exact version because a new release can change its output. Upgrade it on purpose, and commit the reformatted files with their hash added to `.git-blame-ignore-revs`.
+Prettier is pinned to an exact version because a new release can change its output. Upgrade it on purpose. Commit the reformatted files alone, then add that commit's hash to `.git-blame-ignore-revs` in a second commit.
 
 ## Code rules from the brief
 
