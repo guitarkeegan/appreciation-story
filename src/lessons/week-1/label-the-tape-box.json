@@ -1,0 +1,47 @@
+{
+  "id": "week-1/label-the-tape-box",
+  "mechanic": "map-it",
+  "contentVersion": 1,
+  "title": "Label the tape box",
+  "intro": [
+    "DRAFT TEXT. The album is finished, and the tape box needs its track sheet. Listen to the song and write down what each section is.",
+    "DRAFT TEXT. The section times in this lesson are placeholders, not yet set by ear."
+  ],
+  "pickPrompt": "Pick a song from the album",
+  "labels": [
+    { "id": "intro", "name": "Intro", "definition": "DRAFT. The opening of the song, before the main material begins." },
+    { "id": "verse", "name": "Verse", "definition": "DRAFT. A section whose music returns with different words each time." },
+    { "id": "pre-chorus", "name": "Pre-chorus", "definition": "DRAFT. A short section that builds from the verse into the chorus." },
+    { "id": "chorus", "name": "Chorus", "definition": "DRAFT. The section that returns with the same words and music each time." },
+    { "id": "bridge", "name": "Bridge", "definition": "DRAFT. A contrasting section, usually heard once, that leads back to familiar material." },
+    { "id": "solo", "name": "Solo", "definition": "DRAFT. A section where one instrument takes the lead in place of the voice." },
+    { "id": "interlude", "name": "Interlude", "definition": "DRAFT. A short passage, usually without singing, that links two sections." },
+    { "id": "outro", "name": "Outro", "definition": "DRAFT. The closing section of the song." }
+  ],
+  "pieces": [
+    {
+      "id": "lucy",
+      "title": "Lucy in the Sky with Diamonds (Remastered 2009)",
+      "source": { "kind": "video", "id": "naoknj1ebqI" },
+      "labels": [],
+      "layers": [
+        {
+          "kind": "sections",
+          "items": [
+            { "startSec": 0, "endSec": 6.5, "accept": ["intro"] },
+            { "startSec": 6.5, "endSec": 32, "accept": ["verse"] },
+            { "startSec": 32, "endSec": 50, "accept": ["pre-chorus"] },
+            { "startSec": 50, "endSec": 68, "accept": ["chorus"] },
+            { "startSec": 68, "endSec": 93, "accept": ["verse"] },
+            { "startSec": 93, "endSec": 111, "accept": ["pre-chorus"] },
+            { "startSec": 111, "endSec": 129, "accept": ["chorus"] },
+            { "startSec": 129, "endSec": 154, "accept": ["verse"] },
+            { "startSec": 154, "endSec": 172, "accept": ["chorus"] },
+            { "startSec": 172, "endSec": 190, "accept": ["chorus"] },
+            { "startSec": 190, "endSec": 208, "accept": ["chorus"] }
+          ]
+        }
+      ]
+    }
+  ]
+}

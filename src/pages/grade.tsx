@@ -13,15 +13,12 @@ import { copyText } from "../foundation/copy";
 import { resultUrlOf } from "../foundation/result-link";
 import { siteRoot } from "../foundation/site";
 import { loadStored, removeStored, saveStored } from "../foundation/storage";
-import {
-  FLAG_WORDS,
-  findResults,
-  gradeResults,
-  readAssignment,
-  toSpreadsheet,
-  type Row,
-} from "../mechanics/feel-it/grading";
+import { FLAG_WORDS, findResults, type RowBase } from "../foundation/grading";
+import { toSpreadsheet, type RowScores } from "../mechanics/feel-it/grading";
 import { verdictWords } from "../mechanics/feel-it/words";
+import { gradeResults, readAssignment, type GradedRow } from "../mechanics/grading";
+import { mapSpreadsheet, type MapRowScores } from "../mechanics/map-it/grading";
+import { verdictWords as mapVerdictWords } from "../mechanics/map-it/result";
 import styles from "./grade.module.css";
 
 /**
@@ -37,7 +34,62 @@ function madeWords(seconds: number): string {
   return new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
 }
 
-function ResultRow(props: { row: Row }): JSX.Element {
+type Mechanic = RowBase["mechanic"];
+
+/** What differs between one mechanic's table and another's. */
+const TABLES: Record<
+  Mechanic,
+  {
+    caption: string;
+    /** The headings between "Name" and "Made". */
+    headings: string[];
+    toText: (rows: readonly GradedRow[], resultUrlFor: (encoded: string) => string) => string;
+    note: string;
+  }
+> = {
+  "feel-it": {
+    caption: "Tapping results, flagged ones first",
+    headings: ["Result", "Tempo", "Steadiness", "Takes"],
+    toText: toSpreadsheet,
+    note: "The tempo and steadiness are those of the best take.",
+  },
+  "map-it": {
+    caption: "Mapping results, flagged ones first",
+    headings: ["Result", "First check", "Checks", "Piece"],
+    toText: mapSpreadsheet,
+    note: "The first check is the labels a student chose before seeing any marks. A student can check as often as they like, so a low first check with many checks may mean guessing.",
+  },
+};
+
+function FeelItCells(props: { scores: RowScores }): JSX.Element {
+  return (
+    <>
+      <td>{verdictWords({ p: props.scores.passed ? 1 : 0 })}</td>
+      <td>
+        {props.scores.bpm} against {props.scores.targetBpm}
+      </td>
+      <td>
+        {props.scores.steadinessLabel} ({props.scores.steadinessPct}%)
+      </td>
+      <td>{props.scores.takes}</td>
+    </>
+  );
+}
+
+function MapItCells(props: { scores: MapRowScores }): JSX.Element {
+  return (
+    <>
+      <td>{mapVerdictWords(props.scores)}</td>
+      <td>
+        {props.scores.firstRight} of {props.scores.total}
+      </td>
+      <td>{props.scores.checks}</td>
+      <td>{props.scores.piece}</td>
+    </>
+  );
+}
+
+function ResultRow(props: { row: GradedRow }): JSX.Element {
   const flags = () => props.row.flags.map((flag) => FLAG_WORDS[flag]).join(". ");
   return (
     <tr class={props.row.flags.length > 0 ? styles.flagged : undefined}>
@@ -59,14 +111,14 @@ function ResultRow(props: { row: Row }): JSX.Element {
                 {scores().name || "No name"}
               </a>
             </th>
-            <td>{verdictWords({ p: scores().passed ? 1 : 0 })}</td>
-            <td>
-              {scores().bpm} against {scores().targetBpm}
-            </td>
-            <td>
-              {scores().steadinessLabel} ({scores().steadinessPct}%)
-            </td>
-            <td>{scores().takes}</td>
+            <Switch>
+              <Match when={scores().mechanic === "feel-it" && (scores() as RowScores)}>
+                {(feelIt) => <FeelItCells scores={feelIt()} />}
+              </Match>
+              <Match when={scores().mechanic === "map-it" && (scores() as MapRowScores)}>
+                {(mapIt) => <MapItCells scores={mapIt()} />}
+              </Match>
+            </Switch>
             <td>{madeWords(scores().madeAt)}</td>
             <td class="code">{scores().assignmentCode}</td>
             <td class="code">{scores().attemptCode}</td>
@@ -77,12 +129,73 @@ function ResultRow(props: { row: Row }): JSX.Element {
   );
 }
 
+/** One mechanic's results, with the button that copies them for a spreadsheet. */
+function ResultsTable(props: { mechanic: Mechanic; rows: GradedRow[] }): JSX.Element {
+  // The text that was copied, or shown to copy by hand. Once the rows change, it is no longer the table.
+  const [copied, setCopied] = createSignal("");
+  const [manual, setManual] = createSignal("");
+  let tableText: HTMLTextAreaElement | undefined;
+  const table = () => TABLES[props.mechanic];
+  const spreadsheet = createMemo(() => table().toText(props.rows, resultUrlFor));
+
+  const copyTable = async () => {
+    const text = spreadsheet();
+    if (await copyText(text)) {
+      setCopied(text);
+    } else {
+      // Clipboard access can be refused; show the table to copy by hand.
+      setManual(text);
+      setTimeout(() => tableText?.select(), 60);
+    }
+  };
+
+  return (
+    <>
+      <div class={styles.scroll} role="region" aria-label={table().caption} tabindex="0">
+        <table class={styles.table}>
+          <caption>{table().caption}</caption>
+          <thead>
+            <tr>
+              <th scope="col">Flags</th>
+              <th scope="col">Name</th>
+              <For each={table().headings}>{(heading) => <th scope="col">{heading}</th>}</For>
+              <th scope="col">Made</th>
+              <th scope="col">Assignment code</th>
+              <th scope="col">Attempt code</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={props.rows}>{(row) => <ResultRow row={row} />}</For>
+          </tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="button primary" type="button" onClick={copyTable}>
+          Copy the table for a spreadsheet
+        </button>
+      </div>
+      <p class="hint" role="status">
+        <Show when={copied() === spreadsheet()}>Copied. Paste it into a spreadsheet.</Show>
+        <Show when={manual() === spreadsheet()}>Copying was blocked. Select the text below and copy it.</Show>
+      </p>
+      <Show when={manual() === spreadsheet()}>
+        <textarea
+          class={["text-field", styles.paste]}
+          readonly
+          aria-label="The table, to copy by hand"
+          value={spreadsheet()}
+          ref={(element) => (tableText = element)}
+        />
+      </Show>
+      <p class="hint">{table().note}</p>
+    </>
+  );
+}
+
 function GradePage(): JSX.Element {
   const stored = loadStored<unknown>(ASSIGNMENT_KEY);
   const [given, setGiven] = createSignal(typeof stored === "string" ? stored : "");
   const [pasted, setPasted] = createSignal("");
-  const [copyState, setCopyState] = createSignal<"idle" | "copied" | "manual">("idle");
-  let tableText: HTMLTextAreaElement | undefined;
 
   const assignment = createMemo(() => readAssignment(given()));
   const assignmentCode = () => {
@@ -91,23 +204,26 @@ function GradePage(): JSX.Element {
   };
   const rows = createMemo(() => gradeResults(findResults(pasted()), assignment()));
   const flagged = () => rows().filter((row) => row.flags.length > 0).length;
-  const spreadsheet = () => toSpreadsheet(rows(), resultUrlFor);
+  /**
+   * One table for each mechanic among the results. A link that cannot be
+   * read belongs to no mechanic, so it is listed in the first table.
+   */
+  const tables = createMemo(() => {
+    const present = (["feel-it", "map-it"] as const).filter((mechanic) =>
+      rows().some((row) => row.scores?.mechanic === mechanic),
+    );
+    const shown: readonly Mechanic[] = present.length > 0 ? present : ["feel-it"];
+    return shown.map((mechanic, index) => ({
+      mechanic,
+      rows: rows().filter((row) => (row.scores ? row.scores.mechanic === mechanic : index === 0)),
+    }));
+  });
 
   const giveAssignment = (text: string) => {
     setGiven(text);
     const read = readAssignment(text);
     if (read.kind === "code") saveStored(ASSIGNMENT_KEY, read.code);
     else removeStored(ASSIGNMENT_KEY);
-  };
-
-  const copyTable = async () => {
-    if (await copyText(spreadsheet())) {
-      setCopyState("copied");
-    } else {
-      // Clipboard access can be refused; show the table to copy by hand.
-      setCopyState("manual");
-      setTimeout(() => tableText?.select(), 60);
-    }
   };
 
   return (
@@ -161,10 +277,7 @@ function GradePage(): JSX.Element {
             spellcheck="false"
             autocomplete="off"
             value={pasted()}
-            onInput={(event) => {
-              setPasted(event.currentTarget.value);
-              setCopyState("idle");
-            }}
+            onInput={(event) => setPasted(event.currentTarget.value)}
           />
         </label>
         <p class="hint">
@@ -182,47 +295,9 @@ function GradePage(): JSX.Element {
       </section>
 
       <Show when={rows().length > 0}>
-        <div class={styles.scroll} role="region" aria-label="Results table" tabindex="0">
-          <table class={styles.table}>
-            <caption>Results, flagged ones first</caption>
-            <thead>
-              <tr>
-                <th scope="col">Flags</th>
-                <th scope="col">Name</th>
-                <th scope="col">Result</th>
-                <th scope="col">Tempo</th>
-                <th scope="col">Steadiness</th>
-                <th scope="col">Takes</th>
-                <th scope="col">Made</th>
-                <th scope="col">Assignment code</th>
-                <th scope="col">Attempt code</th>
-              </tr>
-            </thead>
-            <tbody>
-              <For each={rows()}>{(row) => <ResultRow row={row} />}</For>
-            </tbody>
-          </table>
-        </div>
-        <div class="actions">
-          <button class="button primary" type="button" onClick={copyTable}>
-            Copy the table for a spreadsheet
-          </button>
-        </div>
-        <p class="hint" role="status">
-          <Show when={copyState() === "copied"}>Copied. Paste it into a spreadsheet.</Show>
-          <Show when={copyState() === "manual"}>Copying was blocked. Select the text below and copy it.</Show>
-        </p>
-        <Show when={copyState() === "manual"}>
-          <textarea
-            class={["text-field", styles.paste]}
-            readonly
-            aria-label="The table, to copy by hand"
-            value={spreadsheet()}
-            ref={(element) => (tableText = element)}
-          />
-        </Show>
+        <For each={tables()}>{(table) => <ResultsTable mechanic={table.mechanic} rows={table.rows} />}</For>
         <p class="hint">
-          Each name opens that student's result page in a new tab. The tempo and steadiness are those of the best take. These
+          Each name opens that student's result page in a new tab. These
           checks catch mistakes and casual changes. They cannot catch a result made up by someone who has read how
           this site works, and the name is whatever the student typed.
         </p>

@@ -6,6 +6,8 @@
  * a "no-referrer" policy to pages that embed video.
  */
 
+import type { SoundSource } from "./sound-source";
+
 const API_SRC = "https://www.youtube.com/iframe_api";
 const PRIVACY_HOST = "https://www.youtube-nocookie.com";
 const LOAD_TIMEOUT_MS = 12_000;
@@ -28,12 +30,9 @@ export interface VideoOptions {
   onError?: (code: number | undefined) => void;
 }
 
-export interface Video {
+export interface Video extends SoundSource {
   /** Starts playing from `seconds`. Must be called from a tap or click. */
   playFrom(seconds: number): void;
-  pause(): void;
-  /** Current position in seconds. */
-  time(): number;
   state(): VideoState;
   /** 0 to 100. Ignored on iPhones, where only the hardware buttons set volume. */
   setVolume(percent: number): void;
@@ -50,6 +49,7 @@ interface YTPlayer {
   playVideo(): void;
   pauseVideo(): void;
   getCurrentTime(): number;
+  getDuration(): number;
   getPlayerState(): number;
   setVolume(volume: number): void;
   getIframe(): HTMLIFrameElement;
@@ -155,8 +155,11 @@ export async function createVideo(mount: HTMLElement, options: VideoOptions): Pr
         player.seekTo(seconds, true);
         player.playVideo();
       },
+      play: () => player.playVideo(),
       pause: () => player.pauseVideo(),
+      seek: (seconds) => player.seekTo(seconds, true),
       time: () => player.getCurrentTime() ?? 0,
+      duration: () => player.getDuration() ?? 0,
       state: () => STATES[player.getPlayerState()] ?? "unstarted",
       setVolume: (percent) => player.setVolume(Math.max(0, Math.min(100, percent))),
       destroy: () => player.destroy(),

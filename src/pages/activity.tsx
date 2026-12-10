@@ -4,6 +4,7 @@ import { render } from "@solidjs/web";
 import { findLesson, type FeelItLesson } from "../foundation/lesson";
 import { siteRoot } from "../foundation/site";
 import { FeelIt } from "../mechanics/feel-it/FeelIt";
+import { MapIt } from "../mechanics/map-it/MapIt";
 
 const base = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search);
@@ -14,8 +15,8 @@ function lessonIdFromPath(): string {
 }
 
 /**
- * Debug mode lets the instructor tune a lesson's settings by playing, with
- * no rebuild: add "?debug" and any of these to the address.
+ * Debug mode lets the instructor tune a "Feel it" lesson's settings by
+ * playing, with no rebuild: add "?debug" and any of these to the address.
  */
 function withOverrides(lesson: FeelItLesson): FeelItLesson {
   const copy = structuredClone(lesson);
@@ -43,9 +44,10 @@ if (!lesson) {
   root.innerHTML = `<main class="activity"><h1>Activity not found</h1><p><a href="${base}">Back to the activities</a></p></main>`;
 } else {
   document.title = lesson.title;
+  const options = { mode: debug ? "debug" : "student", siteRoot: siteRoot() } as const;
   render(
     () =>
-      FeelIt(debug ? withOverrides(lesson) : lesson, { mode: debug ? "debug" : "student", siteRoot: siteRoot() }),
+      lesson.mechanic === "map-it" ? MapIt(lesson, options) : FeelIt(debug ? withOverrides(lesson) : lesson, options),
     root,
   );
 }

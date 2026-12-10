@@ -43,7 +43,63 @@ export interface FeelItLesson {
   };
 }
 
-export type Lesson = FeelItLesson;
+/** A label the student can give a part of a piece. Labels always come from the lesson. */
+export interface MapLabel {
+  id: string;
+  /** The name the student sees. */
+  name: string;
+  /** One line the student can open to read what the label means. */
+  definition: string;
+}
+
+export interface MapSection {
+  startSec: number;
+  endSec: number;
+  /** IDs of the labels counted as right. More than one can be. */
+  accept: string[];
+}
+
+/**
+ * One layer of an answer key. A layer of sections is in time order and its
+ * sections do not overlap; gaps are allowed. Later weeks add a layer of
+ * single moments, and use two layers for parts that overlap.
+ */
+export interface SectionsLayer {
+  kind: "sections";
+  items: MapSection[];
+}
+
+export type MapLayer = SectionsLayer;
+
+/** Where a piece's sound comes from. Music the app plays itself will be a second kind. */
+export interface VideoSource {
+  kind: "video";
+  id: string;
+}
+
+/** One thing to map, with its own answer key: a song, a scene, a lesson video. */
+export interface MapPiece {
+  id: string;
+  title: string;
+  source: VideoSource;
+  /** Labels offered for this piece only, after the lesson's own. */
+  labels: MapLabel[];
+  layers: MapLayer[];
+}
+
+export interface MapItLesson {
+  id: string;
+  mechanic: "map-it";
+  contentVersion: number;
+  title: string;
+  intro: string[];
+  /** The heading of the step where the student picks a piece. */
+  pickPrompt: string;
+  labels: MapLabel[];
+  pieces: MapPiece[];
+}
+
+export type Lesson = FeelItLesson | MapItLesson;
 
 const files = import.meta.glob<Lesson>("../lessons/**/*.json", {
   eager: true,

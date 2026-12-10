@@ -55,6 +55,11 @@
   /* Smallest size of anything tapped: 44px is the accessibility floor. */
   --target-min: 44px;
   --target-large: 48px;
+
+  /* The embedded video where it is pinned above a list. YouTube requires at least 200px each way. */
+  --player-min: 200px;
+  --player-max: 19rem;
+  --timeline-height: 2.25rem;
 }
 
 @media (prefers-color-scheme: dark) {
