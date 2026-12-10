@@ -4,8 +4,8 @@ import { render } from "@solidjs/web";
 import { readLessonParam } from "../foundation/lesson-link";
 import { siteRoot } from "../foundation/site";
 import { loadStored } from "../foundation/storage";
-import { Builder, builderStorageKey } from "../mechanics/feel-it/builder/Builder";
-import { startFrom } from "../mechanics/feel-it/builder/draft";
+import { Builder } from "../mechanics/feel-it/builder/Builder";
+import { builderStorageKey, startFrom } from "../mechanics/feel-it/builder/draft";
 import { specFromLink } from "../mechanics/feel-it/spec";
 
 const encoded = readLessonParam(location, { plainJson: true });

@@ -5,10 +5,8 @@
  * A draft holds what the teacher has typed, as text, so a half-typed number
  * is kept as it is. It becomes a lesson's settings only when it is checked.
  */
-import { gapsOf } from "../scoring";
 import { DEFAULTS, isFields, readSpec, VIDEO_ID, type FeelItSpec, type FieldError, type LinkedSpec, type SpecResult } from "../spec";
 import { clockWords, readClock } from "../words";
-import settings from "./builder-settings.json";
 
 export interface Draft {
   /** Whatever the teacher pasted: a YouTube link or a video ID. */
@@ -101,6 +99,19 @@ export interface SavedDraft {
   draft: Draft;
   /** What the address held after "l=" when the work was opened from a link. */
   from?: string;
+}
+
+/**
+ * Unfinished work is kept in two places, so opening a link never replaces a
+ * lesson that was started from nothing: one for that lesson, and one for the
+ * lesson last opened from a link and changed.
+ */
+const NEW_LESSON_KEY = "builder:feel-it";
+const LINKED_LESSON_KEY = "builder:feel-it:linked";
+
+/** Where unfinished work is kept, for a lesson opened from a link or not. */
+export function builderStorageKey(openedFromLink: boolean): string {
+  return openedFromLink ? LINKED_LESSON_KEY : NEW_LESSON_KEY;
 }
 
 /** Where the builder starts. */
@@ -219,6 +230,15 @@ export function checkDraft(draft: Draft): SpecResult {
 export const STEPS = ["video", "clip", "tempo", "words", "try", "share"] as const;
 export type Step = (typeof STEPS)[number];
 
+export const STEP_NAMES: Record<Step, string> = {
+  video: "Video",
+  clip: "Clip",
+  tempo: "Tempo",
+  words: "Words",
+  try: "Try it",
+  share: "Share",
+};
+
 /** What each setting is called on screen, and the step that sets it. */
 const FIELDS: Record<string, { label: string; step: Step }> = {
   "video.id": { label: "The video", step: "video" },
@@ -258,50 +278,4 @@ export function problemOf(error: FieldError): Problem {
 
 export function problemsOf(result: SpecResult): Problem[] {
   return result.ok ? [] : result.errors.map(problemOf);
-}
-
-function mean(values: readonly number[]): number {
-  return values.reduce((sum, value) => sum + value, 0) / values.length;
-}
-
-function median(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  const middle = Math.floor(sorted.length / 2);
-  return sorted.length % 2 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
-}
-
-/**
- * The tempo of one run of tapping along, in beats per minute. A gap far from
- * the usual one is a missed or doubled tap and is left out. Undefined when
- * there are too few steady taps to trust.
- */
-export function measureTempo(tapTimesMs: readonly number[]): number | undefined {
-  const rules = settings.tempoReading;
-  const gaps = gapsOf(tapTimesMs);
-  if (gaps.length < rules.minGaps) return undefined;
-  const usual = median(gaps);
-  const steady = gaps.filter(
-    (gap) => gap < usual * rules.ignoreGapOverMedian && gap > usual * rules.ignoreGapUnderMedian,
-  );
-  return steady.length >= rules.minGaps ? 60_000 / mean(steady) : undefined;
-}
-
-export interface TempoSummary {
-  /** The average of the readings, to one decimal place. */
-  bpm: number;
-  lowest: number;
-  highest: number;
-  readings: number;
-}
-
-/** Several readings as one tempo and its spread. Undefined with no readings. */
-export function summarizeTempo(readings: readonly number[]): TempoSummary | undefined {
-  if (readings.length === 0) return undefined;
-  const round = (value: number) => Math.round(value * 10) / 10;
-  return {
-    bpm: round(mean(readings)),
-    lowest: round(Math.min(...readings)),
-    highest: round(Math.max(...readings)),
-    readings: readings.length,
-  };
 }

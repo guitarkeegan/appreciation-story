@@ -1,0 +1,26 @@
+/** Positions in a recording, written the way a person writes a time. */
+
+/** A position in a video as minutes and seconds, such as "1:05" or "0:06.5". */
+export function clockWords(seconds: number): string {
+  const tenths = Math.round(seconds * 10);
+  const minutes = Math.floor(tenths / 600);
+  const rest = (tenths % 600) / 10;
+  const whole = Math.floor(rest);
+  const tenth = Math.round((rest - whole) * 10);
+  return `${minutes}:${String(whole).padStart(2, "0")}${tenth ? `.${tenth}` : ""}`;
+}
+
+/**
+ * Reads a position in a video as a person writes it: "1:05", "0:06.5" or
+ * "1:02:03". A bare number is seconds. Undefined if it is not a time.
+ */
+export function readClock(written: string): number | undefined {
+  const parts = written.trim().split(":");
+  if (parts.length > 3 || parts.some((part) => !/^\d+(\.\d+)?$/.test(part.trim()))) return undefined;
+  const numbers = parts.map(Number);
+  // Only the first part may run past 59, and only the last may have a fraction.
+  const later = numbers.slice(1);
+  const whole = numbers.slice(0, -1).every(Number.isInteger);
+  if (!whole || later.some((value) => value >= 60)) return undefined;
+  return numbers.reduce((total, value) => total * 60 + value, 0);
+}

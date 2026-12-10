@@ -1,0 +1,6 @@
+/* Styles used only by the lesson builder's "paste JSON" box. */
+
+.json {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}

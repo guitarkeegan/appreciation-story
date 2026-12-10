@@ -1,0 +1,12 @@
+/* Styles used only by the lesson builder's tempo step. */
+
+.readings {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-4);
+  font-variant-numeric: tabular-nums;
+}
+
+.measured {
+  font-size: var(--text-md);
+  font-weight: 700;
+}

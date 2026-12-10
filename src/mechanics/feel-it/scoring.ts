@@ -46,7 +46,7 @@ export function gapsOf(taps: readonly number[]): number[] {
   return gaps;
 }
 
-function mean(values: readonly number[]): number {
+export function mean(values: readonly number[]): number {
   return values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 

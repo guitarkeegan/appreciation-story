@@ -4,3 +4,34 @@
   font-weight: 700;
   overflow-wrap: anywhere;
 }
+
+/* The first check of a map: one row per section. */
+.sections {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.sections th,
+.sections td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.sections thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.right {
+  color: var(--pass);
+  font-weight: 700;
+}
+
+.wrong {
+  color: var(--fail);
+  font-weight: 700;
+}

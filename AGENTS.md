@@ -2,6 +2,8 @@
 
 A free website of interactive music lessons for a music appreciation course. `docs/week-1-brief.md` is the source of truth for what to build and in what order. When a decision changes, update the brief in the same commit.
 
+`docs/course-map.md` lists how weeks 2 to 8 plan to reuse each mechanic. Read it before designing a mechanic or a data format. Design for it, but build only what the brief asks for.
+
 ## Commands
 
 Use pnpm, not npm.
@@ -27,7 +29,7 @@ Plain CSS with project tokens. No Tailwind and no CSS-in-JS.
 
 - `src/styles/tokens.css` holds every colour, space, text size, corner radius and duration. Use a token before writing a value. If nothing fits, add a token there, not a one-off value in a component.
 - `src/styles/base.css` styles bare elements. `src/styles/shared.css` holds classes that more than one screen uses.
-- Styles that one component uses go in a CSS module beside it, such as `FeelIt.module.css`.
+- Styles that one component uses go in a CSS module beside it, such as `FeelIt.module.css`. The components in one folder may share a module in that folder, such as `builder/StepParts.module.css`.
 - Every page imports `src/styles/index.css` before anything else, so component styles load after the global ones.
 - Build with native elements first: `<button>`, `<input type="range">`, `<dialog>`, `<details>`, the `popover` attribute. Kobalte (`@kobalte/core` 2.x, built for Solid 2) is not installed. Propose it to Keegan only for a widget native HTML cannot cover, and check that component's open Solid 2 issues first.
 - Extract a shared component, such as a `Button`, when a second mechanic needs it, not before.
