@@ -1,6 +1,6 @@
 /* The hand-in step at the end of an activity. */
 
 .handin {
-  border-top: 1px solid var(--line);
+  border-top: var(--border-hair) solid var(--line);
   margin-top: var(--space-4);
 }

@@ -81,7 +81,7 @@ export function HandIn(props: HandInProps): JSX.Element {
       </p>
       <Show when={link() && manual() === link()}>
         <input
-          class="link-field"
+          class="text-field copy"
           type="text"
           readonly
           aria-label="Result link"
