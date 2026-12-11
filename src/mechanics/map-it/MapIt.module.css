@@ -62,6 +62,7 @@
   background: repeating-linear-gradient(135deg, var(--fail) 0 3px, var(--surface) 3px 7px);
   border-color: var(--fail);
   color: var(--text);
+  /* A 2px glow in the surface colour keeps the number readable over the stripes. */
   text-shadow:
     0 0 2px var(--surface),
     0 0 2px var(--surface);
@@ -146,13 +147,16 @@
 }
 
 .number {
-  /* Wide enough for two digits, so the times line up. */
+  /* Wide enough for two digits, so one-digit and two-digit rows line up. */
   min-width: 1.2em;
   font-weight: 700;
 }
 
-/* A shared text field, fitted to the middle column of an entry. */
-.picker {
+/*
+ * A shared text field, fitted to the middle column of an entry. Naming the
+ * shared class makes these win whatever order the stylesheets load in.
+ */
+:global(.text-field).picker {
   min-width: 0;
   max-width: none;
   padding: var(--space-1) var(--space-2);

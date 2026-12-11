@@ -35,7 +35,8 @@ Prettier is pinned to an exact version because a new release can change its outp
 Plain CSS with project tokens. No Tailwind and no CSS-in-JS.
 
 - `src/styles/tokens.css` holds every colour, space, text size, corner radius, border width, opacity and duration. Always use a token for these. If nothing fits, add a token there, not a one-off value in a component.
-- A layout size that one rule uses, such as a column width, may stay beside that rule with a comment saying what it is for. A second use makes it a token.
+- A layout size that one rule uses, such as a column width, may stay beside that rule with a comment saying what it is for. A second use makes it a token. A width that draws one shape, such as the ring of the beat light or the stripes of a wrong mark, counts as a layout size.
+- Two values are outside the rule: the root font size in `base.css`, which sets what `1rem` is, and sizes inside an SVG drawing, which are in the drawing's own units.
 - Before writing a class, check `shared.css` for one that already does the job. Add what differs in the module, as `.picker` in `MapIt.module.css` does on `.text-field`.
 - `src/styles/base.css` styles bare elements. `src/styles/shared.css` holds classes that more than one screen uses.
 - Styles that one component uses go in a CSS module beside it, such as `FeelIt.module.css`. The components in one folder may share a module in that folder, such as `builder/StepParts.module.css`.

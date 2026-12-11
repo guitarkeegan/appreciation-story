@@ -5,6 +5,9 @@
  *
  * A layout size that one rule uses, such as a column width, may stay beside
  * that rule with a comment saying what it is for. A second use makes it a token.
+ * A width that draws one shape, such as the ring of the beat light, counts as a
+ * layout size. The root font size in base.css and sizes inside an SVG drawing
+ * are outside the rule.
  */
 
 :root {
