@@ -1,7 +1,10 @@
 /*
- * Design tokens: the values the rest of the CSS reuses. Reach for a token
- * before writing a new colour, space, text size, corner radius or duration.
- * If nothing fits, add a token here, not a one-off value in a component.
+ * Design tokens: the values the rest of the CSS reuses. A colour, space, text
+ * size, corner radius, border width, opacity or duration always comes from a
+ * token. If nothing fits, add a token here, not a one-off value in a component.
+ *
+ * A layout size that one rule uses, such as a column width, may stay beside
+ * that rule with a comment saying what it is for. A second use makes it a token.
  */
 
 :root {
@@ -20,6 +23,8 @@
   --pad: #26221d;
   --pad-text: #f6f3ec;
   --pulse: #f59e0b;
+  /* Behind a video while it loads. Black in both modes, as the player is. */
+  --video-bg: #000000;
 
   /* Space: margins, padding and gaps. */
   --space-1: 0.25rem;
@@ -36,16 +41,29 @@
   --text-lg: 1.25rem;
   --text-xl: 1.35rem;
   --text-2xl: 1.65rem;
+  /* Text typed into a field: at least 16px, or an iPhone zooms the page on focus. */
+  --text-field: max(1rem, 16px);
 
   /* For codes and raw numbers, where each character must be told apart. */
   --font-mono: ui-monospace, Menlo, monospace;
   --tracking-wide: 0.05em;
+  --tracking-wider: 0.08em;
 
   /* Corner radius. */
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-round: 50%;
+
+  /* Border widths, named by job. */
+  --border-hair: 1px; /* dividers and the edges of panels */
+  --border-control: 2px; /* buttons and fields */
+  --border-focus: 3px; /* the keyboard focus ring and its gap */
+  --border-accent: 4px; /* the bar that marks a notice, a flagged row or the section now playing */
+
+  /* Disabled: cannot be used. Locked: finished, and still meant to be read. */
+  --opacity-disabled: 0.45;
+  --opacity-locked: 0.7;
 
   /* How long beat feedback stays on screen. Changing these changes how tapping feels. */
   --motion-fast: 140ms;
@@ -58,6 +76,7 @@
 
   /* The embedded video where it is pinned above a list. YouTube requires at least 200px each way. */
   --player-min: 200px;
+  --player-height: 28vh;
   --player-max: 19rem;
   --timeline-height: 2.25rem;
 }
