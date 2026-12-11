@@ -7,6 +7,7 @@
 /* ----- Page ----- */
 
 .activity {
+  /* The reading column. */
   max-width: 34rem;
   margin: 0 auto;
   padding: var(--space-4) var(--space-4) var(--space-6);
@@ -25,13 +26,13 @@
   margin: var(--space-2) 0 0;
   color: var(--muted);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: var(--tracking-wider);
   font-size: var(--text-xs);
 }
 
 .panel {
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--border-hair) solid var(--line);
   border-radius: var(--radius-md);
   padding: var(--space-4);
   margin: var(--space-4) 0;
@@ -48,7 +49,7 @@
 
 .notice {
   background: var(--notice-bg);
-  border-left: 4px solid var(--pulse);
+  border-left: var(--border-accent) solid var(--pulse);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
   margin: var(--space-3) 0;
@@ -69,7 +70,7 @@
   justify-content: center;
   min-height: var(--target-large);
   padding: var(--space-3) var(--space-4);
-  border: 2px solid var(--text);
+  border: var(--border-control) solid var(--text);
   border-radius: var(--radius-md);
   background: transparent;
   color: var(--text);
@@ -86,7 +87,7 @@
 }
 
 .button:disabled {
-  opacity: 0.45;
+  opacity: var(--opacity-disabled);
   cursor: not-allowed;
 }
 
@@ -111,7 +112,7 @@
 .song-frame {
   aspect-ratio: 16 / 9;
   width: 100%;
-  background: #000;
+  background: var(--video-bg);
   border-radius: var(--radius-md);
   overflow: hidden;
 }
@@ -149,10 +150,11 @@
 
 .facts > div {
   display: grid;
+  /* The first column fits the longest fact name. */
   grid-template-columns: 7.5rem 1fr;
   gap: var(--space-2);
   padding: var(--space-2) 0;
-  border-top: 1px solid var(--line);
+  border-top: var(--border-hair) solid var(--line);
 }
 
 .facts dt {
@@ -161,6 +163,19 @@
 
 .facts dd {
   margin: 0;
+}
+
+/* Whether one answer is right or wrong. The words and a sign carry it as well as the colour. */
+.mark {
+  font-weight: 700;
+}
+
+.mark[data-mark="right"] {
+  color: var(--pass);
+}
+
+.mark[data-mark="wrong"] {
+  color: var(--fail);
 }
 
 /* An assignment code or an attempt code: each character must be told apart. */
@@ -184,21 +199,22 @@
   font-weight: 600;
 }
 
-/* At least 16px, or an iPhone zooms the page when the field is focused. */
 .text-field {
   width: 100%;
+  /* Long enough for a full name. */
   max-width: 24rem;
   min-height: var(--target-min);
   padding: var(--space-2) var(--space-3);
-  border: 2px solid var(--text);
+  border: var(--border-control) solid var(--text);
   border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--text);
   font: inherit;
-  font-size: max(1rem, 16px);
+  font-size: var(--text-field);
 }
 
 .text-field.short {
+  /* For a number or a time. */
   max-width: 8rem;
 }
 
@@ -207,16 +223,10 @@ textarea.text-field {
   resize: vertical;
 }
 
-/* A link shown to be copied by hand. */
-.link-field {
-  width: 100%;
-  min-height: var(--target-min);
+/* A link shown to be copied by hand: full width and small, so more of it shows. */
+.text-field.copy {
+  max-width: none;
   padding: var(--space-2);
-  border: 2px solid var(--text);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
   font-size: var(--text-sm);
 }
 
@@ -224,6 +234,7 @@ textarea.text-field {
 
 .tap-pad {
   width: 100%;
+  /* A third of the screen: big enough to tap without looking. */
   min-height: 34vh;
   border: 0;
   border-radius: var(--radius-lg);
@@ -241,7 +252,7 @@ textarea.text-field {
   cursor: pointer;
 }
 
-/* The tap path adds and removes this class on every tap. */
+/* The tap path adds and removes this class on every tap. The flash is a 10px ring inside the pad. */
 .tap-pad.pulse {
   animation: pad-pulse var(--motion-fast) ease-out;
 }

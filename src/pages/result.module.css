@@ -15,7 +15,7 @@
 .sections th,
 .sections td {
   padding: var(--space-2) var(--space-2) var(--space-2) 0;
-  border-top: 1px solid var(--line);
+  border-top: var(--border-hair) solid var(--line);
   text-align: left;
   font-weight: 400;
 }
@@ -24,14 +24,4 @@
   border-top: 0;
   color: var(--muted);
   font-size: var(--text-sm);
-}
-
-.right {
-  color: var(--pass);
-  font-weight: 700;
-}
-
-.wrong {
-  color: var(--fail);
-  font-weight: 700;
 }

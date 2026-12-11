@@ -12,6 +12,7 @@
 }
 
 .row > .grow {
+  /* Fields share a row until one would be narrower than 8rem, then wrap. */
   flex: 1 1 8rem;
 }
 

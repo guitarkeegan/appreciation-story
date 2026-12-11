@@ -321,7 +321,7 @@ function PieceMap(lesson: MapItLesson, piece: MapPiece, options: PieceOptions): 
                 <span aria-hidden="true">▶</span>
               </button>
               <select
-                class={styles.picker}
+                class={["text-field", styles.picker]}
                 aria-label={`Label for section ${index + 1}`}
                 disabled={progress().complete}
                 onChange={(event) => save(choose(current, index, event.currentTarget.value || null))}
@@ -337,7 +337,7 @@ function PieceMap(lesson: MapItLesson, piece: MapPiece, options: PieceOptions): 
                   )}
                 </For>
               </select>
-              <span class={styles.mark} data-mark={markOf(index)}>
+              <span class={["mark", styles.markSlot]} data-mark={markOf(index)}>
                 <Show when={markOf(index) === "right"}>
                   <span aria-hidden="true">✓ </span>Right
                 </Show>

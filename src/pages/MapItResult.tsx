@@ -94,7 +94,7 @@ export function MapItResult(props: { result: ResultEnvelope; read: MapResult }):
                     </Show>
                   </th>
                   <td>{line.label}</td>
-                  <td class={line.right ? styles.right : styles.wrong}>
+                  <td class="mark" data-mark={line.right ? "right" : "wrong"}>
                     <span aria-hidden="true">{line.right ? "✓ " : "✕ "}</span>
                     {line.right ? "Right" : "Not yet"}
                   </td>

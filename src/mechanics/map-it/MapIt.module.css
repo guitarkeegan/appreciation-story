@@ -12,13 +12,13 @@
   margin: var(--space-4) calc(-1 * var(--space-4)) 0;
   padding: var(--space-2) var(--space-4);
   background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  border-bottom: var(--border-hair) solid var(--line);
 }
 
 /* Shorter than 16:9 on a tall phone, so the list keeps half the screen. */
 .frame {
   aspect-ratio: auto;
-  height: clamp(var(--player-min), 28vh, var(--player-max));
+  height: clamp(var(--player-min), var(--player-height), var(--player-max));
 }
 
 /* ----- Timeline ----- */
@@ -27,7 +27,7 @@
   position: relative;
   height: var(--timeline-height);
   margin-top: var(--space-2);
-  border: 1px solid var(--line);
+  border: var(--border-hair) solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   overflow: hidden;
@@ -40,7 +40,7 @@
   bottom: 0;
   display: grid;
   place-items: center;
-  border: 1px solid var(--text);
+  border: var(--border-hair) solid var(--text);
   color: var(--text);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -57,7 +57,7 @@
   color: var(--bg);
 }
 
-/* Marked wrong: stripes as well as colour. */
+/* Marked wrong: stripes as well as colour. A 3px stripe, then a 4px gap. */
 .block[data-mark="wrong"] {
   background: repeating-linear-gradient(135deg, var(--fail) 0 3px, var(--surface) 3px 7px);
   border-color: var(--fail);
@@ -68,13 +68,14 @@
 }
 
 .block[data-now] {
-  box-shadow: inset 0 -4px 0 var(--pulse);
+  box-shadow: inset 0 calc(-1 * var(--border-accent)) 0 var(--pulse);
 }
 
 .playhead {
   position: absolute;
   top: 0;
   bottom: 0;
+  /* A 2px line, centred on the current time. */
   width: 2px;
   margin-left: -1px;
   background: var(--accent);
@@ -120,8 +121,8 @@
   align-items: center;
   gap: var(--space-2);
   padding: var(--space-2);
-  border-top: 1px solid var(--line);
-  border-left: 4px solid transparent;
+  border-top: var(--border-hair) solid var(--line);
+  border-left: var(--border-accent) solid transparent;
 }
 
 .entry[data-now] {
@@ -135,7 +136,7 @@
   gap: var(--space-2);
   min-height: var(--target-min);
   padding: var(--space-1) var(--space-2);
-  border: 2px solid var(--text);
+  border: var(--border-control) solid var(--text);
   border-radius: var(--radius-sm);
   background: transparent;
   color: var(--text);
@@ -145,42 +146,30 @@
 }
 
 .number {
+  /* Wide enough for two digits, so the times line up. */
   min-width: 1.2em;
   font-weight: 700;
 }
 
-/* At least 16px, or an iPhone zooms the page when the picker is focused. */
+/* A shared text field, fitted to the middle column of an entry. */
 .picker {
-  width: 100%;
   min-width: 0;
-  min-height: var(--target-min);
+  max-width: none;
   padding: var(--space-1) var(--space-2);
-  border: 2px solid var(--text);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--text);
-  font: inherit;
-  font-size: max(1rem, 16px);
 }
 
+/* A finished map locks its pickers, and the answers in them are still read. */
 .picker:disabled {
-  opacity: 0.7;
+  opacity: var(--opacity-locked);
 }
 
-.mark {
+/* The column a shared mark sits in. */
+.markSlot {
+  /* Wide enough for "Not yet", so the pickers do not move when marks appear. */
   min-width: 4.5rem;
   font-size: var(--text-sm);
-  font-weight: 700;
   text-align: right;
   white-space: nowrap;
-}
-
-.mark[data-mark="right"] {
-  color: var(--pass);
-}
-
-.mark[data-mark="wrong"] {
-  color: var(--fail);
 }
 
 /* Debug mode: what the key accepts, on a line of its own under the entry. */

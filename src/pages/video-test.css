@@ -4,8 +4,9 @@
   white-space: pre-wrap;
   font-size: var(--text-xs);
   background: var(--surface);
-  border: 1px solid var(--line);
+  border: var(--border-hair) solid var(--line);
   border-radius: var(--radius-sm);
   padding: var(--space-3);
+  /* Room for a few lines before the first event arrives. */
   min-height: 8rem;
 }

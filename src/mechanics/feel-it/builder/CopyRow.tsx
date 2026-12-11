@@ -20,7 +20,7 @@ export function CopyRow(props: { label: string; value: string; hint: string }): 
       <label class="field">
         <span>{props.label}</span>
         <input
-          class="link-field"
+          class="text-field copy"
           type="text"
           readonly
           value={props.value}
