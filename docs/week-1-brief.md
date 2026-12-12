@@ -20,7 +20,7 @@ Last updated Dec 11, 2026.
 - **The builder is split into smaller files** (issue #6, Dec 9, 2026), with no change to what it does: one component per step in `src/mechanics/feel-it/builder/`, and the teacher's video player in plain TypeScript in `clip-player.ts`. `FeelIt` now takes one `mode` setting, "student", "debug" or "tryout", in place of two flags.
 - **"Label the tape box" is built in guided mode and deployed** (Dec 9, 2026), issues #8 to #12. Live at https://guitarkeegan.github.io/appreciation-story/week-1/label-the-tape-box/. It has: the labelling screen, checking, the hand-in step, the result page, the grading page and debug mode. It has one song, "Lucy in the Sky with Diamonds". The instructor played it on a laptop and found the placeholder section times close, but they are still marked DRAFT. Not yet done: a check on any phone, and the accessibility pass (issue #13).
 - **The hand-in step is shared** (Dec 9, 2026): the name box and "copy result link" button are one component, `src/components/HandIn.tsx`, used by "Feel it" and "Map it". Grading is split the same way: what every mechanic shares is in `src/foundation/grading.ts`, and each mechanic reads its own results.
-- **Activity 3, "Orchestra night", is redesigned and not built** (Dec 11, 2026). The student now builds an instrument, fills 24 empty bars freely, then plays the glide, with generated players around them each time. A throwaway prototype of the strip, the tone, the rules and the players is on the branch `prototype/orchestra-strip`. The instructor played it on a laptop, and the activity's section records what it settled: the tone sounds only while held, movement is relative, the climb allows dips, and a path keeps pitch 4 times and sound 64 times per bar. It has not been played on a phone.
+- **Activity 3, "Orchestra night", is redesigned and not built** (Dec 11, 2026). The student now builds an instrument, fills 24 empty bars freely, then plays the glide, with generated players around them each time. A throwaway prototype of the strip, the tone, the rules and the players is deployed at `/dev/orchestra-strip/`. The instructor played it on a laptop, and the activity's section records what it settled: the tone sounds only while held, movement is relative, the climb allows dips, and a path keeps pitch 4 times and sound 64 times per bar. It has not been played on a phone.
 - **Next:** the instructor sets the final section times by ear with `?debug` (issue #19), and the phone and accessibility pass for "Label the tape box" (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
@@ -389,7 +389,7 @@ Position is measured as the fraction of the range covered, from 0 to 1, counted 
 - **Arrived early:** position reaches 0.97 before bar 23.
 - **Went back down:** position falls more than 0.25 below its highest point so far. The student may dip during the climb and only has to rise overall (changed Dec 11, 2026: the limit was 0.05).
 - **Did not arrive:** position is below 0.85 when bar 24 ends. A take that ends between 0.85 and 0.97 is complete, and the student is told they ended a little short of the top (changed Dec 11, 2026: any take below 0.97 failed, which cost a full 72 seconds to find out).
-- **Silent for too long:** the student has not started, or has stopped sounding, for longer than two bars. This rule also applies to step 3, where it is the only rule.
+- **Silent for too long:** the student has not started, or has stopped sounding, for longer than four bars. This rule also applies to step 3, where it is the only rule (changed Dec 11, 2026: the limit was two bars, and the instructor wanted room for longer rests).
 
 Three text cues guide the student and fail nothing:
 
@@ -440,13 +440,12 @@ The players are made by rules and chance. No AI model is used.
 
 **Prototype**
 
-A throwaway prototype settled four things: hold to sound, relative movement, how a path is kept and the looser climb. The instructor played it on a laptop on Dec 11, 2026. It is one self-contained page, `dev/orchestra-strip/index.html`, on the branch `prototype/orchestra-strip`. It is not on `main` and is not part of the build. Do not build on its code.
+A throwaway prototype settled four things: hold to sound, relative movement, how a path is kept and the looser climb. The instructor played it on a laptop on Dec 11, 2026. It is one self-contained page, `dev/orchestra-strip/index.html`, deployed at `/dev/orchestra-strip/` so it can be played on a phone, as `/dev/video/` is. No page links to it. Do not build on its code, and delete it when milestone 4 is built.
 
 **Open questions**
 
 - **Everything on a phone.** Not yet tried: dragging with a thumb, hold to sound by touch, and whether 39 placed players and the room play without crackling.
-- **Whether the generated rhythms add too much.** Players with their own note lengths, and plucked players that strike again on the beat, add a pulse the student did not play. The instructor has not yet said whether the scattered end of the dial is too busy.
-- **The instrument sounds.** The eight families were written by guesswork and have been heard once. Which to keep, and whether to measure real instruments, is undecided.
+- **Closer instrument sounds.** The instructor liked the eight families and the generated rhythms as they are (Dec 11, 2026). Whether to measure the overtones of real instruments is undecided.
 - **The numbers.** The ruin thresholds, the cue thresholds, the room and the seat distances are starting values.
 
 ## Activities 4 to 6: Studio tricks
