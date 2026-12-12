@@ -1,12 +1,8 @@
 /** The result page: shows whatever result is carried in the address. */
 import "../styles/index.css";
 import { render } from "@solidjs/web";
-import { decodeResult, readResultParam, type DecodeFailure, type ResultEnvelope } from "../foundation/result-link";
-import { lessonOfResult } from "../mechanics/feel-it/result-lesson";
-import { FeelItResult } from "../mechanics/feel-it/ResultPage";
-import type { FeelItDetail } from "../mechanics/feel-it/summary";
-import { readMapResult } from "../mechanics/map-it/result";
-import { MapItResult } from "../mechanics/map-it/ResultPage";
+import { decodeResult, readResultParam, type DecodeFailure } from "../foundation/result-link";
+import { pageOf } from "../mechanics/registry";
 import { Problem } from "./Problem";
 
 const FAILURE_WORDS: Record<DecodeFailure, string> = {
@@ -21,13 +17,13 @@ const decoded = decodeResult(readResultParam(location));
 // Pasting another result link into this tab changes only the part after the #.
 window.addEventListener("hashchange", () => location.reload());
 // Each mechanic reads its own results and gives nothing back for another's.
-const map = decoded.ok ? readMapResult(decoded.result) : undefined;
-const feelIt = decoded.ok ? (decoded.result as ResultEnvelope<FeelItDetail>) : undefined;
-const from = feelIt && !map ? lessonOfResult(feelIt) : undefined;
+const page = decoded.ok ? pageOf(decoded.result) : undefined;
+const root = document.getElementById("app")!;
 
-render(() => {
-  if (!decoded.ok) return <Problem heading="Result not shown" message={FAILURE_WORDS[decoded.reason]} />;
-  if (map) return <MapItResult result={decoded.result} read={map} />;
-  if (!feelIt || !from) return <Problem heading="Result not shown" message={UNKNOWN_ACTIVITY} />;
-  return <FeelItResult result={feelIt} from={from} />;
-}, document.getElementById("app")!);
+if (!decoded.ok) {
+  render(() => <Problem heading="Result not shown" message={FAILURE_WORDS[decoded.reason]} />, root);
+} else if (!page) {
+  render(() => <Problem heading="Result not shown" message={UNKNOWN_ACTIVITY} />, root);
+} else {
+  void page.then((screen) => render(screen, root));
+}

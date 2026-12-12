@@ -29,6 +29,7 @@ Prettier is pinned to an exact version because a new release can change its outp
 - The defaults, fixed values and limits of teacher-made lessons live in `src/formats/`, one file per major version of the lesson format. A file there is frozen once links have been shared: a changed default or scoring rule is a new major version and a new file. See "Lesson builder" in the brief.
 - The lesson builder's own settings, such as how many taps make a tempo reading, live in `src/mechanics/feel-it/builder/builder-settings.json`. They tune the tool, not any lesson, so they are not part of a lesson format.
 - Scoring is pure logic with unit tests, separate from the screen.
+- A mechanic is one entry in `src/mechanics/registry.ts`, its own folder in `src/mechanics/`, and its lesson type in `src/foundation/lesson.ts`. The activity, result and grade pages look mechanics up in the registry and never name one. An entry must be pure to import: it loads its screens only when they are shown.
 
 ## Styles
 

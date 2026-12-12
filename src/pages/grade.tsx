@@ -13,12 +13,9 @@ import { copyText } from "../foundation/copy";
 import { resultUrlOf } from "../foundation/result-link";
 import { siteRoot } from "../foundation/site";
 import { loadStored, removeStored, saveStored } from "../foundation/storage";
-import { FLAG_WORDS, findResults, type RowBase } from "../foundation/grading";
-import { toSpreadsheet, type RowScores } from "../mechanics/feel-it/grading";
-import { verdictWords } from "../mechanics/feel-it/words";
+import { FLAG_WORDS, findResults } from "../foundation/grading";
 import { gradeResults, readAssignment, type GradedRow } from "../mechanics/grading";
-import { mapSpreadsheet, type MapRowScores } from "../mechanics/map-it/grading";
-import { verdictWords as mapVerdictWords } from "../mechanics/map-it/result";
+import { gradedMechanics, tableOf, type MechanicKey } from "../mechanics/registry";
 import styles from "./grade.module.css";
 
 /**
@@ -32,61 +29,6 @@ const resultUrlFor = (encoded: string) => resultUrlOf(encoded, root);
 
 function madeWords(seconds: number): string {
   return new Date(seconds * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
-}
-
-type Mechanic = RowBase["mechanic"];
-
-/** What differs between one mechanic's table and another's. */
-const TABLES: Record<
-  Mechanic,
-  {
-    caption: string;
-    /** The headings between "Name" and "Made". */
-    headings: string[];
-    toText: (rows: readonly GradedRow[], resultUrlFor: (encoded: string) => string) => string;
-    note: string;
-  }
-> = {
-  "feel-it": {
-    caption: "Tapping results, flagged ones first",
-    headings: ["Result", "Tempo", "Steadiness", "Takes"],
-    toText: toSpreadsheet,
-    note: "The tempo and steadiness are those of the best take.",
-  },
-  "map-it": {
-    caption: "Mapping results, flagged ones first",
-    headings: ["Result", "First check", "Checks", "Piece"],
-    toText: mapSpreadsheet,
-    note: "The first check is the labels a student chose before seeing any marks. A student can check as often as they like, so a low first check with many checks may mean guessing.",
-  },
-};
-
-function FeelItCells(props: { scores: RowScores }): JSX.Element {
-  return (
-    <>
-      <td>{verdictWords({ p: props.scores.passed ? 1 : 0 })}</td>
-      <td>
-        {props.scores.bpm} against {props.scores.targetBpm}
-      </td>
-      <td>
-        {props.scores.steadinessLabel} ({props.scores.steadinessPct}%)
-      </td>
-      <td>{props.scores.takes}</td>
-    </>
-  );
-}
-
-function MapItCells(props: { scores: MapRowScores }): JSX.Element {
-  return (
-    <>
-      <td>{mapVerdictWords(props.scores)}</td>
-      <td>
-        {props.scores.firstRight} of {props.scores.total}
-      </td>
-      <td>{props.scores.checks}</td>
-      <td>{props.scores.piece}</td>
-    </>
-  );
 }
 
 function ResultRow(props: { row: GradedRow }): JSX.Element {
@@ -111,14 +53,7 @@ function ResultRow(props: { row: GradedRow }): JSX.Element {
                 {scores().name || "No name"}
               </a>
             </th>
-            <Switch>
-              <Match when={scores().mechanic === "feel-it" && (scores() as RowScores)}>
-                {(feelIt) => <FeelItCells scores={feelIt()} />}
-              </Match>
-              <Match when={scores().mechanic === "map-it" && (scores() as MapRowScores)}>
-                {(mapIt) => <MapItCells scores={mapIt()} />}
-              </Match>
-            </Switch>
+            <For each={tableOf(scores().mechanic)?.cells(scores()) ?? []}>{(cell) => <td>{cell}</td>}</For>
             <td>{madeWords(scores().madeAt)}</td>
             <td class="code">{scores().assignmentCode}</td>
             <td class="code">{scores().attemptCode}</td>
@@ -130,13 +65,13 @@ function ResultRow(props: { row: GradedRow }): JSX.Element {
 }
 
 /** One mechanic's results, with the button that copies them for a spreadsheet. */
-function ResultsTable(props: { mechanic: Mechanic; rows: GradedRow[] }): JSX.Element {
+function ResultsTable(props: { mechanic: MechanicKey; rows: GradedRow[] }): JSX.Element {
   // The text that was copied, or shown to copy by hand. Once the rows change, it is no longer the table.
   const [copied, setCopied] = createSignal("");
   const [manual, setManual] = createSignal("");
   let tableText: HTMLTextAreaElement | undefined;
-  const table = () => TABLES[props.mechanic];
-  const spreadsheet = createMemo(() => table().toText(props.rows, resultUrlFor));
+  const table = () => tableOf(props.mechanic)!;
+  const spreadsheet = createMemo(() => table().toSpreadsheet(props.rows, resultUrlFor));
 
   const copyTable = async () => {
     const text = spreadsheet();
@@ -209,10 +144,9 @@ function GradePage(): JSX.Element {
    * read belongs to no mechanic, so it is listed in the first table.
    */
   const tables = createMemo(() => {
-    const present = (["feel-it", "map-it"] as const).filter((mechanic) =>
-      rows().some((row) => row.scores?.mechanic === mechanic),
-    );
-    const shown: readonly Mechanic[] = present.length > 0 ? present : ["feel-it"];
+    const graded = gradedMechanics();
+    const present = graded.filter((mechanic) => rows().some((row) => row.scores?.mechanic === mechanic));
+    const shown = present.length > 0 ? present : graded.slice(0, 1);
     return shown.map((mechanic, index) => ({
       mechanic,
       rows: rows().filter((row) => (row.scores ? row.scores.mechanic === mechanic : index === 0)),

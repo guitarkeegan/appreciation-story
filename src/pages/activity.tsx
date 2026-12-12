@@ -3,9 +3,7 @@ import "../styles/index.css";
 import { render } from "@solidjs/web";
 import { findLesson } from "../foundation/lesson";
 import { siteRoot } from "../foundation/site";
-import { FeelIt } from "../mechanics/feel-it/FeelIt";
-import { withOverrides } from "../mechanics/feel-it/overrides";
-import { MapIt } from "../mechanics/map-it/MapIt";
+import { loadScreen } from "../mechanics/registry";
 
 const base = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search);
@@ -23,11 +21,5 @@ if (!lesson) {
 } else {
   document.title = lesson.title;
   const options = { mode: debug ? "debug" : "student", siteRoot: siteRoot() } as const;
-  render(
-    () =>
-      lesson.mechanic === "map-it"
-        ? MapIt(lesson, options)
-        : FeelIt(debug ? withOverrides(lesson, params) : lesson, options),
-    root,
-  );
+  void loadScreen(lesson, options).then((screen) => render(screen, root));
 }

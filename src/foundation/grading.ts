@@ -33,7 +33,8 @@ export const FLAG_WORDS: Record<Flag, string> = {
 
 /** What every readable result says, whatever its mechanic. */
 export interface RowBase {
-  mechanic: "feel-it" | "map-it";
+  /** The key of the mechanic that made the result. This file knows no mechanic by name. */
+  mechanic: string;
   name: string;
   title: string;
   /** When the result was made, in seconds since 1970 (UTC). */
