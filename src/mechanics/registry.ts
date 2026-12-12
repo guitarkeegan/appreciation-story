@@ -11,6 +11,7 @@ import type { Lesson } from "../foundation/lesson";
 import type { ResultEnvelope } from "../foundation/result-link";
 import { feelIt } from "./feel-it/entry";
 import { mapIt } from "./map-it/entry";
+import { playIt } from "./play-it/entry";
 import type { GradingTable, MechanicEntry, MechanicResults, Screen, ScreenOptions } from "./mechanic";
 
 export type MechanicKey = Lesson["mechanic"];
@@ -19,10 +20,15 @@ export type MechanicKey = Lesson["mechanic"];
 export const MECHANICS: { [Key in MechanicKey]: MechanicEntry<Extract<Lesson, { mechanic: Key }>> } = {
   "feel-it": feelIt,
   "map-it": mapIt,
+  "play-it": playIt,
 };
 
+/** The mechanics that have results to read. */
 function resultReaders(): { key: MechanicKey; results: MechanicResults }[] {
-  return (Object.keys(MECHANICS) as MechanicKey[]).map((key) => ({ key, results: MECHANICS[key].results }));
+  return (Object.keys(MECHANICS) as MechanicKey[]).flatMap((key) => {
+    const results = MECHANICS[key].results;
+    return results ? [{ key, results }] : [];
+  });
 }
 
 /** Loads the activity screen for a lesson. */

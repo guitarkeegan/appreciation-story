@@ -1,13 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { allLessons } from "../foundation/lesson";
 import type { ResultEnvelope } from "../foundation/result-link";
-import { MECHANICS, pageOf, rowOf } from "./registry";
+import { gradedMechanics, MECHANICS, pageOf, rowOf } from "./registry";
 
 describe("the registry of mechanics", () => {
   it("has an entry for the mechanic of every lesson file", () => {
     for (const lesson of allLessons()) {
       expect(Object.keys(MECHANICS), lesson.id).toContain(lesson.mechanic);
     }
+  });
+
+  it("holds the three mechanics, and lists only those with results for grading", () => {
+    expect(Object.keys(MECHANICS)).toEqual(["feel-it", "map-it", "play-it"]);
+    expect(gradedMechanics()).toEqual(["feel-it", "map-it"]);
   });
 
   it("flags a result that no mechanic can read, and has no page for it", () => {
