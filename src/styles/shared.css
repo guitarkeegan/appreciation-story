@@ -144,6 +144,14 @@
   color: var(--fail);
 }
 
+/* The name on a result page. It is whatever the student typed, so it may be long. */
+.student-name {
+  margin: var(--space-2) 0 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
 .facts {
   margin: var(--space-3) 0;
 }
