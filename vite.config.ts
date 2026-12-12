@@ -61,6 +61,8 @@ export default defineConfig({
         create: resolve(root, "create/index.html"),
         grade: resolve(root, "grade/index.html"),
         videoTest: resolve(root, "dev/video/index.html"),
+        // A throwaway prototype for "Orchestra night", deployed so it can be played on a phone.
+        orchestraStrip: resolve(root, "dev/orchestra-strip/index.html"),
       },
     },
   },

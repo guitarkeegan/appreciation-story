@@ -1,6 +1,6 @@
 # Course map: what later weeks ask of each mechanic
 
-Dec 9, 2026 · written from the [idea log](https://claude.ai/artifact/EXTPkPwTkhsWMmy4FvRW3F) as it stood that day
+Dec 9, 2026 · written from the [idea log](https://claude.ai/artifact/EXTPkPwTkhsWMmy4FvRW3F) as it stood that day. "Inside the sound" was added on Dec 11, 2026, from a design discussion, and is not in the idea log.
 
 This page lists how weeks 2 to 8 plan to reuse the four mechanics, so that week 1 code and data formats do not rule those uses out. It is background for design. It is not a list of things to build.
 
@@ -49,7 +49,7 @@ The student performs time. "Find the tempo" is built. Its lesson format covers o
 | What the student does | Where it comes up |
 | --- | --- |
 | Holds a tempo alone, scored on the gaps between taps | Find the tempo (week 1, built) |
-| Moves a control steadily across a set number of bars | Orchestra night (1) |
+| Plays a built instrument among generated players, freely and then to a rule | Orchestra night (1). See "Inside the sound" below |
 | Tries notes until one sounds like home | A drone under a melody (2, and again in 6) |
 | Repeats or answers a pattern, on up to four keys or tap zones | Echo patterns on four body sounds (3). Answering a four-beat question (3). The basic dance step on two keys, one for each foot (4) |
 | Sets the tempo, and the music follows | The bandleader wants the tune slower (5) |
@@ -59,6 +59,24 @@ The student performs time. "Find the tempo" is built. Its lesson format covers o
 - **† These need more than the gaps between taps.** The app has to know where a tap falls against the music. The brief rules out scoring taps against a recording for now, because phones, wireless headphones and embedded video add delay that cannot be measured. These uses wait on that problem.
 - **Input is not always one tap.** Later uses need two keys, four keys, a held note and a dragged control.
 - **A student's pattern can become the target.** In week 3 a student records an echo pattern, and classmates are scored against it from the link.
+
+## Inside the sound
+
+Week 1's "Orchestra night" is the first activity of a kind that may return: the student has a sound, a rule to follow, other players around them and a musical goal. The brief lists it under "Feel it" for teaching, and gives it its own mechanic folder in code.
+
+| Part | What may change from week to week |
+| --- | --- |
+| The sound | The student builds an instrument in week 1. They may keep it all term, and it may gain a control when a week needs one |
+| The rule | Glide from low to high at your own pace (1). Candidates: arrive last, stay below everyone else, follow the leader one beat behind, hold the home note while the others move, never match your neighbour |
+| The other players | Generated from traits and odds in the lesson data. A new lesson is a new set of odds |
+| The goal | Fill 24 empty bars (1). Later goals are not chosen |
+
+- **No control is decided beyond pitch.** Other rows on this page suggest what later weeks may want: a held note (2), repeated attacks for rhythm (3), loudness and a second note (5 and 6). Store the instrument apart from the part played on it, so a control can be added.
+- **Students may add to each other's work.** A part is small enough for one link to hold several, each with its instrument. A classmate opens the link, hears what is there and adds a part. The brief puts this out of scope for week 1.
+- **The players could evolve.** When a student builds on a link, the new players could inherit their traits from the players before, with small changes. This is an idea, not a plan.
+- **Other ways into the sound.** The student conducts by drawing one shape for all the players. The student walks among the players and the mix changes with where they stand.
+- **Models in the browser stay an option.** Week 1 generates the players with rules and chance. A later activity could use a small model that generates notes. Models that generate audio are too large for a phone browser as of Dec 2026.
+- **Depth works on headphones only.** The browser can place each player around a listener wearing headphones. Phone speakers cannot do this, so no activity may depend on it.
 
 ## Compare it
 

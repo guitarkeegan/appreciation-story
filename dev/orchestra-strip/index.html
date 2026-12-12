@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>PROTOTYPE: orchestra strip</title>
+    <!--
+      PROTOTYPE. Throwaway code for "Orchestra night" (activity 3 in docs/week-1-brief.md).
+      It answers four questions by playing, on a phone:
+        1. Does relative drag feel right?
+        2. Should the tone sound only while the strip is held?
+        3. Are the ruin thresholds fair?
+        4. Do about 40 placed players run on a phone, and how many samples per bar keep a take recognisable?
+      It is one file on purpose: no tokens, no modules, no tests. Do not build on it.
+    -->
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        margin: 0;
+        padding: 16px;
+        line-height: 1.4;
+      }
+      h1 {
+        font-size: 1.1rem;
+        margin: 0 0 4px;
+      }
+      p {
+        margin: 4px 0 12px;
+      }
+      button {
+        font: inherit;
+        padding: 12px 14px;
+        margin: 0 6px 8px 0;
+        border-radius: 8px;
+        border: 2px solid currentColor;
+        background: none;
+        color: inherit;
+      }
+      #banner {
+        font-size: 1.3rem;
+        font-weight: 700;
+        min-height: 2em;
+      }
+      #warn {
+        min-height: 1.5em;
+        font-weight: 700;
+      }
+      .play {
+        display: flex;
+        gap: 16px;
+        align-items: stretch;
+      }
+      /* The strip: tall enough to drag with a thumb, narrow enough to leave room for the readout. */
+      #strip {
+        position: relative;
+        flex: 0 0 88px;
+        height: 55vh;
+        min-height: 280px;
+        border: 3px solid currentColor;
+        border-radius: 12px;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+        overflow: hidden;
+      }
+      #strip.on {
+        background: color-mix(in srgb, currentColor 18%, transparent);
+      }
+      #mark,
+      #guide {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 0;
+      }
+      #mark {
+        border-top: 8px solid currentColor;
+        transform: translateY(-4px);
+      }
+      #guide {
+        border-top: 2px dashed currentColor;
+        opacity: 0.5;
+      }
+      #state {
+        flex: 1;
+        margin: 0;
+        font-size: 0.8rem;
+        white-space: pre-wrap;
+      }
+      canvas {
+        width: 100%;
+        height: 180px;
+        border: 1px solid currentColor;
+        margin: 12px 0;
+      }
+      label {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+        padding: 4px 0;
+      }
+      input[type="number"] {
+        font: inherit;
+        width: 5.5em;
+      }
+      input[type="range"] {
+        flex: 1;
+      }
+      summary {
+        font-weight: 700;
+        padding: 8px 0;
+      }
+      /* While "/" is held, the pointer is hidden everywhere on the page. */
+      .playing,
+      .playing * {
+        cursor: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>PROTOTYPE: orchestra strip</h1>
+    <p>
+      A throwaway test page. Drag on the strip to change the pitch. On a keyboard: up and down arrows, Shift for larger
+      steps, space bar to start and stop the sound. Or hold the / key to sound the tone, and move the mouse or trackpad
+      up and down while holding it. Use headphones for the replay with players.
+    </p>
+
+    <div>
+      <button id="free" type="button">Start free take</button>
+      <button id="glide" type="button">Start glide take</button>
+      <button id="stop" type="button">Stop</button>
+    </div>
+    <div id="banner">Tap a start button</div>
+    <div id="warn"></div>
+
+    <div class="play">
+      <div id="strip" tabindex="0" role="slider" aria-label="Pitch" aria-valuemin="0" aria-valuemax="100">
+        <div id="guide" hidden></div>
+        <div id="mark"></div>
+      </div>
+      <pre id="state"></pre>
+    </div>
+
+    <canvas id="plot"></canvas>
+
+    <div>
+      <button id="alone" type="button">Replay alone</button>
+      <button id="group" type="button">Replay with players</button>
+      <label
+        >Looseness: tight to scattered <input id="loose" type="range" min="0" max="1" step="0.01" value="0.4"
+      /></label>
+    </div>
+
+    <details>
+      <summary>Settings</summary>
+      <div id="settings"></div>
+    </details>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+
+      // ---- Settings: every number on this page can be changed while playing ----
+      const NUMBERS = [
+        ["bpm", "Tempo, beats per minute", 80],
+        ["beats", "Beats per bar", 4],
+        ["bars", "Bars in a take", 24],
+        ["perBar", "Pitch samples kept per bar (the link stores these)", 4],
+        ["gatePerBar", "Sound on or off, kept this many times per bar", 64],
+        ["low", "Lowest note, as a MIDI number", 48],
+        ["high", "Highest note, as a MIDI number", 84],
+        ["dragSpan", "Relative drag: strip heights for the full range", 1],
+        ["maxSilence", "Longest silence allowed, in bars", 4],
+        ["rushAhead", "Rushing: ahead of time by more than", 0.25],
+        ["rushBars", "Rushing: for longer than, in bars", 2],
+        ["arriveAt", "Arrived: position of at least", 0.97],
+        ["earlyBar", "Arrived early: before bar", 23],
+        ["endAt", "Did not arrive: ended below", 0.85],
+        ["countdownBars", "Show the bars left and the height reached, for this many final bars", 8],
+        ["backDown", "Heading down cue: a drop from the highest point of more than", 0.05],
+        ["backDownFail", "Went back down: a drop from the highest point of more than", 0.25],
+        ["behindWarn", "Warning: behind time by more than", 0.35],
+        ["players", "Generated players", 39],
+        ["seats", "Seats the players share", 8],
+        ["seed", "Seed for the players", 1],
+        ["room", "Room: how much of it is heard, 0 to 1", 0.6],
+        ["roomSec", "Room: seconds its echo lasts", 2.4],
+        ["nearest", "Nearest seat, in metres", 1.5],
+        ["farthest", "Farthest seat, in metres", 9],
+      ];
+      const SWITCHES = [
+        ["hold", "Tone sounds only while the strip is held", true],
+        ["relative", "Relative drag (off: the note jumps to the finger)", true],
+        ["click", "Click during the take", true],
+        ["guide", "Guide line in a glide take", false],
+        ["soft", "Soft attack", false],
+        ["dark", "Dark tone", false],
+        ["vibrato", "Vibrato", false],
+        ["hrtf", "Place the players around the listener", true],
+        ["lock", "Hide the pointer while / is held, so it cannot reach the screen edge", false],
+      ];
+      const cfg = {};
+      for (const [key, text, value] of NUMBERS) {
+        cfg[key] = value;
+        const label = document.createElement("label");
+        const input = Object.assign(document.createElement("input"), { type: "number", value, step: "any" });
+        input.addEventListener("input", () => {
+          const n = Number(input.value);
+          if (Number.isFinite(n) && input.value !== "") cfg[key] = n;
+        });
+        label.append(text, input);
+        $("settings").append(label);
+      }
+      for (const [key, text, value] of SWITCHES) {
+        cfg[key] = value;
+        const label = document.createElement("label");
+        const input = Object.assign(document.createElement("input"), { type: "checkbox", checked: value });
+        input.addEventListener("input", () => (cfg[key] = input.checked));
+        label.append(text, input);
+        $("settings").append(label);
+      }
+
+      // ---- State ----
+      let phase = "idle"; // idle | countin | take | done | ruined | replay
+      let mode = "free"; // free | glide
+      let pos = 0.5; // position on the strip, 0 to 1
+      let pointerDown = false;
+      let keySound = false;
+      let slashHeld = false; // the "/" key: sounds the tone, and the mouse or trackpad moves the pitch
+      let lastY = 0;
+      let t0 = 0; // audio-clock time when bar 1 starts
+      let samples = []; // the pitch position, a few times per bar
+      let gateOn = []; // seconds of sound in each short slot of the take
+      let gateAll = []; // seconds recorded in each slot
+      let lastTakeT = 0;
+      let filled = 0;
+      let highest = 0;
+      let rushSince = null;
+      let silentSince = 0;
+      let everSounded = false;
+      let ruinReason = "";
+      let clickBus = null;
+      let replayT0 = 0;
+      let replayNodes = [];
+      let playerPaths = [];
+
+      const clamp = (x, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, x));
+      const barSec = () => (60 / cfg.bpm) * cfg.beats;
+      const totalSec = () => barSec() * cfg.bars;
+      const hz = (midi) => 440 * 2 ** ((midi - 69) / 12);
+      const posHz = (p) => hz(cfg.low + p * (cfg.high - cfg.low));
+      const sounding = () => pointerDown || keySound || slashHeld || (!cfg.hold && phase === "take");
+
+      // ---- Sound ----
+      let ctx, master, voice, room, roomIn, ownBus, ownSend;
+      let roomBuiltFor = null;
+      function audio() {
+        if (ctx) {
+          if (ctx.state !== "running") ctx.resume();
+          return;
+        }
+        try {
+          // Lets an iPhone play with the ringer switch on silent.
+          if (navigator.audioSession) navigator.audioSession.type = "playback";
+        } catch {}
+        ctx = new AudioContext({ latencyHint: "interactive" });
+        const limiter = new DynamicsCompressorNode(ctx, { threshold: -12, ratio: 12, attack: 0.003, release: 0.25 });
+        master = new GainNode(ctx, { gain: 0.9 });
+        master.connect(limiter).connect(ctx.destination);
+        // The room: everything sends a share of its sound here, and a far seat sends more than a near one. The
+        // balance of direct sound to room sound is the main cue the ear uses for distance.
+        room = new ConvolverNode(ctx);
+        roomIn = new GainNode(ctx);
+        const roomTone = new BiquadFilterNode(ctx, { type: "lowpass", frequency: 4500 });
+        roomIn.connect(room).connect(roomTone).connect(master);
+        // The student's own sound, live and replayed: close and mostly direct.
+        ownBus = new GainNode(ctx);
+        ownSend = new GainNode(ctx, { gain: 0 });
+        ownBus.connect(master);
+        ownBus.connect(ownSend).connect(roomIn);
+        voice = makeVoice(ownBus, {});
+        voice.osc.start();
+        voice.lfo.start();
+      }
+      /** Makes the room's echo: a burst of noise that fades and dulls, after a few early reflections off the walls. */
+      function buildRoom() {
+        if (roomBuiltFor === cfg.roomSec) return;
+        roomBuiltFor = cfg.roomSec;
+        const rate = ctx.sampleRate;
+        const length = Math.max(1, Math.floor(rate * cfg.roomSec));
+        const echo = ctx.createBuffer(2, length, rate);
+        for (let side = 0; side < 2; side++) {
+          const data = echo.getChannelData(side);
+          let dull = 0;
+          for (let i = 0; i < length; i++) {
+            const t = i / length;
+            dull += (Math.random() * 2 - 1 - dull) * (0.6 - 0.5 * t);
+            data[i] = dull * Math.exp(-6.9 * t) * Math.min(1, i / (rate * 0.012));
+          }
+          for (const ms of side ? [13, 29, 43, 61, 79] : [11, 23, 37, 53, 71]) {
+            const i = Math.floor((rate * ms) / 1000);
+            if (i < length) data[i] += 0.6 * (1 - ms / 100);
+          }
+        }
+        room.buffer = echo;
+      }
+      function makeVoice(out, o) {
+        const osc = new OscillatorNode(ctx, { type: "sawtooth", detune: o.detune || 0 });
+        if (o.wave) osc.setPeriodicWave(waveFor(o.wave));
+        const filter = new BiquadFilterNode(ctx, {
+          type: o.filter || "lowpass",
+          frequency: o.cutoff || 3000,
+          Q: o.q || 0.7,
+        });
+        const gain = new GainNode(ctx, { gain: 0 });
+        const lfo = new OscillatorNode(ctx, { frequency: o.rate || 5.5 });
+        const cents = typeof o.vibrato === "number" ? o.vibrato : o.vibrato ? 30 : 0;
+        const depth = new GainNode(ctx, { gain: cents });
+        lfo.connect(depth).connect(osc.detune);
+        osc.connect(filter).connect(gain).connect(out);
+        return { osc, filter, gain, lfo, depth };
+      }
+      // The instruments of the generated players. `wave` lists the strength of each overtone, which sets the tone
+      // colour. `attack` is the seconds a note takes to swell in. A `pluck` instrument strikes each note and lets it
+      // die away, and strikes again on the beat while its note is held.
+      const FAMILIES = [
+        {
+          name: "high strings",
+          wave: [1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.12],
+          cutoff: 3200,
+          vibrato: 18,
+          attack: 0.12,
+          octaves: [0, 12, 12],
+        },
+        {
+          name: "low strings",
+          wave: [1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.12],
+          cutoff: 1400,
+          vibrato: 12,
+          attack: 0.18,
+          octaves: [-24, -12, -12],
+        },
+        {
+          name: "brass",
+          wave: [1, 0.8, 0.7, 0.5, 0.4, 0.3, 0.2, 0.1],
+          cutoff: 1700,
+          vibrato: 4,
+          attack: 0.05,
+          octaves: [-12, 0],
+        },
+        { name: "flute", wave: [1, 0.25, 0.08, 0.03], cutoff: 4500, vibrato: 25, attack: 0.08, octaves: [0, 12, 12] },
+        {
+          name: "reed",
+          wave: [1, 0, 0.6, 0, 0.35, 0, 0.2, 0, 0.1],
+          cutoff: 2200,
+          vibrato: 6,
+          attack: 0.04,
+          octaves: [-12, 0],
+        },
+        {
+          name: "choir",
+          wave: [1, 0.6, 0.4, 0.3, 0.2, 0.1],
+          filter: "bandpass",
+          cutoff: 900,
+          q: 1.2,
+          vibrato: 22,
+          attack: 0.25,
+          octaves: [-12, 0],
+        },
+        {
+          name: "glass",
+          wave: [1, 0, 0, 0.4, 0, 0, 0, 0.2],
+          cutoff: 7000,
+          vibrato: 0,
+          attack: 0.35,
+          octaves: [12, 24],
+        },
+        {
+          name: "plucked",
+          wave: [1, 0.6, 0.4, 0.3, 0.25, 0.2, 0.15, 0.1],
+          cutoff: 2600,
+          vibrato: 0,
+          pluck: true,
+          octaves: [-12, 0, 12],
+        },
+      ];
+      const waves = new Map();
+      function waveFor(overtones) {
+        if (!waves.has(overtones))
+          waves.set(
+            overtones,
+            ctx.createPeriodicWave(new Float32Array(overtones.length + 1), new Float32Array([0, ...overtones])),
+          );
+        return waves.get(overtones);
+      }
+      function click(at, loud) {
+        const osc = new OscillatorNode(ctx, { type: "square", frequency: loud ? 1500 : 1000 });
+        const env = new GainNode(ctx, { gain: 0 });
+        env.gain.setValueAtTime(loud ? 0.3 : 0.12, at);
+        env.gain.exponentialRampToValueAtTime(0.0001, at + 0.04);
+        osc.connect(env).connect(clickBus);
+        osc.start(at);
+        osc.stop(at + 0.05);
+      }
+
+      /** Starts or stops the live tone at once, without waiting for the next screen frame. */
+      function gate() {
+        if (!voice) return;
+        const now = ctx.currentTime;
+        const level = mode === "glide" && phase === "take" ? 0.12 + 0.25 * clamp((now - t0) / totalSec()) : 0.22;
+        const on = sounding() && phase !== "replay";
+        voice.gain.gain.setTargetAtTime(on ? level : 0, now, cfg.soft ? 0.15 : 0.008);
+      }
+
+      // ---- A take ----
+      function startTake(which) {
+        audio();
+        stopAll();
+        mode = which;
+        if (mode === "glide") pos = 0;
+        samples = [];
+        gateOn = [];
+        gateAll = [];
+        lastTakeT = 0;
+        playerPaths = [];
+        filled = 0;
+        highest = pos;
+        rushSince = null;
+        silentSince = 0;
+        everSounded = false;
+        ruinReason = "";
+        keySound = false;
+        const beat = 60 / cfg.bpm;
+        const begin = ctx.currentTime + 0.15;
+        t0 = begin + barSec();
+        clickBus = new GainNode(ctx, { gain: 1 });
+        clickBus.connect(master);
+        for (let b = 0; b < cfg.beats; b++) click(begin + b * beat, true);
+        if (cfg.click) for (let b = 0; b < cfg.bars * cfg.beats; b++) click(t0 + b * beat, b % cfg.beats === 0);
+        phase = "countin";
+      }
+      function stopAll() {
+        if (clickBus) clickBus.disconnect();
+        clickBus = null;
+        for (const node of replayNodes) {
+          try {
+            node.stop ? node.stop() : node.disconnect();
+          } catch {}
+        }
+        replayNodes = [];
+        if (phase === "countin" || phase === "take" || phase === "replay") phase = samples.length ? "done" : "idle";
+      }
+      function ruin(reason) {
+        ruinReason = reason;
+        if (clickBus) clickBus.disconnect();
+        clickBus = null;
+        phase = "ruined";
+      }
+      function runTake(t) {
+        const total = totalSec();
+        const frac = t / total;
+        const n = cfg.bars * cfg.perBar;
+        const on = sounding();
+
+        // Keep the path. Pitch moves slowly, so a few positions per bar are enough. Sound starts and stops quickly,
+        // so on or off is kept in much shorter slots: a slot counts as sounding if the tone was on for most of it.
+        const index = Math.min(n - 1, Math.floor((t / total) * n));
+        while (filled <= index) samples[filled++] = pos;
+        const slots = cfg.bars * cfg.gatePerBar;
+        const slot = Math.min(slots - 1, Math.floor((t / total) * slots));
+        // Share the time since the last screen frame among every slot it covered. If the screen skips a frame,
+        // the slots in between still get their time, and are not stored as a rest.
+        const width = total / slots;
+        for (let s = Math.max(0, Math.floor(lastTakeT / width)); s <= slot; s++) {
+          const share = Math.min(t, (s + 1) * width) - Math.max(lastTakeT, s * width);
+          if (share <= 0) continue;
+          gateAll[s] = (gateAll[s] || 0) + share;
+          if (on) gateOn[s] = (gateOn[s] || 0) + share;
+        }
+        lastTakeT = t;
+
+        if (t >= total) {
+          if (mode === "glide" && pos < cfg.endAt) return ruin("Did not arrive");
+          if (clickBus) clickBus.disconnect();
+          phase = "done";
+          return;
+        }
+
+        if (cfg.hold) {
+          if (on) {
+            everSounded = true;
+            silentSince = null;
+          } else {
+            silentSince ??= t;
+            if (t - silentSince > cfg.maxSilence * barSec())
+              return ruin(everSounded ? "Silent for too long" : "Did not start playing");
+          }
+        }
+        if (mode !== "glide") return;
+
+        highest = Math.max(highest, pos);
+        if (pos < highest - cfg.backDownFail) return ruin("Went back down");
+        if (pos >= cfg.arriveAt && t < (cfg.earlyBar - 1) * barSec()) return ruin("Arrived early");
+        if (pos - frac > cfg.rushAhead) {
+          rushSince ??= t;
+          if (t - rushSince > cfg.rushBars * barSec()) return ruin("Rushing");
+        } else {
+          rushSince = null;
+        }
+      }
+
+      /** The take as the link would hold it, laid out on the fine grid of sound slots. */
+      function recorded() {
+        const n = cfg.bars * cfg.perBar;
+        const slots = cfg.bars * cfg.gatePerBar;
+        const path = [];
+        const sound = [];
+        const end = samples.length - 1;
+        for (let i = 0; i < slots; i++) {
+          const x = Math.min(end, (i / slots) * n);
+          const a = Math.max(0, Math.floor(x));
+          const b = Math.min(end, a + 1);
+          path.push(end < 0 ? 0 : samples[a] * (1 - (x - a)) + samples[b] * (x - a));
+          sound.push(gateAll[i] ? (gateOn[i] || 0) / gateAll[i] > 0.5 : false);
+        }
+        return { path, sound };
+      }
+
+      // ---- The generated players ----
+      function rng(seed) {
+        let a = seed >>> 0;
+        return () => {
+          a = (a + 0x6d2b79f5) >>> 0;
+          let t = a;
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      const gauss = (r) => (r() + r() + r() - 1.5) / 0.5;
+      /** A slow random drift between -1 and 1, with a new target every `every` samples. */
+      function wander(r, n, every) {
+        const points = [];
+        for (let i = 0; i <= Math.ceil(n / every) + 1; i++) points.push(r() * 2 - 1);
+        return (i) => {
+          const x = i / every;
+          const k = Math.floor(x);
+          const ease = (1 - Math.cos((x - k) * Math.PI)) / 2;
+          return points[k] * (1 - ease) + points[k + 1] * ease;
+        };
+      }
+      /** One player's traits and path. In a glide every player rises. Otherwise it follows the student's shape. */
+      function makePlayer(i, path, sound, glide, loose) {
+        const r = rng(cfg.seed * 1000 + i);
+        const n = path.length;
+        const per = n / cfg.bars; // grid points in a bar
+        const lag = Math.round(gauss(r) * loose * 1.5 * per);
+        const closeness = 1 - loose * r();
+        const drift = wander(r, n, 2 * per);
+        const wobble = r() * 0.02 * loose;
+        const wobbleRate = 0.5 + r();
+        const mutates = r() < 0.2 + 0.6 * loose;
+        const mutateAt = Math.floor(r() * n);
+        const mutateLength = Math.round((1 + r()) * per);
+        const mutateBy = (r() * 2 - 1) * 0.25;
+        const family = FAMILIES[Math.floor(r() * FAMILIES.length)];
+        const octave = family.octaves[Math.floor(r() * family.octaves.length)];
+        const pace = Math.exp(gauss(r) * 0.6 * (0.3 + loose));
+        const brightness = 0.7 + 0.6 * r();
+        const detune = (r() * 2 - 1) * 12; // cents: no two players are quite in tune
+        const rate = 4.5 + 2 * r(); // vibrato speed
+        const strikeEvery = [0.5, 1, 2][Math.floor(r() * 3)]; // beats between strikes, for a plucked instrument
+
+        const own = [];
+        const sounds = [];
+        for (let j = 0; j < n; j++) {
+          const k = clamp(j - lag, 0, n - 1);
+          let p = glide
+            ? (j / (n - 1)) ** pace + 0.08 * drift(j) * (0.3 + loose)
+            : path[k] + (1 - closeness) * 0.3 * drift(j);
+          p += wobble * Math.sin((j / per) * wobbleRate * 2 * Math.PI);
+          if (mutates && j >= mutateAt && j < mutateAt + mutateLength)
+            p += mutateBy * Math.sin(((j - mutateAt) / mutateLength) * Math.PI);
+          own.push(clamp(p));
+          sounds.push(glide ? true : sound[k]);
+        }
+        if (glide) {
+          // Make the path obey the ruin rules: never far down, never far ahead, not early, and there at the end.
+          const turn = Math.floor(((cfg.earlyBar - 1) / cfg.bars) * (n - 1));
+          let top = 0;
+          for (let j = 0; j < n; j++) {
+            const cap = j <= turn ? Math.min(j / (n - 1) + cfg.rushAhead * 0.8, cfg.arriveAt - 0.03) : 1;
+            const capped = Math.min(own[j], cap);
+            top = Math.max(top, capped);
+            own[j] = Math.max(capped, top - cfg.backDownFail * 0.6); // a player may dip, as a student may
+          }
+          for (let j = turn + 1; j < n; j++)
+            own[j] = Math.max(own[j], own[turn] + ((1 - own[turn]) * (j - turn)) / (n - 1 - turn));
+        }
+        // Rhythm: a player keeps the direction of the line but may play its own note lengths. The looser the
+        // orchestra, the more players do. "held" plays through the short rests. "pulse" repeats one note length.
+        // "pattern" repeats a short cell of mixed lengths. Lengths are in beats.
+        const beat = per / cfg.beats; // grid points in a beat
+        const varies = r() < Math.min(1, 0.1 + 1.1 * loose);
+        const pick = r();
+        const style = !varies ? "as played" : pick < 0.25 ? "held" : pick < 0.65 ? "pulse" : "pattern";
+        const pulse = [0.25, 1 / 3, 0.5, 0.75, 1, 1.5, 2, 3][Math.floor(r() * 8)];
+        const cellSize = 2 + Math.floor(r() * 3);
+        const mixed = [];
+        for (let k = 0; k < 4; k++) mixed.push([0.5, 0.5, 1, 1, 1.5, 2][Math.floor(r() * 6)]);
+        const cell = style === "pulse" ? [pulse] : mixed.slice(0, cellSize);
+        const fill = 0.5 + 0.4 * r(); // the share of each note length that sounds
+        const stepped = !glide && r() < 0.5; // holds one pitch for each note, where the others slide
+        let attack = family.attack;
+        if (style !== "as played") {
+          // A player plays wherever the student is playing, give or take a beat.
+          const count = [0];
+          for (let j = 0; j < n; j++) count.push(count[j] + (sounds[j] ? 1 : 0));
+          const reach = Math.round(beat);
+          const active = (j) => count[Math.min(n, j + reach + 1)] - count[Math.max(0, j - reach)] > 0;
+          const cycle = cell.reduce((sum, length) => sum + length, 0);
+          let held = own[0];
+          for (let j = 0; j < n; j++) {
+            if (style === "held") {
+              sounds[j] = active(j);
+              continue;
+            }
+            let into = (j / beat) % cycle; // beats into the repeating cell
+            let length = cell[0];
+            for (const next of cell) {
+              length = next;
+              if (into < next) break;
+              into -= next;
+            }
+            if (into * beat < 1) held = own[j]; // a new note starts here
+            if (stepped) own[j] = held;
+            sounds[j] = into < length * fill && active(j);
+          }
+          // A slow-starting instrument must still speak on a short note.
+          if (style !== "held" && attack) attack = Math.min(attack, (Math.min(...cell) * fill * 60 * 0.3) / cfg.bpm);
+        }
+        return { path: own, sound: sounds, octave, family, brightness, detune, rate, strikeEvery, style, attack };
+      }
+
+      // ---- Replay: plays what the link would hold, so coarse sampling is audible ----
+      function schedule(path, sound, o, at, total) {
+        const v = makeVoice(o.out, o);
+        const UP = 4; // points per grid slot, so a note starts and stops quickly
+        const n = path.length;
+        const m = n * UP;
+        const freq = new Float32Array(m);
+        const gain = new Float32Array(m);
+        for (let i = 0; i < m; i++) {
+          const x = i / UP;
+          const a = Math.min(n - 1, Math.floor(x));
+          const b = Math.min(n - 1, a + 1);
+          freq[i] = posHz(path[a] * (1 - (x - a)) + path[b] * (x - a)) * 2 ** (o.octave / 12);
+          gain[i] = sound[a] ? o.level * (o.swell ? 0.3 + (0.7 * i) / m : 1) : 0;
+        }
+        // Shape each note: a swell for a bowed or blown instrument, a strike and decay for a plucked one.
+        const dt = total / m;
+        const strike = Math.max(1, Math.round(((o.strikeEvery || 1) * 60) / cfg.bpm / dt));
+        let env = 0;
+        let before = 0;
+        for (let i = 0; i < m; i++) {
+          const raw = gain[i];
+          if (o.pluck) {
+            env = raw > 0 && (before === 0 || i % strike === 0) ? 1 : env * Math.exp(-dt / 0.5);
+            gain[i] = raw * env * 1.8;
+          } else if (o.attack) {
+            env += (raw - env) * Math.min(1, dt / o.attack);
+            gain[i] = env;
+          }
+          before = raw;
+        }
+        gain[0] = 0;
+        gain[m - 1] = 0;
+        v.osc.frequency.setValueCurveAtTime(freq, at, total);
+        v.gain.gain.setValueCurveAtTime(gain, at, total);
+        for (const osc of [v.osc, v.lfo]) {
+          osc.start(at);
+          osc.stop(at + total + 0.1);
+          replayNodes.push(osc);
+        }
+        replayNodes.push(v.gain);
+      }
+      function replay(withPlayers) {
+        if (!samples.length || phase === "countin" || phase === "take") return;
+        audio();
+        stopAll();
+        const { path, sound } = recorded();
+        const glide = mode === "glide";
+        const total = totalSec();
+        const at = ctx.currentTime + 0.3;
+        buildRoom();
+        schedule(
+          path,
+          sound,
+          { out: ownBus, octave: 0, level: 0.25, swell: glide, vibrato: cfg.vibrato, cutoff: cfg.dark ? 900 : 3000 },
+          at,
+          total,
+        );
+
+        playerPaths = [];
+        if (withPlayers) {
+          const loose = Number($("loose").value);
+          const seats = [];
+          for (let s = 0; s < Math.max(1, cfg.seats); s++) {
+            // Seats sit in an arc from behind-left, round the front, to behind-right, at mixed distances.
+            const angle = ((-150 + (300 * (s + 0.5)) / cfg.seats) * Math.PI) / 180;
+            const far = ((s * 7) % cfg.seats) / Math.max(1, cfg.seats - 1); // 0 for the nearest seat, 1 for the farthest
+            const distance = cfg.nearest + (cfg.farthest - cfg.nearest) * far;
+            const panner = new PannerNode(ctx, {
+              panningModel: cfg.hrtf ? "HRTF" : "equalpower",
+              distanceModel: "inverse",
+              refDistance: 2,
+              positionX: distance * Math.sin(angle),
+              positionY: 0,
+              positionZ: -distance * Math.cos(angle),
+            });
+            // A seat: its players go straight to the listener through the placement, and into the room.
+            const bus = new GainNode(ctx);
+            const send = new GainNode(ctx, { gain: cfg.room * (0.25 + 0.75 * far) });
+            const gap = new DelayNode(ctx, { delayTime: 0.03 - 0.02 * far }); // room sound follows a near player later
+            bus.connect(panner).connect(master);
+            bus.connect(send).connect(gap).connect(roomIn);
+            replayNodes.push(panner, bus, send, gap);
+            seats.push({ panner: bus, far });
+          }
+          for (let i = 0; i < cfg.players; i++) {
+            const player = makePlayer(i, path, sound, glide, loose);
+            const seat = seats[i % seats.length];
+            playerPaths.push(player);
+            schedule(
+              player.path,
+              player.sound,
+              {
+                out: seat.panner,
+                octave: player.octave,
+                wave: player.family.wave,
+                filter: player.family.filter,
+                q: player.family.q,
+                vibrato: player.family.vibrato,
+                attack: player.attack,
+                pluck: player.family.pluck,
+                detune: player.detune,
+                rate: player.rate,
+                strikeEvery: player.strikeEvery,
+                level: 0.5 / Math.sqrt(cfg.players),
+                swell: glide,
+                cutoff: player.family.cutoff * player.brightness * (1.2 - 0.6 * seat.far), // a far player sounds duller
+              },
+              at,
+              total,
+            );
+          }
+        }
+        replayT0 = at;
+        phase = "replay";
+      }
+
+      // ---- Input ----
+      // The browser's sound system takes a moment to start. Start it on the first click, tap or key press of any
+      // kind, so it is running before the first note is played.
+      for (const type of ["pointerdown", "keydown"]) document.addEventListener(type, () => audio(), { capture: true });
+      const strip = $("strip");
+      const fromFinger = (e) => {
+        const box = strip.getBoundingClientRect();
+        pos = clamp(1 - (e.clientY - box.top) / box.height);
+      };
+      strip.addEventListener("pointerdown", (e) => {
+        audio();
+        strip.setPointerCapture(e.pointerId);
+        pointerDown = true;
+        gate();
+        lastY = e.clientY;
+        if (!cfg.relative) fromFinger(e);
+        e.preventDefault();
+      });
+      strip.addEventListener("pointermove", (e) => {
+        if (!pointerDown) return;
+        if (cfg.relative) pos = clamp(pos - (e.clientY - lastY) / (strip.clientHeight * cfg.dragSpan));
+        else fromFinger(e);
+        lastY = e.clientY;
+      });
+      for (const type of ["pointerup", "pointercancel"])
+        strip.addEventListener(type, () => {
+          pointerDown = false;
+          gate();
+        });
+      // Hold "/" to sound the tone. While it is held, moving the mouse or trackpad up and down moves the pitch.
+      const releaseSlash = () => {
+        slashHeld = false;
+        gate();
+        if (document.pointerLockElement) document.exitPointerLock();
+      };
+      document.addEventListener("keyup", (e) => {
+        if (e.key === "/") releaseSlash();
+      });
+      window.addEventListener("blur", releaseSlash);
+      document.addEventListener("mousemove", (e) => {
+        if (slashHeld) pos = clamp(pos - e.movementY / (strip.clientHeight * cfg.dragSpan));
+      });
+      document.addEventListener("keydown", (e) => {
+        // Typing in a setting keeps its keys. A focused button gives up every key but the space bar.
+        if (e.target.closest("input, summary")) return;
+        if (e.key === " " && e.target.closest("button")) return;
+        if (e.key === "/") {
+          e.preventDefault();
+          if (e.repeat) return;
+          audio();
+          slashHeld = true;
+          gate();
+          if (cfg.lock) strip.requestPointerLock?.();
+          return;
+        }
+        const step = e.shiftKey ? 0.05 : 0.01;
+        if (e.key === "ArrowUp") pos = clamp(pos + step);
+        else if (e.key === "ArrowDown") pos = clamp(pos - step);
+        else if (e.key === " " && !e.repeat) {
+          audio();
+          keySound = !keySound;
+          gate();
+        } else return;
+        e.preventDefault();
+      });
+      // A clicked button drops focus, so the space bar plays the tone and does not press the button again.
+      for (const id of ["free", "glide", "stop", "alone", "group"]) $(id).addEventListener("click", () => $(id).blur());
+      $("free").addEventListener("click", () => startTake("free"));
+      $("glide").addEventListener("click", () => startTake("glide"));
+      $("stop").addEventListener("click", stopAll);
+      $("alone").addEventListener("click", () => replay(false));
+      $("group").addEventListener("click", () => replay(true));
+
+      // ---- Drawing ----
+      const plot = $("plot");
+      function draw(playhead) {
+        const scale = window.devicePixelRatio || 1;
+        const w = plot.clientWidth * scale;
+        const h = plot.clientHeight * scale;
+        if (plot.width !== w || plot.height !== h) Object.assign(plot, { width: w, height: h });
+        const g = plot.getContext("2d");
+        const ink = getComputedStyle(document.body).color;
+        const n = cfg.bars * cfg.perBar;
+        const x = (j, count) => (j / (count - 1)) * w;
+        const y = (p) => h - p * h;
+        g.clearRect(0, 0, w, h);
+        g.strokeStyle = ink;
+        g.fillStyle = ink;
+        if (mode === "glide") {
+          g.globalAlpha = 0.3;
+          g.setLineDash([6 * scale, 6 * scale]);
+          g.beginPath();
+          g.moveTo(0, h);
+          g.lineTo(w, 0);
+          g.stroke();
+          g.setLineDash([]);
+        }
+        const line = (path, sound, width, alpha) => {
+          g.globalAlpha = alpha;
+          g.lineWidth = width * scale;
+          g.beginPath();
+          let pen = false;
+          for (let j = 0; j < path.length; j++) {
+            if (!sound[j]) {
+              pen = false;
+              continue;
+            }
+            if (pen) g.lineTo(x(j, path.length), y(path[j]));
+            else g.moveTo(x(j, path.length), y(path[j]));
+            pen = true;
+          }
+          g.stroke();
+        };
+        for (const player of playerPaths) line(player.path, player.sound, 1, 0.3);
+        const mine = recorded();
+        line(mine.path, mine.sound, 3, 1);
+        if (playhead !== null) {
+          g.globalAlpha = 0.6;
+          g.fillRect(playhead * w, 0, 2 * scale, h);
+        }
+        g.globalAlpha = 1;
+      }
+
+      // ---- The loop ----
+      function frame() {
+        requestAnimationFrame(frame);
+        const now = ctx ? ctx.currentTime : 0;
+        const t = now - t0;
+        const total = totalSec();
+        let playhead = null;
+        let banner = "Tap a start button";
+        let warn = "";
+
+        if (phase === "countin") {
+          if (t >= 0) phase = "take";
+          else banner = `Count-in: ${Math.max(1, cfg.beats - Math.floor(-t / (60 / cfg.bpm)))}`;
+        }
+        if (phase === "take") runTake(t);
+        if (phase === "take") {
+          const beat = Math.floor(t / (60 / cfg.bpm));
+          banner = `Bar ${Math.floor(beat / cfg.beats) + 1} of ${cfg.bars}, beat ${(beat % cfg.beats) + 1}`;
+          playhead = t / total;
+          if (mode === "glide" && t / total - pos > cfg.behindWarn) warn = "You won't make it at this pace";
+          else if (mode === "glide" && pos < highest - cfg.backDown) warn = "Heading down. Keep climbing overall";
+          else if (mode === "glide" && cfg.bars - Math.floor(beat / cfg.beats) <= cfg.countdownBars) {
+            const left = cfg.bars - Math.floor(beat / cfg.beats);
+            warn = `${left} ${left === 1 ? "bar" : "bars"} left. You are ${Math.round(pos * 100)}% of the way up`;
+          }
+        }
+        if (phase === "replay") {
+          playhead = clamp((now - replayT0) / total);
+          banner = "Replaying";
+          if (now > replayT0 + total + 0.2) stopAll();
+        }
+        if (phase === "done")
+          banner =
+            mode === "glide" && pos < cfg.arriveAt
+              ? "Take complete. You ended a little short of the top"
+              : "Take complete";
+        if (phase === "ruined") banner = `Take ruined: ${ruinReason}`;
+        $("banner").textContent = banner;
+        $("warn").textContent = warn;
+
+        // The live tone follows the strip.
+        const on = sounding() && phase !== "replay";
+        if (voice) {
+          const level = mode === "glide" && phase === "take" ? 0.12 + 0.25 * (t / total) : 0.22;
+          voice.osc.frequency.setTargetAtTime(posHz(pos), now, 0.02);
+          voice.gain.gain.setTargetAtTime(on ? level : 0, now, cfg.soft ? 0.15 : 0.008);
+          voice.filter.frequency.value = cfg.dark ? 900 : 3000;
+          voice.depth.gain.value = cfg.vibrato ? 30 : 0;
+          ownSend.gain.value = cfg.room * 0.3;
+          buildRoom();
+        }
+
+        strip.classList.toggle("on", on);
+        document.documentElement.classList.toggle("playing", slashHeld);
+        strip.setAttribute("aria-valuenow", Math.round(pos * 100));
+        $("mark").style.top = `${(1 - pos) * 100}%`;
+        const showGuide = cfg.guide && mode === "glide" && phase === "take";
+        $("guide").hidden = !showGuide;
+        if (showGuide) $("guide").style.top = `${(1 - t / total) * 100}%`;
+
+        const inTake = phase === "take";
+        const timeNow = inTake ? t / total : 0;
+        $("state").textContent = [
+          `phase      ${phase} (${mode})`,
+          `sounding   ${on ? "yes" : "no"}`,
+          `position   ${pos.toFixed(3)}`,
+          `time       ${timeNow.toFixed(3)}`,
+          `ahead by   ${inTake ? (pos - timeNow).toFixed(3) : "-"}`,
+          `highest    ${highest.toFixed(3)}`,
+          `rushing    ${rushSince === null || !inTake ? "-" : (t - rushSince).toFixed(1) + " s"}`,
+          `silent     ${silentSince === null || !inTake ? "-" : (t - silentSince).toFixed(1) + " s"}`,
+          `samples    ${samples.length} of ${cfg.bars * cfg.perBar}`,
+          `in a link  about ${Math.ceil(((cfg.bars * cfg.perBar + (cfg.bars * cfg.gatePerBar) / 8) * 4) / 3)} characters`,
+          `players    ${playerPaths.length}`,
+          ...["as played", "held", "pulse", "pattern"]
+            .map((s) => [s, playerPaths.filter((pl) => pl.style === s).length])
+            .filter(([, count]) => count)
+            .map(([name, count]) => `  ${count} rhythm ${name}`),
+          ...FAMILIES.map((f) => [f.name, playerPaths.filter((pl) => pl.family === f).length])
+            .filter(([, count]) => count)
+            .map(([name, count]) => `  ${count} ${name}`),
+          `output lag ${ctx ? Math.round((ctx.baseLatency + (ctx.outputLatency || 0)) * 1000) + " ms" : "-"}`,
+        ].join("\n");
+        draw(playhead);
+      }
+      frame();
+    </script>
+  </body>
+</html>
