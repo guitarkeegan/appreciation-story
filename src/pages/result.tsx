@@ -3,7 +3,7 @@ import "../styles/index.css";
 import { render } from "@solidjs/web";
 import { decodeResult, readResultParam, type DecodeFailure } from "../foundation/result-link";
 import { pageOf } from "../mechanics/registry";
-import { Problem } from "./Problem";
+import { LoadProblem, Problem } from "./Problem";
 
 const FAILURE_WORDS: Record<DecodeFailure, string> = {
   missing: "This address does not contain a result. Open the full link the student submitted.",
@@ -25,5 +25,8 @@ if (!decoded.ok) {
 } else if (!page) {
   render(() => <Problem heading="Result not shown" message={UNKNOWN_ACTIVITY} />, root);
 } else {
-  void page.then((screen) => render(screen, root));
+  void page.then(
+    (screen) => render(screen, root),
+    () => render(LoadProblem, root),
+  );
 }

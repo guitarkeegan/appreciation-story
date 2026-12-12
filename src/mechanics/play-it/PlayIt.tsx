@@ -5,9 +5,8 @@
  */
 import type { JSX } from "@solidjs/web";
 import type { PlayItLesson } from "../../foundation/lesson";
-import type { ScreenOptions } from "../mechanic";
 
-export function PlayIt(lesson: PlayItLesson, _options: ScreenOptions): JSX.Element {
+export function PlayIt(lesson: PlayItLesson): JSX.Element {
   return (
     <main class="activity">
       <header class="activity-header">

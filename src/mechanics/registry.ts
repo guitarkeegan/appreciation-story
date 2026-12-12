@@ -1,12 +1,16 @@
 /**
  * The registry: one entry for each mechanic. Adding a mechanic means adding
  * its folder, its entry here, and its lesson type in src/foundation/lesson.ts.
- * Nothing else names a mechanic.
+ * The activity, result and grade pages and the grading rows work from here
+ * and name no mechanic. Teacher-made lessons are the exception: only "Feel it"
+ * has them, so the pages and the grading code that read their links name it.
  *
  * The order of the entries is the order of the tables on the grading page.
- * It does not decide which mechanic reads a result: each reads only its own.
+ * It is also the order in which mechanics are asked to read a result. Each
+ * reads only results made by itself, so the order matters only for a made-up
+ * result that fits two mechanics, which the first of them reads.
  */
-import type { Row } from "../foundation/grading";
+import type { Row, RowBase } from "../foundation/grading";
 import type { Lesson } from "../foundation/lesson";
 import type { ResultEnvelope } from "../foundation/result-link";
 import { feelIt } from "./feel-it/entry";
@@ -61,12 +65,12 @@ export function pageOf(result: ResultEnvelope): Promise<Screen> | undefined {
   return undefined;
 }
 
-/** The mechanics that have grading tables, in the order their tables are shown. */
-export function gradedMechanics(): MechanicKey[] {
-  return resultReaders().map(({ key }) => key);
+/** The grading table of every mechanic that has one, in the order the tables are shown. */
+export function gradingTables(): { mechanic: MechanicKey; table: GradingTable }[] {
+  return resultReaders().map(({ key, results }) => ({ mechanic: key, table: results.table }));
 }
 
-/** The grading table of the mechanic a row says it came from. */
-export function tableOf(mechanic: string): GradingTable | undefined {
-  return resultReaders().find(({ key }) => key === mechanic)?.results.table;
+/** A row's own cells, from the table of the mechanic that made its result. */
+export function cellsOf(scores: RowBase): string[] {
+  return MECHANICS[scores.mechanic].results?.table.cells(scores) ?? [];
 }

@@ -4,6 +4,7 @@ import { render } from "@solidjs/web";
 import { findLesson } from "../foundation/lesson";
 import { siteRoot } from "../foundation/site";
 import { loadScreen } from "../mechanics/registry";
+import { LoadProblem } from "./Problem";
 
 const base = import.meta.env.BASE_URL;
 const params = new URLSearchParams(location.search);
@@ -21,5 +22,8 @@ if (!lesson) {
 } else {
   document.title = lesson.title;
   const options = { mode: debug ? "debug" : "student", siteRoot: siteRoot() } as const;
-  void loadScreen(lesson, options).then((screen) => render(screen, root));
+  void loadScreen(lesson, options).then(
+    (screen) => render(screen, root),
+    () => render(LoadProblem, root),
+  );
 }
