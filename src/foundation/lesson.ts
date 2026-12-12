@@ -99,7 +99,19 @@ export interface MapItLesson {
   pieces: MapPiece[];
 }
 
-export type Lesson = FeelItLesson | MapItLesson;
+/**
+ * A lesson where the student plays an instrument among generated players.
+ * Only what every lesson has, until issue #26 adds the take and its rules.
+ */
+export interface PlayItLesson {
+  id: string;
+  mechanic: "play-it";
+  contentVersion: number;
+  title: string;
+  intro: string[];
+}
+
+export type Lesson = FeelItLesson | MapItLesson | PlayItLesson;
 
 const files = import.meta.glob<Lesson>("../lessons/**/*.json", {
   eager: true,

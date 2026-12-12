@@ -6,6 +6,7 @@
  * forged by someone who has read this site's code, so nothing here may
  * describe a result as secure or verified.
  */
+import type { Lesson } from "./lesson";
 import { findEncodedResults } from "./result-link";
 
 /** What can be wrong with a submitted result, most serious first. */
@@ -33,7 +34,8 @@ export const FLAG_WORDS: Record<Flag, string> = {
 
 /** What every readable result says, whatever its mechanic. */
 export interface RowBase {
-  mechanic: "feel-it" | "map-it";
+  /** The key of the mechanic that made the result. This file knows no mechanic by name. */
+  mechanic: Lesson["mechanic"];
   name: string;
   title: string;
   /** When the result was made, in seconds since 1970 (UTC). */

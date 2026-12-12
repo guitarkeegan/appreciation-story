@@ -5,12 +5,12 @@
  */
 import { For, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
-import { clockWords } from "../foundation/clock-words";
-import { activityUrl } from "../foundation/lesson";
-import type { ResultEnvelope } from "../foundation/result-link";
-import { whenWords } from "../foundation/when-words";
-import { verdictWords, type MapResult } from "../mechanics/map-it/result";
-import styles from "./result.module.css";
+import { clockWords } from "../../foundation/clock-words";
+import { activityUrl } from "../../foundation/lesson";
+import type { ResultEnvelope } from "../../foundation/result-link";
+import { whenWords } from "../../foundation/when-words";
+import { verdictWords, type MapResult } from "./result";
+import styles from "./ResultPage.module.css";
 
 export function MapItResult(props: { result: ResultEnvelope; read: MapResult }): JSX.Element {
   const made = () => whenWords(props.result.t);
@@ -19,7 +19,7 @@ export function MapItResult(props: { result: ResultEnvelope; read: MapResult }):
       <header class="activity-header">
         <p class="eyebrow">Result</p>
         <h1>{props.read.lesson.title}</h1>
-        <p class={styles.studentName}>{props.result.w || "No name on this result"}</p>
+        <p class="student-name">{props.result.w || "No name on this result"}</p>
       </header>
 
       <p class={["verdict", "large", { pass: props.read.complete, fail: !props.read.complete }]}>

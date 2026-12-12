@@ -1,9 +1,4 @@
-.studentName {
-  margin: var(--space-2) 0 0;
-  font-size: var(--text-xl);
-  font-weight: 700;
-  overflow-wrap: anywhere;
-}
+/* Styles used only by the "Map it" result page. */
 
 /* The first check of a map: one row per section. */
 .sections {

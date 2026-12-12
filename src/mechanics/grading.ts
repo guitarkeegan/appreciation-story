@@ -6,14 +6,12 @@
 import { flagAndSort, unescaped, type Assignment, type Row } from "../foundation/grading";
 import { allLessons } from "../foundation/lesson";
 import { assignmentCode } from "../foundation/lesson-link";
-import { decodeResult, findEncodedResults, type ResultEnvelope } from "../foundation/result-link";
-import { feelItRow, type RowScores } from "./feel-it/grading";
+import { decodeResult, findEncodedResults } from "../foundation/result-link";
+// Only "Feel it" has teacher-made lessons, so their links are read here directly.
 import { specCode, specFromLink } from "./feel-it/spec";
-import type { FeelItDetail } from "./feel-it/summary";
-import { mapItRow, type MapRowScores } from "./map-it/grading";
-import { readMapResult } from "./map-it/result";
+import { rowOf } from "./registry";
 
-export type GradedRow = Row<RowScores | MapRowScores>;
+export type GradedRow = Row;
 
 const CODE_ALONE = /^([2-9A-HJ-NP-Z]{4})[\s-]*([2-9A-HJ-NP-Z]{4})$/i;
 const LESSON_IN_TEXT = /[#?&]l=([A-Za-z0-9_.-]+)/;
@@ -42,9 +40,7 @@ export function readAssignment(given: string): Assignment {
 function readRow(encoded: string): GradedRow {
   const decoded = decodeResult(encoded);
   if (!decoded.ok) return { encoded, flags: [decoded.reason === "checksum" ? "edited" : "damaged"] };
-  const map = readMapResult(decoded.result);
-  if (map) return mapItRow(encoded, decoded.result, map);
-  return feelItRow(encoded, decoded.result as ResultEnvelope<FeelItDetail>);
+  return rowOf(encoded, decoded.result);
 }
 
 /**
