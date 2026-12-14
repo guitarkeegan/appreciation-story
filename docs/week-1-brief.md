@@ -6,7 +6,7 @@ This brief tells a coding agent what to build for week 1 of a free music lessons
 
 ## Status
 
-Last updated Dec 11, 2026.
+Last updated Dec 13, 2026.
 
 - **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop and, for one take each, in Chrome and Safari on an iPhone. A take runs from start to result link on the iPhone.
 - **Checked on the iPhone (Dec 7, 2026):** the song starts from the start button alone, the music cuts off at the stop time instead of fading, as expected, and the tap clicks sound with the ringer on silent.
@@ -20,8 +20,12 @@ Last updated Dec 11, 2026.
 - **The builder is split into smaller files** (issue #6, Dec 9, 2026), with no change to what it does: one component per step in `src/mechanics/feel-it/builder/`, and the teacher's video player in plain TypeScript in `clip-player.ts`. `FeelIt` now takes one `mode` setting, "student", "debug" or "tryout", in place of two flags.
 - **"Label the tape box" is built in guided mode and deployed** (Dec 9, 2026), issues #8 to #12. Live at https://guitarkeegan.github.io/appreciation-story/week-1/label-the-tape-box/. It has: the labelling screen, checking, the hand-in step, the result page, the grading page and debug mode. It has one song, "Lucy in the Sky with Diamonds". The instructor played it on a laptop and found the placeholder section times close, but they are still marked DRAFT. Not yet done: a check on any phone, and the accessibility pass (issue #13).
 - **The hand-in step is shared** (Dec 9, 2026): the name box and "copy result link" button are one component, `src/components/HandIn.tsx`, used by "Feel it" and "Map it". Grading is split the same way: what every mechanic shares is in `src/foundation/grading.ts`, and each mechanic reads its own results.
-- **Activity 3, "Orchestra night", is redesigned and not built** (Dec 11, 2026). The student now builds an instrument, fills 24 empty bars freely, then plays the glide, with generated players around them each time. A throwaway prototype of the strip, the tone, the rules and the players is deployed at `/dev/orchestra-strip/`. The instructor played it on a laptop, and the activity's section records what it settled: the tone sounds only while held, movement is relative, the climb allows dips, and a path keeps pitch 4 times and sound 64 times per bar. It has not been played on a phone.
-- **Next:** the instructor sets the final section times by ear with `?debug` (issue #19), and the phone and accessibility pass for "Label the tape box" (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
+- **Activity 3, "Orchestra night", is built and not yet deployed** (Dec 13, 2026), issues #26 to #34 and #36. Its address is `/week-1/orchestra-night/`. It has: building the instrument, the empty bars, the free take, the orchestra playback with the looseness dial, the climb with its rules, cues and practice setting, the hand-in step, the result page with both replays, the grading table and debug mode. The story text and the note ranges are marked DRAFT.
+- **How Orchestra night was checked** (Dec 13, 2026): by unit tests, and by an agent driving the built site in a desktop browser with no screen and no speakers. There, both takes, both playbacks, the dial, the result link, the result page and the grading table worked, at laptop and phone width, by the `/` key with the mouse, by dragging on the strip and by keyboard alone. **Nobody has heard it yet.** Not checked: the sound itself, any phone, touch, a screen reader, and the dev build's Solid warnings, because the dev server was not running.
+- **Still to check on real devices for Orchestra night** (issues #29 and #35): 39 players and the room without crackling on an iPhone with headphones, the tone with the ringer on silent, touch dragging, a mid-range Android phone, phone speakers, locking the phone mid-take, wireless headphones, and a screen reader.
+- **Still to come from the instructor for Orchestra night** (issue #37): the story text, the note ranges, the final numbers and the choice of instrument families.
+- **The prototype page is deleted** (Dec 13, 2026, issue #36). "What the prototype had that the activity does not", in Activity 3, lists what was dropped.
+- **Next:** the instructor plays Orchestra night on a laptop and a phone, and supplies its text and numbers (issues #35 and #37). The instructor sets the final section times for "Label the tape box" by ear with `?debug` (issue #19), and that activity has its phone and accessibility pass (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
 
@@ -374,7 +378,7 @@ This is the first activity of a kind the course may reuse: the student has a sou
 - **Hold to sound** (decided Dec 11, 2026): the tone sounds only while the student holds the strip or the play key, in both takes. Letting go is a rest. A new hold resumes at the pitch where the last one stopped.
 - **Movement is relative** (decided Dec 11, 2026): the note moves by how far the finger or pointer moves, wherever it started. If the note jumped to the finger, one stray touch could ruin a take.
 - **Touch:** hold the strip and drag up and down. Not yet tried on a phone.
-- **Laptop:** hold one key to sound the tone, and move the mouse or trackpad up and down while holding it. No button is pressed, and the pointer is hidden while the key is held. The prototype uses the `/` key. Dragging on the strip with a trackpad was tried first and was awkward (instructor, Dec 11, 2026).
+- **Laptop:** hold one key to sound the tone, and move the mouse or trackpad up and down while holding it. No button is pressed, and the pointer is hidden while the key is held. The key is `/`, set in the lesson data. Dragging on the strip with a trackpad was tried first and was awkward (instructor, Dec 11, 2026).
 - **Keyboard alone:** the up and down arrows move in small steps, with a modifier key for larger ones, and one key starts and stops the sound.
 - **A note starts at once:** the key press or touch starts the tone itself. Waiting for the next screen frame added a delay the instructor could hear.
 - **Display:** the strip shows the current position between the lowest and highest note. In step 5, a practice setting adds a faint guide line. The real take has none.
@@ -404,7 +408,7 @@ The instructor played against these numbers on a laptop only (Dec 11, 2026). The
 The players are made by rules and chance. No AI model is used.
 
 - **Traits:** each player has its own instrument, register, closeness to the shape it follows, lead or lag, amount of wobble, and rhythm habit.
-- **Instruments:** the prototype has eight families: high strings, low strings, brass, flute, reed, choir, glass and plucked. Each is a list of overtone strengths, a filter, an amount of vibrato and a speed of attack. Within a family, players differ a little in tuning, vibrato speed and brightness.
+- **Instruments:** the lesson has eight families: high strings, low strings, brass, flute, reed, choir, glass and plucked. Each is a list of overtone strengths, a filter, an amount of vibrato and a speed of attack. Within a family, players differ a little in tuning, vibrato speed and brightness.
 - **Rhythm habits:** a player keeps the direction of the line but may play its own note lengths. It either follows the student's note lengths, holds through the student's short rests, repeats one note length, or repeats a short cell of mixed lengths. A player plays only where the student is playing, give or take a beat. Half of the players with their own note lengths hold one pitch for each note.
 - **Odds:** the lesson data gives a range and a weighting for each trait, such as "most players follow closely and a few wander". A different lesson is a different set of odds, with no new code.
 - **Mutations:** now and then a player leaves its path for a bar or two, then returns.
@@ -417,11 +421,11 @@ The players are made by rules and chance. No AI model is used.
 **Depth of sound**
 
 - **Different instruments:** the players' sounds differ from the student's and from each other.
-- **Seats:** each player has a place, left or right and near or far. A far player is quieter and duller. The prototype's seats run from 1.5 to 9 metres from the listener.
-- **A room:** every sound sends a share of itself into a simulated hall. A far seat sends more than a near one, because the balance of direct sound to room sound is the ear's main cue for distance. The student's own instrument is close and mostly direct. The prototype's echo lasts 2.4 seconds.
+- **Seats:** each player has a place, left or right and near or far. A far player is quieter and duller. The seats run from 1.5 to 9 metres from the listener, in an arc of 300 degrees from behind on the left, round the front, to behind on the right.
+- **A room:** every sound sends a share of itself into a simulated hall. A far seat sends more than a near one, because the balance of direct sound to room sound is the ear's main cue for distance. The student's own instrument is close and mostly direct. The echo lasts 2.4 seconds.
 - **Headphones:** the browser's built-in binaural placement puts each seat around the listener. It models how the head and outer ear filter a sound from each direction, which is what a dummy-head recording captures. The activity opens by recommending headphones.
 - **Phone speakers:** a phone's speakers cannot place sounds, so the players differ only in sound and loudness. The activity must still be passable this way.
-- **Cost:** about 40 placed sounds and the room may be too much for a mid-range phone. The prototype groups 39 players into eight seats. If a phone crackles, shorten the echo first.
+- **Cost:** about 40 placed sounds and the room may be too much for a mid-range phone. The 39 players share eight seats. If a phone crackles, shorten the echo first: `?debug&roomSec=1&seats=4` tries it without a rebuild.
 
 **Details**
 
@@ -433,18 +437,85 @@ The players are made by rules and chance. No AI model is used.
 - **Name:** "Orchestra night" stays (decided Dec 11, 2026).
 - **Code:** its own mechanic key, `play-it`, with its code in `src/mechanics/play-it/`, because it shares no code with tapping and `feel-it-v1` is a tap-only lesson format (decided Dec 11, 2026). The key is part of the lesson's data, and the assignment code is worked out from all of that data, so the key is fixed once students have result links. It is the third mechanic in code, so the registry of mechanics was built with it (issue #16). Until its screens are built, its entry shows a placeholder.
 - **Result contents:** the instrument (its three choices and its name), the student's two paths, the looseness setting, the takes attempted in step 5 and the seed.
-- **How a path is kept** (decided Dec 11, 2026): pitch is kept 4 times per bar, which is 96 small numbers, because pitch moves slowly. Whether the tone is sounding is kept 64 times per bar, because notes start and stop quickly. A slot counts as sounding when the tone was on for most of it. At 16 and 32 slots per bar the instructor heard short rests and sixteenth notes go missing. One path is about 390 characters in a link, so two fit within the limit.
+- **How a path is kept** (decided Dec 11, 2026): pitch is kept 4 times per bar, which is 96 small numbers, because pitch moves slowly. Whether the tone is sounding is kept 64 times per bar, because notes start and stop quickly. A slot counts as sounding when the tone was on for most of it. At 16 and 32 slots per bar the instructor heard short rests and sixteenth notes go missing. One path packs into 384 characters. A result is packed a second time with everything else in it, so each path takes about 512 characters of the link. The longest result, with two paths, a 60-character name and a 24-character instrument name, measures 1,438 characters (Dec 13, 2026).
 - **Skipped screen frames:** the time since the last frame is shared among every slot it covered. Otherwise a skipped frame is stored as a rest the student never played.
 - **A list of parts:** the result stores the paths as a list of parts, each with its instrument. Adding to a classmate's link is out of scope for week 1, and a list lets a later activity add parts without a new format.
 - **Seeing the sound:** the strip and bar counter carry everything needed to pass without hearing. The playback draws each player's path, so the orchestra can be seen as well as heard.
 
-**Prototype**
+**How it is built**
 
-A throwaway prototype settled four things: hold to sound, relative movement, how a path is kept and the looser climb. The instructor played it on a laptop on Dec 11, 2026. It is one self-contained page, `dev/orchestra-strip/index.html`, deployed at `/dev/orchestra-strip/` so it can be played on a phone, as `/dev/video/` is. No page links to it. Do not build on its code, and delete it when milestone 4 is built.
+Decided while building, on Dec 13, 2026. Each stands unless the instructor changes it.
+
+_The lesson data_
+
+- **Everything is in the lesson file,** `src/lessons/week-1/orchestra-night.json`: the story text of each step, the take, the instrument and its choices, the controls, the rules, the cues, the loudness, the room, the seats, the families and the odds.
+- **An instrument choice is data.** Each choice has a question in plain words, a musical term and its options. Each option names the parts of the voice it changes, such as the attack time. A later lesson adds a choice with no new code, as long as the voice has that part. The first option of each choice is the one an instrument starts with.
+- **The instrument must have a name** before the student goes on. It is at most 24 characters, from the lesson data.
+- **A family lists its own note ranges.** Each family has one or more registers, each a lowest and a highest note, and a player is given one of them. The prototype moved the student's range up or down by octaves, which made every top note the same note. With separate ranges the instructor can choose the chord the orchestra lands on. The DRAFT ranges are the prototype's octaves.
+- **Every odd is a pair of numbers:** its value at the tight end of the looseness dial and at the scattered end. The dial slides each odd between the two.
+- **Words about the rules are in the code,** in `src/mechanics/play-it/words.ts`: why a take is ruined, one line of advice after it, the cues and how to play. Story text is in the lesson file.
+
+_A take_
+
+- **A take keeps time by the page's clock,** not the audio clock, and every key press, touch and movement is timed by the event's own time stamp, as tapping is. The clicks are scheduled on the audio clock from the same start. The two clocks drift apart by a few milliseconds over a take, which no rule can notice.
+- **The recorder is told of every change,** at the moment it happens, and once per screen frame. The time between two updates is credited to what was true before the later one. A note shorter than a screen frame is still kept.
+- **The pitch stays where it was.** A new take starts at the pitch the student last played, except the climb, which starts at the bottom.
+- **The empty bars can be skipped or stopped.** A student who comes back should not have to sit through 72 seconds again.
+- **Stopping a climb counts as a take,** as it does in "Find the tempo". A practice take is never counted, is not kept and has no playback.
+- **Leaving the page ruins any take,** the free take included. In the empty bars the counting just stops.
+- **A ruined take shows one line of advice** under the reason, such as "A rest can last up to 4 bars". The numbers in it come from the lesson data.
+- **The newest take replaces the one before.** The result carries the latest free take and the latest completed climb. A student who redoes a climb that reached the top and ends short hands in the short one.
+- **The hand-in step appears only when both takes are done.** There is no half-finished result to hand in.
+- **Progress is remembered in the browser:** the instrument, both takes, the looseness, the take count, the seed and the attempt code. A reload opens on a "Carry on" button, because sound needs a tap. A take the lesson can no longer read, after a change to the number of bars, is dropped, and the take count is kept.
+
+_The players and the playback_
+
+- **A player keeps its instrument and seat** from the free take to the climb. Each player draws its chances from its own stream of numbers, in the same order for both takes.
+- **A climbing player with its own note lengths slides** and never holds one pitch per note, so its path stays inside the take rules. A test plays every climbing player of 200 seeds through the rules.
+- **Climbing players may bunch at the front.** No player may be more than 0.2 ahead of time, which is 0.8 of the rushing limit. Players who would climb faster all sit on that line and move together. The prototype did the same. It shows in the drawing as a straight upper edge.
+- **The dial redraws at once and is heard a moment later.** The drawing follows the dial as it moves. A playback in progress starts again from the same place, with the new players, a quarter of a second after the dial rests. Rebuilding 40 voices on every step of the dial would stutter.
+- **The climb's playback uses the same looseness** as the dial was left at. It has no dial of its own.
+- **Placement is always on.** The site cannot tell headphones from speakers, so the binaural placement runs on both.
+- **A playback with no sound still runs.** If the sound system is missing, the marker and the bar count keep time by the page's clock.
+- **The drawing shows each player's position in its own range,** not its sounding pitch. A low instrument and a high one at the same height are both halfway up their ranges.
+
+_The result_
+
+- **A result holds a list of instruments and a list of parts.** A part names its instrument by its place in the list, so the name is stored once. Each part says whether it is the free take or the climb, and a climb says whether it ended short.
+- **A result holds the shape of its take:** the tempo, the beats per bar, the bars and how finely the path was kept. A result made in debug mode with fewer bars still opens, and so does an old result after the lesson's bar count changes.
+- **The players are made again from the lesson as it is now.** If the odds or the families change, an old result's players change too. The page says so on a result made with an earlier version of the lesson. The student's own lines never change.
+- **The grading table** shows the name, whether both takes are present, the takes attempted in the climb, where the climb ended, the instrument's name and the time.
+
+_Accessibility_
+
+- **The strip is a slider** to assistive technology, and says its position as "40% of the way up".
+- **A screen reader is told each cue when it appears,** and the countdown once a bar. The height in the countdown changes many times a second, and saying each change would bury everything else.
+- **Sounding is shown twice:** the strip changes colour, and the line that marks the pitch doubles in weight.
+- **With reduced motion,** the playback's marker moves a bar at a time and the beat light flashes without growing. The flash stays, because it carries the beat.
+- **The instructions name the controls in use.** A phone is shown the touch instructions. Anything else is shown the `/` key and the keyboard-only keys. The first touch on the strip switches to the touch instructions.
+
+_Debug mode_
+
+- **`?debug` shows the raw numbers beside the strip,** and under each playback the seed, the looseness and how many players have each rhythm habit.
+- **The address accepts** `bpm`, `beats`, `bars`, `players`, `seats`, `roomSec`, `dragSpan`, `low`, `high`, `earlyBar`, `silent`, `rushAhead`, `rushBars`, `arriveAt`, `backDown`, `endAt`, `behind`, `headingDown`, `countdownBars`, `room`, `nearest` and `farthest`. A shorter take keeps its last two bars for arriving, so `?debug&bars=4&bpm=160` is a climb of six seconds.
+- **Debug takes are kept apart** from real ones in the browser, and their results are marked as test results.
+
+**What the prototype had that the activity does not**
+
+The prototype page, `dev/orchestra-strip/`, settled four things: hold to sound, relative movement, how a path is kept and the looser climb. The instructor played it on a laptop on Dec 11, 2026. It was deleted on Dec 13, 2026, when the activity was built (issue #36). These parts of it were dropped:
+
+- **The switches for what it settled:** a tone that sounds without being held, and a note that jumps to the finger.
+- **"Replay alone".** Every playback has the players. The brief asks for no replay without them.
+- **The settings panel.** Debug mode takes the same numbers from the address.
+- **The switch that turns the click off, and the one that turns placement off.** The click is part of a take, and placement is always on.
+- **The option that locks the pointer** while the key is held. It was off by default and the instructor did not ask for it.
+- **The seed setting.** The seed is chosen once per attempt.
+- **The readout of output delay and of the link's length.**
 
 **Open questions**
 
-- **Everything on a phone.** Not yet tried: dragging with a thumb, hold to sound by touch, and whether 39 placed players and the room play without crackling.
+- **Everything on a phone.** Not yet tried: dragging with a thumb, hold to sound by touch, and whether 39 placed players and the room play without crackling. Nobody has listened to the built activity on any device (Dec 13, 2026).
+- **The `/` key on other keyboards.** On some keyboard layouts `/` needs Shift. The key is one setting in the lesson data.
 - **Closer instrument sounds.** The instructor liked the eight families and the generated rhythms as they are (Dec 11, 2026). Whether to measure the overtones of real instruments is undecided.
 - **The numbers.** The ruin thresholds, the cue thresholds, the room and the seat distances are starting values.
 
@@ -494,7 +565,7 @@ Build in this order and stop after each milestone for the instructor to play it.
 1. **Find the tempo is playable.** The activity, its results link and its result page work on a laptop and on a phone, at a public address. Scoring has unit tests. The embedded video is built as far as this activity needs.
 2. **A result survives Canvas.** A result link is submitted to a Canvas "Website URL" assignment and checked from the grading view. If the result is not readable there, add a short text summary the student can paste as well.
 3. **Label the tape box works in guided mode** with one song. The embedded video gets its timeline and controls, and is tested on iOS and Android, including what happens when a video refuses to embed. The result page and the grading page show "Map it" results, and debug mode has its time readout.
-4. **Orchestra night is playable:** building the instrument, both takes, the generated players with depth on headphones, and the replay on the result page. Play the prototype on a phone and settle the open questions in its section first.
+4. **Orchestra night is playable:** building the instrument, both takes, the generated players with depth on headphones, and the replay on the result page. The open questions in its section are settled by playing the activity on a phone (changed Dec 13, 2026: the prototype was to be played first, and the activity was built before that happened).
 5. **The three studio tricks are playable** with placeholder audio.
 6. **Week 1 is complete.** The opening story moment appears at the start of the first activity. A week 1 page lists the six activities with their links. An accessibility pass is done, and fixes from play-testing are in.
 7. **Tape box open mode and author mode.**
