@@ -3,7 +3,7 @@ import { findLesson, type PlayItLesson } from "../../foundation/lesson";
 import { decodeResult, encodeResult, MAX_ENCODED_LENGTH } from "../../foundation/result-link";
 import { choiceWords, cleanInstrumentName, fitsLesson, newInstrument, voiceOf } from "./instrument";
 import { encodePath, pitchCount, soundCount, type Path } from "./path";
-import { newProgress, passed, readPlayResult, toEnvelope, verdictWords, type Progress } from "./result";
+import { fitProgress, newProgress, passed, readPlayResult, toEnvelope, verdictWords, type Progress } from "./result";
 
 const lesson = findLesson("week-1/orchestra-night") as PlayItLesson;
 const shape = lesson.take;
@@ -73,6 +73,7 @@ describe("toEnvelope", () => {
     expect(toEnvelope(lesson, finished({ climb: undefined }), false, "Ada")).toBeUndefined();
     expect(toEnvelope(lesson, finished({ free: undefined }), false, "Ada")).toBeUndefined();
     expect(toEnvelope(lesson, finished({ instrument: undefined }), false, "Ada")).toBeUndefined();
+    expect(toEnvelope(lesson, finished({ instrument: { c: [0, 0, 0], n: "" } }), false, "Ada")).toBeUndefined();
     expect(toEnvelope(lesson, finished(), false, "")).toBeUndefined();
     expect(passed(finished())).toBe(true);
     expect(passed(finished({ climb: undefined }))).toBe(false);
@@ -171,5 +172,28 @@ describe("readPlayResult", () => {
     expect(readPlayResult({ ...envelope, d: cut })).toBeUndefined();
     const noInstrument = { ...envelope.d, p: [{ ...envelope.d.p[0]!, i: 3 }] };
     expect(readPlayResult({ ...envelope, d: noInstrument })).toBeUndefined();
+  });
+});
+
+describe("fitProgress", () => {
+  it("keeps progress that fits the lesson as it is", () => {
+    const kept = finished({ climbShort: true });
+    expect(fitProgress(kept, lesson)).toEqual(kept);
+  });
+
+  it("gives nothing for what is not progress", () => {
+    expect(fitProgress(undefined, lesson)).toBeUndefined();
+    expect(fitProgress({} as Progress, lesson)).toBeUndefined();
+  });
+
+  it("drops a take the lesson can no longer read, and keeps the count of takes", () => {
+    const fitted = fitProgress(finished({ climb: "AAAA" }), lesson)!;
+    expect(fitted.climb).toBeUndefined();
+    expect(fitted.free).toBe(encodePath(free));
+    expect(fitted.takes).toBe(12);
+  });
+
+  it("drops an instrument with a choice the lesson does not have", () => {
+    expect(fitProgress(finished({ instrument: { c: [0, 9, 0], n: "Odd" } }), lesson)!.instrument).toBeUndefined();
   });
 });

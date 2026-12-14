@@ -15,12 +15,7 @@ describe("the tone engine without a sound system", () => {
     const engine = createToneEngine(settings);
     expect(() => {
       engine.wake();
-      const tone = engine.live(voice, range, 0.2);
-      tone.start();
-      tone.pitch(0.5);
-      tone.level(0.3);
-      tone.stop();
-      tone.dispose();
+      expect(engine.live(voice, range, 0.2)).toBeUndefined();
       engine.clicks([{ atSec: 0, strong: true }], 0.1)();
       engine.play([{ line, range, voice, level: 0.2 }], { totalSec: 4 }, 0.1).stop();
       engine.stopAll();

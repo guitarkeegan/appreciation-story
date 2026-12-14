@@ -95,7 +95,8 @@ export interface ToneEngine {
   wake(): void;
   /** Whether sound can be heard now. False until `wake`, and where there is no sound system. */
   running(): boolean;
-  live(voice: VoiceSettings, range: NoteRange, level: number): LiveTone;
+  /** A tone for the student to play. Nothing where there is no sound system, or before `wake`. */
+  live(voice: VoiceSettings, range: NoteRange, level: number): LiveTone | undefined;
   /**
    * Schedules soft clicks, the first of them `delaySec` from now. The return
    * value stops any that have not sounded yet.
@@ -201,8 +202,6 @@ function silence(voice: Voice): void {
   for (const node of voice.nodes) node.disconnect();
 }
 
-const NO_TONE: LiveTone = { start() {}, stop() {}, pitch() {}, level() {}, dispose() {} };
-
 /** A playback with no sound still runs, so its drawing can be followed. It keeps time by the page's clock. */
 function timeKeeper(totalSec: number, from: number, delaySec: number, stop: () => void): Playback {
   const startedAt = performance.now() + delaySec * 1000;
@@ -252,12 +251,16 @@ export function createToneEngine(settings: ToneSettings): ToneEngine {
     }
   };
 
-  const live = (voice: VoiceSettings, range: NoteRange, startLevel: number): LiveTone => {
+  const live = (voice: VoiceSettings, range: NoteRange, startLevel: number): LiveTone | undefined => {
     const g = ready();
-    if (!g) return NO_TONE;
-    const made = makeVoice(g, g.own, voice);
-    made.oscillator.start();
-    made.wobble.start();
+    if (!g) return undefined;
+    const made = quietly(() => {
+      const built = makeVoice(g, g.own, voice);
+      built.oscillator.start();
+      built.wobble.start();
+      return built;
+    }, undefined);
+    if (!made) return undefined;
     // The same time for swelling in and for dying away. Never 0, which the sound system refuses.
     const swell = Math.max(0.005, voice.attackSec);
     let level = startLevel;

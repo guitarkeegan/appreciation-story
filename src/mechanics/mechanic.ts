@@ -45,6 +45,5 @@ export interface MechanicResults {
 export interface MechanicEntry<L extends Lesson = Lesson> {
   /** Loads the activity screen. */
   screen: () => Promise<(lesson: L, options: ScreenOptions) => JSX.Element>;
-  /** Absent until the mechanic has results to read. Make it required once "Play it" has its grading table, in issue #34. */
-  results?: MechanicResults;
+  results: MechanicResults;
 }

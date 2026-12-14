@@ -51,7 +51,7 @@ export interface Progress {
   takes: number;
   /** Looseness, from 0 to 100. */
   loose: number;
-  /** Present once the student has built and named it. */
+  /** Present once the student has made a choice. It counts as built once it has a name. */
   instrument?: Instrument;
   /** The free take, as path.ts packs it. */
   free?: string;
@@ -73,9 +73,32 @@ export function newProgress(code: string, seed: number, lesson: PlayItLesson): P
   return { code, seed, takes: 0, loose: Math.round(lesson.orchestra.looseness * 100) };
 }
 
+/**
+ * What was kept in the browser, as far as it still fits the lesson. A take
+ * or an instrument the lesson can no longer read is dropped, and the rest is
+ * kept. Nothing when what was kept is not progress at all.
+ */
+export function fitProgress(stored: Progress | undefined, lesson: PlayItLesson): Progress | undefined {
+  if (!stored || typeof stored.code !== "string" || typeof stored.seed !== "number") return undefined;
+  const readable = (packed: string | undefined) =>
+    typeof packed === "string" && decodePath(packed, lesson.take) ? packed : undefined;
+  const free = readable(stored.free);
+  const climb = readable(stored.climb);
+  return {
+    code: stored.code,
+    seed: stored.seed,
+    takes: Number.isInteger(stored.takes) && stored.takes > 0 ? stored.takes : 0,
+    loose: typeof stored.loose === "number" ? Math.min(100, Math.max(0, Math.round(stored.loose))) : 0,
+    ...(fitsLesson(stored.instrument, lesson.instrument) ? { instrument: stored.instrument } : {}),
+    ...(free ? { free } : {}),
+    ...(climb ? { climb, climbShort: stored.climbShort === true } : {}),
+    ...((free || climb) && typeof stored.t === "number" ? { t: stored.t } : {}),
+  };
+}
+
 /** Whether both takes are done: a free take and a completed climb. */
 export function passed(progress: Progress): boolean {
-  return Boolean(progress.instrument && progress.free && progress.climb);
+  return Boolean(progress.instrument?.n && progress.free && progress.climb);
 }
 
 /** Undefined until both takes are done and there is a name to put on the result. */
@@ -86,7 +109,7 @@ export function toEnvelope(
   name: string,
 ): ResultEnvelope<PlayItDetail> | undefined {
   const { instrument, free, climb, t } = progress;
-  if (!instrument || !free || !climb || !t || !name) return undefined;
+  if (!instrument?.n || !free || !climb || !t || !name) return undefined;
   const { bpm, beatsPerBar, bars, pitchPerBar, soundPerBar } = lesson.take;
   return {
     a: lesson.id,
