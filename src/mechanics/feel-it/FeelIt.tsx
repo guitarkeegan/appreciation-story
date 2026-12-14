@@ -567,12 +567,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
       </Switch>
 
       <div class={styles.stage} hidden={phase() !== "running"}>
-        <div
-          class={styles.light}
-          ref={(element) => (light = element)}
-          aria-hidden="true"
-          hidden={leadIn() !== "click"}
-        />
+        <div class="beat-light" ref={(element) => (light = element)} aria-hidden="true" hidden={leadIn() !== "click"} />
         <button class="tap-pad" type="button" ref={(element) => (pad = element)}>
           Tap
         </button>

@@ -1,0 +1,213 @@
+/* Styles used only by the "Play it" mechanic. */
+
+/* ----- Building the instrument ----- */
+
+.choice {
+  margin: var(--space-4) 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+/* One option: a radio button and its name, in a box big enough to tap. */
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-control) solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+/* The picked option is marked by its radio button and a heavier edge, not by colour alone. */
+.option:has(input:checked) {
+  border-color: var(--text);
+  background: var(--bg);
+  font-weight: 600;
+}
+
+.option input {
+  accent-color: var(--accent);
+}
+
+/* ----- The stage: the strip, and what is said beside it ----- */
+
+.stage {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-4);
+  align-items: stretch;
+  margin: var(--space-4) 0;
+}
+
+/* The bars counted with nothing in them have no strip. */
+.stage:has(> .strip[hidden]) {
+  grid-template-columns: 1fr;
+}
+
+.strip {
+  position: relative;
+  /* Wide enough for a thumb, narrow enough to leave room for the words beside it. */
+  width: 5.5rem;
+  /* Tall, so a drag across the whole range is a long one: over half the screen, and never under 17.5rem. */
+  height: 55vh;
+  min-height: 17.5rem;
+  border: var(--border-focus) solid var(--text);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  overflow: hidden;
+  cursor: ns-resize;
+  /* A drag must move the pitch at once: no scrolling, no text selection. */
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.strip[data-sounding] {
+  background: var(--notice-bg);
+}
+
+/* Where the pitch is: an 8px line. */
+.mark {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 8px;
+  margin-top: -4px;
+  background: var(--text);
+  pointer-events: none;
+}
+
+/* While the tone sounds the line is twice as heavy and coloured, so sounding is not shown by colour alone. */
+.strip[data-sounding] .mark {
+  height: 16px;
+  margin-top: -8px;
+  background: var(--accent);
+}
+
+/* The practice guide: a faint dashed line that climbs with the bars. */
+.guide {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: var(--border-control) dashed var(--muted);
+  pointer-events: none;
+}
+
+.end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  color: var(--muted);
+  font-size: var(--text-xs);
+  text-align: center;
+  pointer-events: none;
+}
+
+.end[data-end="high"] {
+  top: var(--space-1);
+}
+
+.end[data-end="low"] {
+  bottom: var(--space-1);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.side p {
+  margin: 0;
+}
+
+.what {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.count {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.count span {
+  display: block;
+  color: var(--muted);
+  font-size: var(--text-md);
+  font-weight: 400;
+}
+
+/* Three lines of text, held open so the Stop button does not move when a cue appears. */
+.cue {
+  min-height: 4.5em;
+  font-weight: 700;
+}
+
+.stop {
+  margin-top: auto;
+  align-self: flex-start;
+}
+
+/* Debug mode: the raw numbers of the take. */
+.readout {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  white-space: pre-wrap;
+}
+
+/* While the play key is held, the pointer is hidden everywhere on the page. */
+:global(html.play-it-holding),
+:global(html.play-it-holding *) {
+  cursor: none !important;
+}
+
+/* ----- The looseness dial ----- */
+
+.dial {
+  display: block;
+  width: 100%;
+  min-height: var(--target-min);
+  accent-color: var(--accent);
+}
+
+.dialEnds {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+/* ----- The practice setting ----- */
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--target-min);
+}
+
+.check input {
+  /* A 1.25rem box: big enough to see whether it is ticked. */
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--accent);
+}

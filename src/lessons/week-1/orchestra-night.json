@@ -1,0 +1,240 @@
+{
+  "id": "week-1/orchestra-night",
+  "mechanic": "play-it",
+  "contentVersion": 1,
+  "title": "Orchestra night",
+  "intro": [
+    "DRAFT TEXT. Tonight an orchestra is coming to the studio. The band has left 24 empty bars between two sections of a song, and nobody knows yet what goes there.",
+    "DRAFT TEXT. You will build an instrument, fill the empty bars your own way, and then play what the orchestra was asked to play."
+  ],
+  "story": {
+    "problem": [
+      "DRAFT TEXT. The tape rolls. One section of the song ends, and the next has not begun. In between there are 24 bars with nothing in them, only someone counting.",
+      "DRAFT TEXT. Listen to how long 24 empty bars are."
+    ],
+    "free": [
+      "DRAFT TEXT. What would you put there? Fill the 24 bars with your instrument, any way you like: a rise, a fall, a wave, long notes, short notes, or one held note."
+    ],
+    "orchestra": [
+      "DRAFT TEXT. Now the orchestra takes your idea. Every player follows your shape in their own way. Turn the dial to hear them follow you tightly, or scatter."
+    ],
+    "climb": [
+      "DRAFT TEXT. This is the instruction the players were given on the night: start on your lowest note. End on your highest note, 24 bars later. Get there at your own pace, and do not listen to the player beside you.",
+      "DRAFT TEXT. Now you play it. Your instrument grows louder as the bars pass."
+    ],
+    "finish": [
+      "DRAFT TEXT. That is what filled the 24 bars: every player climbing alone, and all of them arriving together."
+    ]
+  },
+  "take": {
+    "bpm": 80,
+    "beatsPerBar": 4,
+    "bars": 24,
+    "countInBars": 1,
+    "pitchPerBar": 4,
+    "soundPerBar": 64
+  },
+  "instrument": {
+    "lowMidi": 48,
+    "highMidi": 84,
+    "nameMaxLength": 24,
+    "voice": { "cutoffHz": 3000, "q": 0.7, "vibratoCents": 0, "vibratoHz": 5.5, "attackSec": 0.008 },
+    "choices": [
+      {
+        "id": "attack",
+        "question": "How does the sound start?",
+        "term": "attack",
+        "options": [
+          { "name": "At once", "voice": { "attackSec": 0.008 } },
+          { "name": "Gently", "voice": { "attackSec": 0.15 } }
+        ]
+      },
+      {
+        "id": "timbre",
+        "question": "Is the sound bright or dark?",
+        "term": "timbre",
+        "options": [
+          { "name": "Bright", "voice": { "cutoffHz": 3000 } },
+          { "name": "Dark", "voice": { "cutoffHz": 900 } }
+        ]
+      },
+      {
+        "id": "vibrato",
+        "question": "Is the note steady or wavering?",
+        "term": "straight tone or vibrato",
+        "options": [
+          { "name": "Steady", "voice": { "vibratoCents": 0 } },
+          { "name": "Wavering", "voice": { "vibratoCents": 30 } }
+        ]
+      }
+    ]
+  },
+  "controls": {
+    "playKey": "/",
+    "smallStep": 0.01,
+    "largeStep": 0.05,
+    "dragSpan": 1
+  },
+  "rules": {
+    "silentOverBars": 4,
+    "rushAhead": 0.25,
+    "rushOverBars": 2,
+    "arriveAt": 0.97,
+    "earlyBeforeBar": 23,
+    "backDown": 0.25,
+    "endBelow": 0.85
+  },
+  "cues": {
+    "behind": 0.35,
+    "headingDown": 0.05,
+    "countdownBars": 8
+  },
+  "sound": {
+    "ownLevel": 0.22,
+    "climbLevel": { "from": 0.12, "to": 0.37 },
+    "replayLevel": 0.25,
+    "playersLevel": 0.5,
+    "swellFrom": 0.3,
+    "room": { "level": 0.6, "seconds": 2.4, "ownSend": 0.3 },
+    "seats": { "count": 8, "nearestM": 1.5, "farthestM": 9, "arcDeg": 300 }
+  },
+  "orchestra": {
+    "players": 39,
+    "looseness": 0.4,
+    "families": [
+      {
+        "id": "high-strings",
+        "name": "High strings",
+        "overtones": [1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.12],
+        "cutoffHz": 3200,
+        "vibratoCents": 18,
+        "attackSec": 0.12,
+        "registers": [
+          { "lowMidi": 48, "highMidi": 84 },
+          { "lowMidi": 60, "highMidi": 96 },
+          { "lowMidi": 60, "highMidi": 96 }
+        ]
+      },
+      {
+        "id": "low-strings",
+        "name": "Low strings",
+        "overtones": [1, 0.5, 0.33, 0.25, 0.2, 0.17, 0.14, 0.12],
+        "cutoffHz": 1400,
+        "vibratoCents": 12,
+        "attackSec": 0.18,
+        "registers": [
+          { "lowMidi": 24, "highMidi": 60 },
+          { "lowMidi": 36, "highMidi": 72 },
+          { "lowMidi": 36, "highMidi": 72 }
+        ]
+      },
+      {
+        "id": "brass",
+        "name": "Brass",
+        "overtones": [1, 0.8, 0.7, 0.5, 0.4, 0.3, 0.2, 0.1],
+        "cutoffHz": 1700,
+        "vibratoCents": 4,
+        "attackSec": 0.05,
+        "registers": [
+          { "lowMidi": 36, "highMidi": 72 },
+          { "lowMidi": 48, "highMidi": 84 }
+        ]
+      },
+      {
+        "id": "flute",
+        "name": "Flute",
+        "overtones": [1, 0.25, 0.08, 0.03],
+        "cutoffHz": 4500,
+        "vibratoCents": 25,
+        "attackSec": 0.08,
+        "registers": [
+          { "lowMidi": 48, "highMidi": 84 },
+          { "lowMidi": 60, "highMidi": 96 },
+          { "lowMidi": 60, "highMidi": 96 }
+        ]
+      },
+      {
+        "id": "reed",
+        "name": "Reed",
+        "overtones": [1, 0, 0.6, 0, 0.35, 0, 0.2, 0, 0.1],
+        "cutoffHz": 2200,
+        "vibratoCents": 6,
+        "attackSec": 0.04,
+        "registers": [
+          { "lowMidi": 36, "highMidi": 72 },
+          { "lowMidi": 48, "highMidi": 84 }
+        ]
+      },
+      {
+        "id": "choir",
+        "name": "Choir",
+        "overtones": [1, 0.6, 0.4, 0.3, 0.2, 0.1],
+        "filter": "bandpass",
+        "cutoffHz": 900,
+        "q": 1.2,
+        "vibratoCents": 22,
+        "attackSec": 0.25,
+        "registers": [
+          { "lowMidi": 36, "highMidi": 72 },
+          { "lowMidi": 48, "highMidi": 84 }
+        ]
+      },
+      {
+        "id": "glass",
+        "name": "Glass",
+        "overtones": [1, 0, 0, 0.4, 0, 0, 0, 0.2],
+        "cutoffHz": 7000,
+        "vibratoCents": 0,
+        "attackSec": 0.35,
+        "registers": [
+          { "lowMidi": 60, "highMidi": 96 },
+          { "lowMidi": 72, "highMidi": 108 }
+        ]
+      },
+      {
+        "id": "plucked",
+        "name": "Plucked",
+        "overtones": [1, 0.6, 0.4, 0.3, 0.25, 0.2, 0.15, 0.1],
+        "cutoffHz": 2600,
+        "vibratoCents": 0,
+        "attackSec": 0,
+        "plucked": true,
+        "registers": [
+          { "lowMidi": 36, "highMidi": 72 },
+          { "lowMidi": 48, "highMidi": 84 },
+          { "lowMidi": 60, "highMidi": 96 }
+        ]
+      }
+    ],
+    "odds": {
+      "lagBars": { "tight": 0, "scattered": 1.5 },
+      "wander": { "tight": 0, "scattered": 0.3 },
+      "driftEveryBars": 2,
+      "wobble": { "depth": { "tight": 0, "scattered": 0.02 }, "perBar": { "min": 0.5, "max": 1.5 } },
+      "mutation": { "chance": { "tight": 0.2, "scattered": 0.8 }, "bars": { "min": 1, "max": 2 }, "depth": 0.25 },
+      "tuningCents": 12,
+      "vibratoHz": { "min": 4.5, "max": 6.5 },
+      "brightness": { "min": 0.7, "max": 1.3 },
+      "ownRhythm": { "tight": 0.1, "scattered": 1.2 },
+      "habits": [
+        { "habit": "held", "weight": 0.25 },
+        { "habit": "pulse", "weight": 0.4 },
+        { "habit": "pattern", "weight": 0.35 }
+      ],
+      "pulseBeats": [0.25, 0.3333, 0.5, 0.75, 1, 1.5, 2, 3],
+      "cellBeats": [0.5, 0.5, 1, 1, 1.5, 2],
+      "cellNotes": { "min": 2, "max": 4 },
+      "noteFill": { "min": 0.5, "max": 0.9 },
+      "stepped": 0.5,
+      "reachBeats": 1,
+      "strikeBeats": [0.5, 1, 2],
+      "climb": {
+        "pace": { "tight": 0.18, "scattered": 0.78 },
+        "drift": { "tight": 0.024, "scattered": 0.104 },
+        "aheadShare": 0.8,
+        "dipShare": 0.6,
+        "shortOfArrival": 0.03
+      }
+    }
+  }
+}

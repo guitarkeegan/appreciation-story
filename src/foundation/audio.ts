@@ -22,6 +22,11 @@ export function unlockAudio(): void {
   }
 }
 
+/** The sound system, once a tap or click has unlocked it. Nothing when the browser has none. */
+export function audioContext(): AudioContext | undefined {
+  return context;
+}
+
 export type ClickKind = "tap" | "beat" | "downbeat";
 
 const CLICK: Record<ClickKind, { hz: number; gain: number }> = {

@@ -24,53 +24,6 @@
   justify-items: center;
 }
 
-.light {
-  /* The beat light: a 2.5rem circle with a 3px ring, heavy enough to see at a glance. */
-  width: 2.5rem;
-  height: 2.5rem;
-  border-radius: var(--radius-round);
-  border: 3px solid var(--line);
-  background: transparent;
-}
-
-/*
- * The tap path adds and removes these classes by their plain names, so they
- * are marked global: the script never has to look a name up mid-take. The tap
- * pad and its pulse are in shared.css, because the lesson builder taps too.
- */
-.light:global(.flash) {
-  animation: light-flash var(--motion-base) ease-out;
-}
-
-.light:global(.flash-strong) {
-  animation: light-flash-strong var(--motion-slow) ease-out;
-}
-
-@keyframes light-flash {
-  from {
-    background: var(--pulse);
-    border-color: var(--pulse);
-  }
-}
-
-@keyframes light-flash-strong {
-  from {
-    background: var(--pulse);
-    border-color: var(--text);
-    transform: scale(1.5);
-  }
-}
-
-/* Reduced motion keeps the flash, which carries the beat, and drops movement. */
-@media (prefers-reduced-motion: reduce) {
-  @keyframes light-flash-strong {
-    from {
-      background: var(--pulse);
-      border-color: var(--text);
-    }
-  }
-}
-
 /* ----- Debug mode ----- */
 
 .debug ul {

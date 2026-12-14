@@ -27,12 +27,9 @@ export const MECHANICS: { [Key in MechanicKey]: MechanicEntry<Extract<Lesson, { 
   "play-it": playIt,
 };
 
-/** The mechanics that have results to read. */
+/** Every mechanic's way of reading results, in the order of the entries. */
 function resultReaders(): { key: MechanicKey; results: MechanicResults }[] {
-  return (Object.keys(MECHANICS) as MechanicKey[]).flatMap((key) => {
-    const results = MECHANICS[key].results;
-    return results ? [{ key, results }] : [];
-  });
+  return (Object.keys(MECHANICS) as MechanicKey[]).map((key) => ({ key, results: MECHANICS[key].results }));
 }
 
 /** Loads the activity screen for a lesson. */
@@ -65,12 +62,12 @@ export function pageOf(result: ResultEnvelope): Promise<Screen> | undefined {
   return undefined;
 }
 
-/** The grading table of every mechanic that has one, in the order the tables are shown. */
+/** The grading table of every mechanic, in the order the tables are shown. */
 export function gradingTables(): { mechanic: MechanicKey; table: GradingTable }[] {
   return resultReaders().map(({ key, results }) => ({ mechanic: key, table: results.table }));
 }
 
 /** A row's own cells, from the table of the mechanic that made its result. */
 export function cellsOf(scores: RowBase): string[] {
-  return MECHANICS[scores.mechanic].results?.table.cells(scores) ?? [];
+  return MECHANICS[scores.mechanic].results.table.cells(scores);
 }
