@@ -152,7 +152,7 @@ export function createStage(lesson: PlayItLesson, engine: ToneEngine, parts: Sta
   const show = (view: TakeView, state: StripState) => {
     if (!run) return;
     const beat = `${view.phase}:${view.bar}:${view.beat}`;
-    if (beat !== run.beatShown && (view.phase === "count-in" || view.phase === "playing")) {
+    if (beat !== run.beatShown && view.beat > 0 && (view.phase === "count-in" || view.phase === "playing")) {
       run.beatShown = beat;
       flash(view.beat === 1 || view.phase === "count-in");
     }
@@ -176,7 +176,9 @@ export function createStage(lesson: PlayItLesson, engine: ToneEngine, parts: Sta
       if (state.sounding) live?.start();
       else live?.stop();
     }
-    if (run) show(run.take.update((timeMs - run.startMs) / 1000, state.position, state.sounding), state);
+    // An event's time stamp is never taken to be later than now, in case a browser's two clocks disagree.
+    const at = Math.min(timeMs, performance.now());
+    if (run) show(run.take.update((at - run.startMs) / 1000, state.position, state.sounding), state);
     draw(state);
   };
 

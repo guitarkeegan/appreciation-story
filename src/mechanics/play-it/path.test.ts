@@ -36,9 +36,10 @@ function notesIn(sound: readonly boolean[]): number {
 describe("the recorder", () => {
   it("keeps pitch 4 times per bar and sound 64 times per bar", () => {
     const path = record(() => true);
-    expect(path.pitch).toHaveLength(96);
+    // 96 steps, and the position at the very end.
+    expect(path.pitch).toHaveLength(97);
     expect(path.sound).toHaveLength(1536);
-    expect(pitchCount(shape)).toBe(96);
+    expect(pitchCount(shape)).toBe(97);
     expect(soundCount(shape)).toBe(1536);
   });
 
@@ -113,6 +114,20 @@ describe("the recorder", () => {
   });
 });
 
+describe("the end of a take", () => {
+  it("keeps where the student was when the last bar ended", () => {
+    const total = barSec * shape.bars;
+    // At 0.9 a quarter of a bar before the end, and at the top when it ends.
+    const path = record(
+      () => true,
+      (sec) => (sec >= total ? 1 : 0.9),
+    );
+    expect(path.pitch.at(-2)).toBeCloseTo(0.9, 2);
+    expect(path.pitch.at(-1)).toBe(1);
+    expect(lineOf(path).position.at(-1)).toBeGreaterThan(0.99);
+  });
+});
+
 describe("a path in a link", () => {
   const sixteenth = barSec / 16;
   const busy = record(
@@ -125,8 +140,8 @@ describe("a path in a link", () => {
   });
 
   it("takes about one byte per pitch and one bit per sound slot", () => {
-    // 96 bytes of pitch and 192 of sound, as base64: 384 characters.
-    expect(encodePath(busy)).toHaveLength(384);
+    // 97 bytes of pitch and 192 of sound, as base64: 386 characters.
+    expect(encodePath(busy)).toHaveLength(386);
   });
 
   it("gives nothing for text that is not a path of this shape", () => {
@@ -142,6 +157,6 @@ describe("a path laid out as a line", () => {
     const path: Path = { pitch: [0, 1], sound: [true, true, false, true] };
     const line = lineOf(path);
     expect(line.sounding).toEqual([true, true, false, true]);
-    expect(line.position).toEqual([0, 0.5, 1, 1]);
+    expect(line.position).toEqual([0, 0.25, 0.5, 0.75]);
   });
 });

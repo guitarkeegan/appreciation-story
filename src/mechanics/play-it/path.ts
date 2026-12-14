@@ -13,7 +13,7 @@ import type { PlayItLesson } from "../../foundation/lesson";
 export type PathShape = Pick<PlayItLesson["take"], "bars" | "pitchPerBar" | "soundPerBar">;
 
 export interface Path {
-  /** The position at even steps through the take, from 0 to 1, in steps of 1/255. */
+  /** The position at even steps through the take, from its first instant to its last, from 0 to 1 in steps of 1/255. */
   pitch: number[];
   /** Whether the tone sounded in each short slot of the take. */
   sound: boolean[];
@@ -22,8 +22,9 @@ export interface Path {
 /** The steps a kept pitch can take: one byte in a link. */
 const PITCH_STEPS = 255;
 
+/** One more than the steps in a take, because the position at the very end is kept too. */
 export function pitchCount(shape: PathShape): number {
-  return shape.bars * shape.pitchPerBar;
+  return shape.bars * shape.pitchPerBar + 1;
 }
 
 export function soundCount(shape: PathShape): number {
@@ -139,7 +140,7 @@ export function lineOf(path: Path): Line {
   const end = path.pitch.length - 1;
   const position = Array.from({ length: slots }, (_, slot) => {
     if (end < 0) return 0;
-    const x = Math.min(end, (slot / slots) * path.pitch.length);
+    const x = (slot / slots) * end;
     const a = Math.floor(x);
     const b = Math.min(end, a + 1);
     return path.pitch[a]! * (1 - (x - a)) + path.pitch[b]! * (x - a);

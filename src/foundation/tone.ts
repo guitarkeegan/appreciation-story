@@ -276,15 +276,16 @@ export function createToneEngine(settings: ToneSettings): ToneEngine {
         quietly(setGain, undefined);
       },
       pitch(position) {
-        quietly(
-          () =>
-            made.oscillator.frequency.setTargetAtTime(
-              positionHz(position, range),
-              g.context.currentTime,
-              PITCH_GLIDE_SEC,
-            ),
-          undefined,
-        );
+        quietly(() => {
+          const frequency = made.oscillator.frequency;
+          const now = g.context.currentTime;
+          // While the tone sounds the pitch glides. While it is silent it jumps, so a new note starts on its own pitch.
+          if (on) frequency.setTargetAtTime(positionHz(position, range), now, PITCH_GLIDE_SEC);
+          else {
+            frequency.cancelScheduledValues(now);
+            frequency.setValueAtTime(positionHz(position, range), now);
+          }
+        }, undefined);
       },
       level(next) {
         level = next;

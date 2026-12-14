@@ -156,7 +156,10 @@ describe("readPlayResult", () => {
   });
 
   it("reads paths by the take they were played in, not by the lesson as it is now", () => {
-    const short: Path = { pitch: [0, 0.2, 0.4, 1], sound: Array.from({ length: 16 }, (_, slot) => slot % 3 === 0) };
+    const short: Path = {
+      pitch: [0, 0.2, 0.4, 0.8, 1],
+      sound: Array.from({ length: 16 }, (_, slot) => slot % 3 === 0),
+    };
     const envelope = toEnvelope(lesson, finished({ free: encodePath(short), climb: encodePath(short) }), true, "Ada")!;
     const read = readPlayResult({ ...envelope, d: { ...envelope.d, tk: [120, 4, 1, 4, 16] } })!;
     expect(read.parts[0]!.path).toEqual(short);

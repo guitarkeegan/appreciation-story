@@ -47,6 +47,12 @@ describe("a take", () => {
     expect(take.update(3 + 3 * 4 + 0.8, 0.5, true)).toMatchObject({ phase: "playing", bar: 5, beat: 2 });
   });
 
+  it("shows no beat in the moment before the count-in's first click", () => {
+    const take = createTake("free", lesson, 0.5);
+    expect(take.update(-0.1, 0.5, false)).toMatchObject({ phase: "count-in", beat: 0 });
+    expect(take.update(0, 0.5, false)).toMatchObject({ phase: "count-in", beat: 1 });
+  });
+
   it("never goes back in time", () => {
     const take = createTake("free", lesson, 0.5);
     take.update(10, 0.5, true);

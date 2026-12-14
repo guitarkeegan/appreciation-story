@@ -43,7 +43,11 @@ export interface StripInput {
   stop(): void;
 }
 
+/** Fields with keys of their own: text, a drop-down, radio buttons, a slider. They keep the arrows and the space bar. */
 const TYPING_TARGETS = "input, textarea, select, [contenteditable]";
+/** Fields where the play key types a character. Anywhere else it sounds the tone. */
+const TEXT_TARGETS =
+  "textarea, select, [contenteditable], input:not([type=radio]):not([type=checkbox]):not([type=range])";
 const OTHER_CONTROLS = "button, a[href], summary";
 /** Added to the page while the play key is held, so the pointer is hidden. See PlayIt.module.css. */
 export const HOLDING_CLASS = "play-it-holding";
@@ -55,7 +59,11 @@ export function listenToStrip(options: StripInputOptions): StripInput {
   let position = 0.5;
   /** The three ways the tone is held on. */
   let pointerHeld = false;
+  /** The one finger or mouse that holds the strip. Any other is ignored, so a second touch cannot move the pitch. */
+  let pointerId: number | undefined;
   let keyHeld = false;
+  /** The physical key that is held, so letting go is noticed even if Shift changed what the key types. */
+  let heldCode = "";
   let toggled = false;
   let lastY = 0;
 
@@ -75,9 +83,10 @@ export function listenToStrip(options: StripInputOptions): StripInput {
   };
 
   const onPointerDown = (event: PointerEvent) => {
-    if (!enabled()) return;
+    if (!enabled() || pointerHeld) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
     event.preventDefault();
+    pointerId = event.pointerId;
     strip.setPointerCapture(event.pointerId);
     strip.focus({ preventScroll: true });
     pointerHeld = true;
@@ -86,13 +95,13 @@ export function listenToStrip(options: StripInputOptions): StripInput {
     changed(event.timeStamp);
   };
   const onPointerMove = (event: PointerEvent) => {
-    if (!pointerHeld) return;
+    if (!pointerHeld || event.pointerId !== pointerId) return;
     const up = lastY - event.clientY;
     lastY = event.clientY;
     moveBy(up, event.timeStamp);
   };
   const onPointerUp = (event: PointerEvent) => {
-    if (!pointerHeld) return;
+    if (!pointerHeld || event.pointerId !== pointerId) return;
     pointerHeld = false;
     changed(event.timeStamp);
   };
@@ -104,6 +113,7 @@ export function listenToStrip(options: StripInputOptions): StripInput {
   const onPlayKey = (event: KeyboardEvent) => {
     event.preventDefault();
     if (event.repeat || keyHeld) return;
+    heldCode = event.code;
     onSource?.("pointer");
     holdKey(true, event.timeStamp);
   };
@@ -126,14 +136,18 @@ export function listenToStrip(options: StripInputOptions): StripInput {
   const onKeyDown = (event: KeyboardEvent) => {
     if (!enabled() || event.ctrlKey || event.metaKey || event.altKey) return;
     const target = event.target instanceof Element ? event.target : null;
-    // Typing in a field, a drop-down and a slider keep their own keys.
+    if (event.key === controls.playKey) {
+      // In a text field the play key is a character to type.
+      if (!target?.closest(TEXT_TARGETS)) onPlayKey(event);
+      return;
+    }
+    // A text field, a drop-down, radio buttons and a slider keep the arrows and the space bar.
     if (target?.closest(TYPING_TARGETS)) return;
-    if (event.key === controls.playKey) onPlayKey(event);
-    else if (event.key === "ArrowUp" || event.key === "ArrowDown") onArrow(event, event.key === "ArrowUp");
+    if (event.key === "ArrowUp" || event.key === "ArrowDown") onArrow(event, event.key === "ArrowUp");
     else if (event.key === " ") onSpace(event, target);
   };
   const onKeyUp = (event: KeyboardEvent) => {
-    if (event.key === controls.playKey && keyHeld) holdKey(false, event.timeStamp);
+    if (keyHeld && (event.code === heldCode || event.key === controls.playKey)) holdKey(false, event.timeStamp);
   };
 
   const release = () => {

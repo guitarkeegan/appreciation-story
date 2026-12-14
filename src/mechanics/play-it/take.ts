@@ -27,7 +27,7 @@ export interface TakeView {
   phase: "count-in" | "playing" | "done" | "ruined";
   /** The bar being counted, from 1. In the count-in, 0. */
   bar: number;
-  /** The beat of the bar, from 1. */
+  /** The beat of the bar, from 1. 0 in the moment before the count-in's first beat. */
   beat: number;
   /** Bars since the take began. Negative in the count-in. */
   elapsed: number;
@@ -67,6 +67,7 @@ export function createTake(kind: RunKind, lesson: PlayItLesson, startPosition: n
   return {
     update(sec, position, sounding) {
       if (ended) return ended;
+      if (sec < 0 && lastSec === 0) return { phase: "count-in", bar: 0, beat: 0, elapsed: -leadSec / barSec };
       lastSec = Math.max(lastSec, sec);
       const elapsed = (lastSec - leadSec) / barSec;
       if (elapsed < 0) {

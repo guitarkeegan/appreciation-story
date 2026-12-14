@@ -167,7 +167,7 @@ export function PlayIt(lesson: PlayItLesson, options: ScreenOptions): JSX.Elemen
   const onView = (view: TakeView) => {
     setCounting(view.phase === "count-in");
     setBarNow(view.bar);
-    setBeatNow(view.beat);
+    setBeatNow(Math.max(1, view.beat));
     const words = cueWords(view.cue);
     setCue(words);
     // A screen reader is told a cue when it appears, and the countdown once a bar.
