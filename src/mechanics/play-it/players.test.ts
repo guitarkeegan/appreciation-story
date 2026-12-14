@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import { findLesson, type PlayItLesson } from "../../foundation/lesson";
 import { soundCount, type Line } from "./path";
-import { generatePlayers, randomFrom, type OrchestraInputs, type Player } from "./players";
+import { randomFrom } from "../../foundation/random";
+import { generatePlayers, type OrchestraInputs, type Player } from "./players";
 import { advance, newTake, ruinAt, ruinAtEnd, type TakeSoFar } from "./rules";
 
 const lesson = findLesson("week-1/orchestra-night") as PlayItLesson;
