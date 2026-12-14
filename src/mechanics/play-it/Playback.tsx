@@ -213,10 +213,10 @@ export function Playback(props: PlaybackProps): JSX.Element {
           <li>
             seed {props.seed}, looseness {props.looseness.toFixed(2)}
           </li>
-          <For each={habits()}>
-            {([habit, count]) => (
+          <For each={habits()} keyed={([habit]) => habit}>
+            {(row) => (
               <li>
-                {count} {habit}
+                {row()[1]} {row()[0]}
               </li>
             )}
           </For>
