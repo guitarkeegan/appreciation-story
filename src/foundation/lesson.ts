@@ -99,9 +99,115 @@ export interface MapItLesson {
   pieces: MapPiece[];
 }
 
+/** A number that the looseness dial moves: its value at the tight end and at the scattered end. */
+export interface Dial {
+  tight: number;
+  scattered: number;
+}
+
+/** A number picked evenly between two ends. */
+export interface Span {
+  min: number;
+  max: number;
+}
+
+/** How a tone is made. Every part is optional where it is used to change another voice. */
+export interface VoiceSettings {
+  /** The strength of each overtone, the first being the note itself. Left out, the tone is a plain sawtooth. */
+  overtones?: number[];
+  filter?: "lowpass" | "bandpass";
+  cutoffHz: number;
+  q?: number;
+  /** How far the pitch wavers, in hundredths of a semitone. 0 is a straight tone. */
+  vibratoCents: number;
+  vibratoHz?: number;
+  /** Seconds a note takes to swell in. */
+  attackSec: number;
+  /** Strikes each note and lets it die away, and strikes again while the note is held. */
+  plucked?: boolean;
+}
+
+/** One thing the student decides about their instrument, such as how the sound starts. */
+export interface InstrumentChoice {
+  id: string;
+  /** The choice in plain words. */
+  question: string;
+  /** The musical term for it, shown beside the plain words. */
+  term: string;
+  /** The first option is the one an instrument starts with. */
+  options: { name: string; voice: Partial<VoiceSettings> }[];
+}
+
+/** The lowest and highest note an instrument plays, as MIDI note numbers. */
+export interface NoteRange {
+  lowMidi: number;
+  highMidi: number;
+}
+
+/** A kind of instrument a generated player may play. */
+export interface InstrumentFamily extends VoiceSettings {
+  id: string;
+  name: string;
+  /** The ranges a player of this family may be given. Listing one twice doubles its odds. */
+  registers: NoteRange[];
+}
+
+/** What a player does with note lengths when it does not follow the student's. */
+export type RhythmHabit = "held" | "pulse" | "pattern";
+
 /**
- * A lesson where the student plays an instrument among generated players.
- * Only what every lesson has, until issue #26 adds the take and its rules.
+ * The odds the generated players are drawn from. A different lesson is a
+ * different set of odds. Positions are fractions of the range, from 0 to 1.
+ */
+export interface PlayerOdds {
+  /** Lead or lag behind the shape, in bars: most players near none, a few this far or further. */
+  lagBars: Dial;
+  /** How far a player may sit from the shape it follows. */
+  wander: Dial;
+  /** A player's distance from the shape drifts to a new place this often. */
+  driftEveryBars: number;
+  /** A slow waver around the line. */
+  wobble: { depth: Dial; perBar: Span };
+  /** Now and then a player leaves its path for a while, then returns. */
+  mutation: { chance: Dial; bars: Span; depth: number };
+  /** No two players are quite in tune: up to this many hundredths of a semitone either way. */
+  tuningCents: number;
+  vibratoHz: Span;
+  /** A player's filter is this many times its family's. */
+  brightness: Span;
+  /** The chance that a player plays its own note lengths. Above 1 means every player. */
+  ownRhythm: Dial;
+  /** How often each habit is picked, among players with their own note lengths. */
+  habits: { habit: RhythmHabit; weight: number }[];
+  /** Note lengths, in beats, that a "pulse" player may repeat. */
+  pulseBeats: number[];
+  /** Note lengths, in beats, that a "pattern" player builds its cell from. */
+  cellBeats: number[];
+  cellNotes: Span;
+  /** The share of each note length that sounds. */
+  noteFill: Span;
+  /** The chance that a player with its own note lengths holds one pitch for each note. */
+  stepped: number;
+  /** A player plays only where the student is playing, give or take this many beats. */
+  reachBeats: number;
+  /** Beats between strikes of a held note, for a plucked instrument. */
+  strikeBeats: number[];
+  climb: {
+    /** How much players differ in where they do most of their climbing. */
+    pace: Dial;
+    drift: Dial;
+    /** The share of each take rule's limit a player may use, so its path never breaks the rule. */
+    aheadShare: number;
+    dipShare: number;
+    /** Before the last bars, a player stays this far below the position that counts as arriving. */
+    shortOfArrival: number;
+  };
+}
+
+/**
+ * A lesson where the student builds an instrument and plays it among generated
+ * players: once freely, then to a rule. Positions are fractions of the
+ * instrument's range, from 0 to 1, counted in pitch steps.
  */
 export interface PlayItLesson {
   id: string;
@@ -109,6 +215,98 @@ export interface PlayItLesson {
   contentVersion: number;
   title: string;
   intro: string[];
+  /** The story text of each step. */
+  story: {
+    /** Sets up the empty bars. */
+    problem: string[];
+    /** Before the free take. */
+    free: string[];
+    /** Before the players take the student's idea. */
+    orchestra: string[];
+    /** The instruction the players were given, before the climb. */
+    climb: string[];
+    finish: string[];
+  };
+  take: {
+    bpm: number;
+    beatsPerBar: number;
+    bars: number;
+    countInBars: number;
+    /** How often the pitch is kept in a recorded path, per bar. */
+    pitchPerBar: number;
+    /** How often sounding or not is kept in a recorded path, per bar. */
+    soundPerBar: number;
+  };
+  instrument: NoteRange & {
+    nameMaxLength: number;
+    /** The voice before the student's choices change it. */
+    voice: VoiceSettings;
+    choices: InstrumentChoice[];
+  };
+  controls: {
+    /** The key held to sound the tone while the mouse or trackpad moves the pitch. */
+    playKey: string;
+    /** How far an arrow key moves the pitch. */
+    smallStep: number;
+    /** How far it moves with the modifier key held. */
+    largeStep: number;
+    /** Strip heights of finger or pointer travel that cover the whole range. */
+    dragSpan: number;
+  };
+  /** When a take is ruined. Only the silence rule applies to the free take. */
+  rules: {
+    /** Not started, or not sounding, for longer than this many bars. */
+    silentOverBars: number;
+    /** Rushing: further ahead of time than this, for longer than `rushOverBars`. */
+    rushAhead: number;
+    rushOverBars: number;
+    /** Arrived: at this position or above. */
+    arriveAt: number;
+    /** Arrived early: arrived before this bar begins. */
+    earlyBeforeBar: number;
+    /** Went back down: this far below the highest point so far. */
+    backDown: number;
+    /** Did not arrive: below this when the last bar ends. */
+    endBelow: number;
+  };
+  /** Text cues in the climb. They guide the student and fail nothing. */
+  cues: {
+    /** Falling behind: further behind time than this. */
+    behind: number;
+    /** Heading down: further below the highest point than this. */
+    headingDown: number;
+    /** The bars left and the height reached are shown for this many final bars. */
+    countdownBars: number;
+  };
+  sound: {
+    /** Loudness of the student's tone in the free take, from 0 to 1. */
+    ownLevel: number;
+    /** Its loudness in the climb, at the first bar and at the last. */
+    climbLevel: { from: number; to: number };
+    /** Loudness of the student's line in a playback. */
+    replayLevel: number;
+    /** Loudness of all the players together in a playback. */
+    playersLevel: number;
+    /** In the climb's playback every line swells from this share of its loudness to all of it. */
+    swellFrom: number;
+    room: {
+      /** How much of the room is heard, from 0 to 1. */
+      level: number;
+      /** Seconds the echo lasts. */
+      seconds: number;
+      /** The share of the student's own tone sent to the room. */
+      ownSend: number;
+    };
+    /** The places the players share, in an arc around the listener. */
+    seats: { count: number; nearestM: number; farthestM: number; arcDeg: number };
+  };
+  orchestra: {
+    players: number;
+    /** Where the looseness dial starts, from 0 (tight) to 1 (scattered). */
+    looseness: number;
+    families: InstrumentFamily[];
+    odds: PlayerOdds;
+  };
 }
 
 export type Lesson = FeelItLesson | MapItLesson | PlayItLesson;
