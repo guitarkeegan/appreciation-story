@@ -82,6 +82,10 @@ export function listenToStrip(options: StripInputOptions): StripInput {
     changed(timeMs);
   };
 
+  const refuse = (event: Event) => {
+    if (enabled() && event.cancelable) event.preventDefault();
+  };
+
   const onPointerDown = (event: PointerEvent) => {
     if (!enabled() || pointerHeld) return;
     if (event.pointerType === "mouse" && event.button !== 0) return;
@@ -163,6 +167,10 @@ export function listenToStrip(options: StripInputOptions): StripInput {
   strip.addEventListener("pointermove", onPointerMove);
   strip.addEventListener("pointerup", onPointerUp);
   strip.addEventListener("pointercancel", onPointerUp);
+  // On an iPhone a finger that rests on the strip is a long press, which brings up the text loupe and the
+  // copy menu over the words nearby. Refusing the touch itself stops both. The pointer events still arrive.
+  strip.addEventListener("touchstart", refuse, { passive: false });
+  strip.addEventListener("contextmenu", refuse);
   document.addEventListener("mousemove", onMouseMove);
   window.addEventListener("keydown", onKeyDown);
   window.addEventListener("keyup", onKeyUp);
@@ -182,6 +190,8 @@ export function listenToStrip(options: StripInputOptions): StripInput {
       strip.removeEventListener("pointermove", onPointerMove);
       strip.removeEventListener("pointerup", onPointerUp);
       strip.removeEventListener("pointercancel", onPointerUp);
+      strip.removeEventListener("touchstart", refuse);
+      strip.removeEventListener("contextmenu", refuse);
       document.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("keydown", onKeyDown);
       window.removeEventListener("keyup", onKeyUp);
