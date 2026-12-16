@@ -6,6 +6,7 @@ import { siteRoot } from "../foundation/site";
 import { loadStored } from "../foundation/storage";
 import { Builder } from "../mechanics/feel-it/builder/Builder";
 import { builderStorageKey, startFrom } from "../mechanics/feel-it/builder/draft";
+import { addHomeLink } from "./home-link";
 import { specFromLink } from "../mechanics/feel-it/spec";
 
 const encoded = readLessonParam(location, { plainJson: true });
@@ -16,5 +17,6 @@ const start = startFrom(specFromLink(encoded, { plainJson: true }), encoded, {
 });
 // Pasting another setup link into this tab changes only the part after the #.
 window.addEventListener("hashchange", () => location.reload());
+addHomeLink();
 
 render(() => Builder(start, { siteRoot: siteRoot() }), document.getElementById("app")!);

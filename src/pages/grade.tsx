@@ -18,6 +18,7 @@ import { gradeResults, readAssignment, type GradedRow } from "../mechanics/gradi
 import type { GradingTable } from "../mechanics/mechanic";
 import { cellsOf, gradingTables } from "../mechanics/registry";
 import styles from "./grade.module.css";
+import { addHomeLink } from "./home-link";
 
 /**
  * The assignment code is kept for next time. Only a code that was read is
@@ -243,4 +244,5 @@ function GradePage(): JSX.Element {
   );
 }
 
+addHomeLink(styles.wide);
 render(() => <GradePage />, document.getElementById("app")!);

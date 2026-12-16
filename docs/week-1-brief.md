@@ -22,8 +22,8 @@ Last updated Dec 13, 2026.
 - **The hand-in step is shared** (Dec 9, 2026): the name box and "copy result link" button are one component, `src/components/HandIn.tsx`, used by "Feel it" and "Map it". Grading is split the same way: what every mechanic shares is in `src/foundation/grading.ts`, and each mechanic reads its own results.
 - **Activity 3, "Orchestra night", is built and not yet deployed** (Dec 13, 2026), issues #26 to #34 and #36. Its address is `/week-1/orchestra-night/`. It has: building the instrument, the empty bars, the free take, the orchestra playback with the looseness dial, the climb with its rules, cues and practice setting, the hand-in step, the result page with both replays, the grading table and debug mode. The story text and the note ranges are marked DRAFT.
 - **How Orchestra night was checked** (Dec 13, 2026): by unit tests, by a second agent reading the code for faults, and by an agent driving the built site in a desktop browser with no screen and no speakers. The sound was measured there, not heard: the tone, the clicks and a playback of 39 players all reached the output without clipping. There, both takes, both playbacks, the dial, the result link, the result page and the grading table worked, at laptop and phone width, by the `/` key with the mouse, by dragging on the strip and by keyboard alone. **Nobody has heard it yet.** Not checked: the sound itself, any phone, touch, a screen reader, and the dev build's Solid warnings, because the dev server was not running.
-- **Orchestra night on the iPhone** (Dec 15, 2026): the instructor played it on an iPhone, after playing the student side on a laptop the day before. The sound was fine and the activity worked. One fault: while dragging on the strip, the iPhone's text loupe and copy menu sometimes came up. The strip now refuses the long press that brings them up. That fix has not been tried on the iPhone yet.
-- **Still to check on real devices for Orchestra night** (issues #29 and #35): the long-press fix on the iPhone, and whichever of these the iPhone check did not cover: 39 players and the room without crackling on an iPhone with headphones, the tone with the ringer on silent, touch dragging, a mid-range Android phone, phone speakers, locking the phone mid-take, wireless headphones, and a screen reader.
+- **Orchestra night on the iPhone** (Dec 15, 2026): the instructor played it on an iPhone, after playing the student side on a laptop the day before. The sound was fine and the activity worked. Both checks of issue #29 passed: 39 players and the room played on headphones without crackling, and the tone sounded with the ringer on silent. One fault: while dragging on the strip, the iPhone's text loupe and copy menu sometimes came up. The strip now refuses the long press that brings them up. The instructor tried the fix on the iPhone on Dec 16, 2026: the loupe no longer comes up.
+- **Still to check on real devices for Orchestra night** (issue #35): a mid-range Android phone, phone speakers, locking the phone mid-take, wireless headphones, and a screen reader.
 - **Still to come from the instructor for Orchestra night** (issue #37): the story text, the note ranges, the final numbers and the choice of instrument families.
 - **The prototype page is deleted** (Dec 13, 2026, issue #36). "What the prototype had that the activity does not", in Activity 3, lists what was dropped.
 - **Next:** the instructor plays Orchestra night on a laptop and a phone, and supplies its text and numbers (issues #35 and #37). The instructor sets the final section times for "Label the tape box" by ear with `?debug` (issue #19), and that activity has its phone and accessibility pass (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
@@ -96,6 +96,14 @@ These rules apply to every activity and are not open to trade-offs.
 ## Shared foundation
 
 Five pieces are shared by every activity. Build each one inside milestone 1 or 2, only as far as that milestone needs.
+
+### Getting around
+
+Added Dec 16, 2026.
+
+- **Home link:** the activity, result, grading and builder pages show "All activities" at the top, a link to the home page. The student page of a teacher-made lesson does not, because the home page links to the builder.
+- **Saved work:** with `?debug`, the home page lists everything the site has saved in this browser. Each item has a "Clear" button, and "Clear everything" asks first. Students get no such control: clearing would let a student redo a first check or reset a take count. The home link keeps `?debug`, so the list is one step from an activity in debug mode.
+- **Storage keys:** a lesson's saved work is kept under its kind, the lesson's address, then whatever tells one copy from another. `lessonKey` in `src/foundation/storage.ts` builds every such key, which is how the list finds each lesson's title. The keys are the same as before, so nothing saved is lost.
 
 ### Tap input
 
@@ -461,7 +469,7 @@ _A take_
 - **A take keeps time by the page's clock,** not the audio clock, and every key press, touch and movement is timed by the event's own time stamp, as tapping is. The clicks are scheduled on the audio clock from the same start. The two clocks drift apart by a few milliseconds over a take, which no rule can notice.
 - **The recorder is told of every change,** at the moment it happens, and once per screen frame. The time between two updates is credited to what was true before the later one. A note shorter than a screen frame is still kept.
 - **The position at the very end of a take is kept,** as one more pitch after the last step. Without it a student who reached the top in the last quarter bar was replayed ending below it, while every player arrived.
-- **A finger resting on the strip is not a long press.** On an iPhone a long press brings up the text loupe and the copy menu over the words nearby, even though the strip's own text cannot be selected. The strip refuses the touch itself (`touchstart`) and the menu, which stops both. The pointer events that play the note still arrive.
+- **A finger resting on the strip is not a long press.** On an iPhone a long press brings up the text loupe and the copy menu over the words nearby, even though the strip's own text cannot be selected. The strip refuses the touch itself (`touchstart`) and the menu, which stops both. The pointer events that play the note still arrive. Confirmed on the instructor's iPhone on Dec 16, 2026.
 - **One finger plays the strip.** A second finger that touches it is ignored, so a stray thumb cannot move the pitch or end the note.
 - **The play key works wherever focus is,** except in a text box, where `/` is a character to type. Letting go is noticed by the physical key, so pressing Shift while holding it does not leave the note stuck on.
 - **A note starts on its own pitch.** While the tone is silent the pitch jumps to where the strip is. While it sounds, the pitch glides over about 20 ms.
@@ -520,7 +528,7 @@ The prototype page, `dev/orchestra-strip/`, settled four things: hold to sound, 
 
 **Open questions**
 
-- **The rest of the phone checks.** An iPhone take worked and sounded fine (Dec 15, 2026). Not yet tried: the long-press fix, an Android phone, phone speakers, wireless headphones, locking the phone mid-take, and a screen reader.
+- **The rest of the phone checks.** An iPhone take worked and sounded fine, with all 39 players on headphones and with the ringer on silent (Dec 15, 2026). Not yet tried: an Android phone, phone speakers, wireless headphones, locking the phone mid-take, and a screen reader.
 - **The `/` key on other keyboards.** On some keyboard layouts `/` needs Shift. The key is one setting in the lesson data.
 - **The pointer stops at the edge of the screen.** While the `/` key is held the pointer is hidden but not locked, so the pitch stops moving when the pointer reaches the top or bottom of the screen. The student lets go and presses again to carry on. Locking the pointer would fix it, and shows a browser message each time.
 - **The limiter is gentle.** It is the browser's compressor, not a hard ceiling. A playback measured 0.46 of full scale at its loudest, so there is room, but it has not been heard on a phone speaker.

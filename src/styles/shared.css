@@ -6,11 +6,27 @@
 
 /* ----- Page ----- */
 
-.activity {
+.activity,
+.site-nav {
   /* The reading column. */
   max-width: 34rem;
   margin: 0 auto;
+}
+
+.activity {
   padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+/* The link back to the list of activities, above the page. */
+.site-nav {
+  padding: var(--space-2) var(--space-4) 0;
+  font-size: var(--text-sm);
+}
+
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--target-min);
 }
 
 /* The title is a second-level heading where an activity is shown inside another page. */

@@ -14,7 +14,7 @@ import type { JSX } from "@solidjs/web";
 import { HandIn } from "../../components/HandIn";
 import type { PlayItLesson } from "../../foundation/lesson";
 import { newAttemptCode, resultUrl } from "../../foundation/result-link";
-import { loadStored, saveStored } from "../../foundation/storage";
+import { lessonKey, loadStored, saveStored } from "../../foundation/storage";
 import { createToneEngine } from "../../foundation/tone";
 import type { ScreenOptions } from "../mechanic";
 import { choiceWords, cleanInstrumentName, newInstrument, voiceOf, type Instrument } from "./instrument";
@@ -42,7 +42,7 @@ interface Outcome {
 export function PlayIt(lesson: PlayItLesson, options: ScreenOptions): JSX.Element {
   const debug = options.mode === "debug";
   const { take: shape, instrument: rules, story } = lesson;
-  const storageKey = `play:${lesson.id}${debug ? ":debug" : ""}`;
+  const storageKey = lessonKey("play", lesson.id, debug && "debug");
   const engine = createToneEngine(lesson.sound);
 
   // A signal read straight after it is written still gives the old value, so
