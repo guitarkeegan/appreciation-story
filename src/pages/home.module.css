@@ -5,3 +5,27 @@
 .activityList li {
   padding: var(--space-2) 0;
 }
+
+/* What the site has saved in this browser, one row each with its "Clear" button. */
+.savedList {
+  list-style: none;
+  padding: 0;
+}
+
+.savedList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: var(--border-hair) solid var(--line);
+}
+
+/* The key as it is stored, under the lesson's title. It has no spaces, so it breaks anywhere. */
+.savedKey {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}

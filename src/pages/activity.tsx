@@ -4,6 +4,7 @@ import { render } from "@solidjs/web";
 import { findLesson } from "../foundation/lesson";
 import { siteRoot } from "../foundation/site";
 import { loadScreen } from "../mechanics/registry";
+import { addHomeLink } from "./home-link";
 import { LoadProblem } from "./Problem";
 
 const base = import.meta.env.BASE_URL;
@@ -21,6 +22,7 @@ if (!lesson) {
   root.innerHTML = `<main class="activity"><h1>Activity not found</h1><p><a href="${base}">Back to the activities</a></p></main>`;
 } else {
   document.title = lesson.title;
+  addHomeLink();
   const options = { mode: debug ? "debug" : "student", siteRoot: siteRoot() } as const;
   void loadScreen(lesson, options).then(
     (screen) => render(screen, root),

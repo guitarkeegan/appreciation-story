@@ -13,7 +13,7 @@ import { clockWords } from "../../foundation/clock-words";
 import type { MapItLesson, MapPiece } from "../../foundation/lesson";
 import { newAttemptCode, resultUrl } from "../../foundation/result-link";
 import { watchTime } from "../../foundation/sound-source";
-import { loadStored, removeStored, saveStored } from "../../foundation/storage";
+import { lessonKey, loadStored, removeStored, saveStored } from "../../foundation/storage";
 import { createVideo, watchUrl, type Video } from "../../foundation/video";
 import {
   choose,
@@ -116,7 +116,7 @@ function PieceMap(lesson: MapItLesson, piece: MapPiece, options: PieceOptions): 
   const labelName = (id: string) => labels.find((label) => label.id === id)?.name ?? id;
   // The key leaves out the lesson's version, so a corrected answer key does
   // not hand a student a second first check.
-  const storageKey = `map:${lesson.id}:${piece.id}${debug ? ":debug" : ""}`;
+  const storageKey = lessonKey("map", lesson.id, piece.id, debug && "debug");
   const fresh = () => newProgress(newAttemptCode(), sections.length);
   const stored = loadStored<PieceProgress>(storageKey);
 

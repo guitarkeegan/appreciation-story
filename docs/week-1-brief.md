@@ -97,6 +97,14 @@ These rules apply to every activity and are not open to trade-offs.
 
 Five pieces are shared by every activity. Build each one inside milestone 1 or 2, only as far as that milestone needs.
 
+### Getting around
+
+Added Dec 16, 2026.
+
+- **Home link:** the activity, result, grading and builder pages show "All activities" at the top, a link to the home page. The student page of a teacher-made lesson does not, because the home page links to the builder.
+- **Saved work:** with `?debug`, the home page lists everything the site has saved in this browser. Each item has a "Clear" button, and "Clear everything" asks first. Students get no such control: clearing would let a student redo a first check or reset a take count. The home link keeps `?debug`, so the list is one step from an activity in debug mode.
+- **Storage keys:** a lesson's saved work is kept under its kind, the lesson's address, then whatever tells one copy from another. `lessonKey` in `src/foundation/storage.ts` builds every such key, which is how the list finds each lesson's title. The keys are the same as before, so nothing saved is lost.
+
 ### Tap input
 
 - **Sources:** the space bar or any letter key, a mouse click, and a large touch pad on phones. Instructions on screen name only the letter keys and the tap pad: the space bar still works, but the instructor found it less accurate (Dec 6, 2026).

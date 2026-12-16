@@ -3,6 +3,7 @@ import "../styles/index.css";
 import { render } from "@solidjs/web";
 import { decodeResult, readResultParam, type DecodeFailure } from "../foundation/result-link";
 import { pageOf } from "../mechanics/registry";
+import { addHomeLink } from "./home-link";
 import { LoadProblem, Problem } from "./Problem";
 
 const FAILURE_WORDS: Record<DecodeFailure, string> = {
@@ -19,6 +20,7 @@ window.addEventListener("hashchange", () => location.reload());
 // Each mechanic reads its own results and gives nothing back for another's.
 const page = decoded.ok ? pageOf(decoded.result) : undefined;
 const root = document.getElementById("app")!;
+addHomeLink();
 
 if (!decoded.ok) {
   render(() => <Problem heading="Result not shown" message={FAILURE_WORDS[decoded.reason]} />, root);

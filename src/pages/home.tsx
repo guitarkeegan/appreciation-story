@@ -1,9 +1,11 @@
 /** A plain list of the activities built so far. The week 1 page replaces it later. */
 import "../styles/index.css";
-import { For } from "solid-js";
+import { For, Show } from "solid-js";
 import { render } from "@solidjs/web";
 import { activityUrl, allLessons } from "../foundation/lesson";
+import { inDebug } from "./home-link";
 import styles from "./home.module.css";
+import { SavedWork } from "./SavedWork";
 
 render(
   () => (
@@ -29,6 +31,9 @@ render(
           <a href={`${import.meta.env.BASE_URL}grade/`}>Grade results</a>
         </li>
       </ul>
+      <Show when={inDebug()}>
+        <SavedWork />
+      </Show>
     </main>
   ),
   document.getElementById("app")!,

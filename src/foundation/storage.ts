@@ -32,6 +32,33 @@ export function removeStored(key: string): void {
   }
 }
 
+/**
+ * The key for a lesson's saved work: the kind of work, the lesson, then
+ * whatever tells one copy from another, such as a piece or "debug". Every
+ * mechanic builds its keys here, so the home page can tell which lesson a
+ * key belongs to.
+ */
+export function lessonKey(kind: string, lessonId: string, ...rest: (string | false)[]): string {
+  return [kind, lessonId, ...rest.filter(Boolean)].join(":");
+}
+
+/** The lesson named by a key that `lessonKey` built. Other keys give nothing, or a name no lesson has. */
+export function lessonIdOfKey(key: string): string | undefined {
+  return key.split(":")[1];
+}
+
+/** Every key this site has stored on this device, in order. */
+export function storedKeys(): string[] {
+  try {
+    return Object.keys(localStorage)
+      .filter((key) => key.startsWith(PREFIX))
+      .map((key) => key.slice(PREFIX.length))
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
 const NAME_KEY = "student-name";
 
 /** The name the student last typed on this device, for any activity. */

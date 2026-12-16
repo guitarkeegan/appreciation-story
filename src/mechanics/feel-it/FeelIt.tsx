@@ -13,7 +13,7 @@ import { HandIn } from "../../components/HandIn";
 import { playClick, unlockAudio } from "../../foundation/audio";
 import type { FeelItLesson } from "../../foundation/lesson";
 import { newAttemptCode, resultUrl } from "../../foundation/result-link";
-import { loadStored, saveStored } from "../../foundation/storage";
+import { lessonKey, loadStored, saveStored } from "../../foundation/storage";
 import { listenForTaps } from "../../foundation/tap-input";
 import { createVideo, watchUrl, type Video } from "../../foundation/video";
 import { ScoreLines, TempoChart } from "./ResultParts";
@@ -42,7 +42,8 @@ interface Run {
 export type FeelItMode = "student" | "debug" | "tryout";
 
 /** Added to where takes are counted, so debug and try-out takes keep their own count. */
-const STORAGE_SUFFIX: Record<FeelItMode, string> = { student: "", debug: ":debug", tryout: ":test" };
+/** Keeps each mode's takes apart in the browser. */
+const STORAGE_PART: Record<FeelItMode, string> = { student: "", debug: "debug", tryout: "test" };
 
 export interface FeelItOptions {
   /**
@@ -80,7 +81,7 @@ export function FeelIt(lesson: FeelItLesson, options: FeelItOptions): JSX.Elemen
   const needed = tapsNeeded(take);
   const debug = options.mode === "debug";
   const marked = options.mode !== "student";
-  const storageKey = `progress:${lesson.id}:v${lesson.contentVersion}${STORAGE_SUFFIX[options.mode]}`;
+  const storageKey = lessonKey("progress", lesson.id, `v${lesson.contentVersion}`, STORAGE_PART[options.mode]);
 
   // ----- Screen state -----
   const [phase, setPhase] = createSignal<Phase>("ready");
