@@ -80,11 +80,11 @@ Week 1's "Orchestra night" is the first activity of a kind that may return: the 
 
 ## Compare it
 
-The student hears one thing two ways and says what changed. Most of it is scored automatically. Week 1's "Speed up the tape" is the first use.
+The student hears one thing two ways and says what changed. Most of it is scored automatically. Week 1's "Match the mix" is the first use.
 
 | Form | Where it comes up |
 | --- | --- |
-| Adjusts a control until the sound matches a target | Tape speed (1) |
+| Adjusts a control until the sound matches a target | The faders of a mix (1) |
 | Picks one of two | Which sound a written note shape shows (2). A melody that moves by step against one that leaps (5) |
 | Sorts clips into named groups | Straight or swung (4). Smooth or tense (6). Major or minor (6). Opera characters into sides, by ear (8) |
 | Matches one set of things to another | Musical styles to characters (7). Voice types to characters (8). Drawn shapes to melodies (5) |

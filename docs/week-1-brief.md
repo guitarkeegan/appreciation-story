@@ -6,7 +6,7 @@ This brief tells a coding agent what to build for week 1 of a free music lessons
 
 ## Status
 
-Last updated Dec 13, 2026.
+Last updated Dec 17, 2026.
 
 - **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop and, for one take each, in Chrome and Safari on an iPhone. A take runs from start to result link on the iPhone.
 - **Checked on the iPhone (Dec 7, 2026):** the song starts from the start button alone, the music cuts off at the stop time instead of fading, as expected, and the tap clicks sound with the ringer on silent.
@@ -26,6 +26,7 @@ Last updated Dec 13, 2026.
 - **Still to check on real devices for Orchestra night** (issue #35): a mid-range Android phone, phone speakers, locking the phone mid-take, wireless headphones, and a screen reader.
 - **Still to come from the instructor for Orchestra night** (issue #37): the story text, the note ranges, the final numbers and the choice of instrument families.
 - **The prototype page is deleted** (Dec 13, 2026, issue #36). "What the prototype had that the activity does not", in Activity 3, lists what was dropped.
+- **Activity 4 is redesigned** (Dec 17, 2026), before any of milestone 5 is built. "Speed up the tape" is replaced by "Match the mix": the student moves faders until their mix matches the one the producer wants. Its recordings come from a stem library on the site. See "Activity 4" and "Stem sets".
 - **Next:** the instructor plays Orchestra night on a laptop and a phone, and supplies its text and numbers (issues #35 and #37). The instructor sets the final section times for "Label the tape box" by ear with `?debug` (issue #19), and that activity has its phone and accessibility pass (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
@@ -74,7 +75,7 @@ Week 1 has one story moment and six activities:
 | 1 | Find the tempo | Feel it | Taps along with the opening of a song, then holds the tempo alone for 4 bars |
 | 2 | Label the tape box | Map it | Labels the sections of a song while it plays in an embedded video |
 | 3 | Orchestra night | Feel it | Builds an instrument, fills 24 empty bars with it, then glides from low to high without rushing |
-| 4 | Speed up the tape | Compare it | Changes tape speed to match a target sound |
+| 4 | Match the mix | Compare it | Moves the faders of a multitrack recording until the mix matches a target |
 | 5 | Cut a loop | Make it | Cuts a tape so that it repeats smoothly |
 | 6 | Bounce down | Make it | Mixes four tracks onto one, then discovers the mix cannot be undone |
 
@@ -539,15 +540,39 @@ The prototype page, `dev/orchestra-strip/`, settled four things: hold to sound, 
 
 Three small activities teach 1960s tape techniques. Each is one screen: a simple drawing of a tape machine or mixing desk, a few working controls, and one goal. All sound is original audio made for the app, with placeholders until real recordings exist.
 
-### Activity 4: Speed up the tape
+### Activity 4: Match the mix
 
-The band wants a voice to sound younger, and the student changes the tape speed to get there.
+The producer has a mix in mind, and the student sets the faders to match it by ear. It replaces "Speed up the tape" (decided Dec 17, 2026): making a voice sound younger was a weak premise for a band in their twenties, and matching a tape speed was not engaging. "Match the mix" is a working name.
 
-- **Control:** one speed knob from half speed to double speed. Pitch and tempo change together, as they do on tape. Do not correct the pitch.
-- **Goal:** match a target. The student switches between "what they want" and "my tape" and adjusts until the two agree.
-- **Rounds:** three targets: clearly faster, clearly slower, and a subtle change of about 6%.
-- **Passing a round:** the chosen speed is within 2% of the target.
-- **Result:** how far off each round was, and how many tries each took.
+- **Controls:** one fader for each track of a stem set.
+- **Goal:** match a target. The student switches between "what the producer wants" and "my mix" and adjusts until the two agree. The target's fader positions are never shown.
+- **Scoring the balance, not the loudness:** a mix with every fader a little lower than the target is still a match. What is compared is how loud each track is against the others.
+- **Equal loudness when switching:** the two mixes play at the same overall loudness, so the student compares the balance and not the volume.
+- **Result:** how far off each track was, and how many tries it took.
+- **Effects are optional controls.** A lesson can switch on a further control, such as reverb on one track, and it becomes one more value in the target. Week 1 may ship with faders only.
+- **Made to be teacher-writable.** A lesson is the name of a stem set, the target, the tolerance and the controls that are on. A builder for it is not part of milestone 5, but the lesson data must not stand in its way.
+- **Headphones advised.** Bass level and reverb are hard to judge on a phone's speakers.
+
+Open, to settle before building: the number of rounds, the tolerance, and whether a second kind of round asks what changed between two mixes, such as "which one has reverb on the voice?".
+
+### Stem sets
+
+A stem set is a multitrack recording the app plays itself: a folder of audio files, one per track, and a description file (decided Dec 17, 2026).
+
+- **The description holds** the title, the credit and the licence, each track's name and file in fader order, and the tempo and the number of bars.
+- **The library lives on the site,** in `public/stems/`, one folder per set. Only the instructor adds a set.
+- **One set can serve many lessons.** "Cut a loop" and "Bounce down" may use the same recording as activity 4.
+- **A lesson names a set and adds its own numbers.** A lesson link holds the set's name and a few numbers, never audio.
+- **A set's address can point anywhere.** A track is a name and an audio address, so a set hosted elsewhere needs no new format. Only library sets are built now.
+- **A published set is frozen,** as a lesson format is. A changed file would change what old links sound like, so a new version is a new folder.
+- **Clips are short:** 30 to 60 seconds, about 0.5 to 1 MB per track.
+
+Not built, and noted so the design leaves room:
+
+- **A teacher's own stems by link.** The host must let other sites read the files, which GitHub Pages does and Google Drive does not. The builder would test each link.
+- **A paid service that separates a song into stems and hosts them,** used through an AI agent. Deferred until teachers have used a builder and asked for their own music. Hosting the audio would put the copyright question on the service and not on the teacher.
+- **Separating stems in the student's browser.** Ruled out: the model is a large download and too slow for a phone.
+- **Mixing notes in place of recordings.** Ruled out: it loses the voice and the feel of a real recording.
 
 ### Activity 5: Cut a loop
 
@@ -616,7 +641,7 @@ Observations from playing, recorded so they can be checked later. None has chang
 None of the following is built in week 1. Where noted, the design should avoid making it harder later.
 
 - **Weeks 2 to 8.** Their activities reuse these mechanics, so keep content out of the code.
-- **Any server feature:** accounts, a database, saved results, or Canvas gradebook sync.
+- **Any server feature:** accounts, a database, saved results, or Canvas gradebook sync. A paid stem service is an idea for later, see "Stem sets".
 - **Collaboration:** building on a classmate's link, and combining students' orchestra parts into a class orchestra. Keep creations inside the results link so this stays possible.
 - **Authoring screens for mechanics other than "Feel it".** The lesson builder covers "Feel it" (changed Dec 8, 2026: no authoring screen for other teachers was planned before). Author mode for the tape box, in milestone 7, is the next one.
 - **Tempo changes inside a lesson,** in the lesson builder. A lesson has one steady tempo and the student taps an even beat.
@@ -640,6 +665,6 @@ The agent should ask for these when a milestone needs them, and use marked place
 | Milestone 3 | Section start times and labels for two or three songs |
 | Milestone 3 | One-line definitions of the section labels, in the textbook's wording |
 | Milestone 4 | The lowest and highest note of the student's instrument and of each generated player's instrument. The top notes decide the chord the orchestra lands on |
-| Milestone 5 | Original recordings for the studio tricks: a voice, a rhythmic loop, and four separate instrument tracks |
+| Milestone 5 | Original recordings for the studio tricks, as stem sets with a known tempo. One multitrack recording of about four tracks, with a voice, may serve all three activities (changed Dec 17, 2026: a voice, a loop and four tracks were listed separately) |
 | Milestone 6 | Reviewed story text for the week's opening and each activity's introduction |
 | Before going public | A review of the copyright rules by the college's open-textbook librarian, and the choice of code license |
