@@ -6,7 +6,7 @@ This brief tells a coding agent what to build for week 1 of a free music lessons
 
 ## Status
 
-Last updated Dec 17, 2026.
+Last updated Dec 18, 2026.
 
 - **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop and, for one take each, in Chrome and Safari on an iPhone. A take runs from start to result link on the iPhone.
 - **Checked on the iPhone (Dec 7, 2026):** the song starts from the start button alone, the music cuts off at the stop time instead of fading, as expected, and the tap clicks sound with the ringer on silent.
@@ -26,7 +26,7 @@ Last updated Dec 17, 2026.
 - **Still to check on real devices for Orchestra night** (issue #35): a mid-range Android phone, phone speakers, locking the phone mid-take, wireless headphones, and a screen reader.
 - **Still to come from the instructor for Orchestra night** (issue #37): the story text, the note ranges, the final numbers and the choice of instrument families.
 - **The prototype page is deleted** (Dec 13, 2026, issue #36). "What the prototype had that the activity does not", in Activity 3, lists what was dropped.
-- **Activity 4 is redesigned** (Dec 17, 2026), before any of milestone 5 is built. "Speed up the tape" is replaced by "Match the mix": the student moves faders until their mix matches the one the producer wants. Its recordings come from a stem library on the site. See "Activity 4" and "Stem sets".
+- **The three studio tricks are redesigned** (Dec 17 and 18, 2026), before any of milestone 5 is built. "Cut a loop" has a blank strip, marking by tap and a step for treating the loop. "Bounce down" draws the band's request from the student's own mix and lets the student choose the overdubs. "Speed up the tape" is replaced by "Match the mix": the student moves faders until their mix matches the one the producer wants. Its recordings come from a stem library on the site. See "Activity 4" and "Stem sets".
 - **Next:** the instructor plays Orchestra night on a laptop and a phone, and supplies its text and numbers (issues #35 and #37). The instructor sets the final section times for "Label the tape box" by ear with `?debug` (issue #19), and that activity has its phone and accessibility pass (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
@@ -559,7 +559,7 @@ Open, to settle before building: the number of rounds, the tolerance, and whethe
 
 A stem set is a multitrack recording the app plays itself: a folder of audio files, one per track, and a description file (decided Dec 17, 2026).
 
-- **The description holds** the title, the credit and the licence, each track's name and file in fader order, and the time each bar starts. Bar times, not one tempo, so a recording made without a click still works (changed Dec 18, 2026).
+- **The description holds** the title, the credit and the licence, each track's name and file in fader order, whether a track is one of the main tracks or an extra part for overdubbing, and the time each bar starts. Bar times, not one tempo, so a recording made without a click still works (changed Dec 18, 2026).
 - **The library lives on the site,** in `public/stems/`, one folder per set. Only the instructor adds a set.
 - **One set can serve many lessons.** "Cut a loop" and "Bounce down" may use the same recording as activity 4.
 - **A lesson names a set and adds its own numbers.** A lesson link holds the set's name and a few numbers, never audio.
@@ -608,17 +608,26 @@ The student cuts a length of tape and joins its ends so that it repeats smoothly
 
 ### Activity 6: Bounce down
 
-The student mixes four full tracks onto one to make room for more, then finds the mix can no longer be changed.
+The student mixes four full tracks onto one to make room for more, then finds the mix can no longer be changed. Reworked Dec 18, 2026: the request now comes from the student's own mix, the student chooses the overdubs, starting over has an end, and one question is written.
 
-1. **Balance.** Four tracks, such as drums, bass, guitar and voice, each with a fader. The student sets a balance.
-2. **Bounce.** One button mixes all four onto track 1. Tracks 2 to 4 are now empty, and track 1 has a single fader. A little tape hiss is added.
-3. **Overdub.** New parts appear on the freed tracks.
-4. **The request.** The band asks for one of the original instruments to be louder. The student finds that only the combined fader exists.
-5. **The choice.** Start over and lose the new parts, or live with it.
-6. **Check.** Two multiple-choice questions on why the change was impossible and what a bounce gains.
+1. **Balance.** The four-track tape is full: four tracks, such as drums, bass, guitar and voice, each with a fader. The student sets a balance to taste. There is no target. The band wants to add more and there is no room.
+2. **Bounce.** One button mixes all four onto track 1. Tracks 2 to 4 are now empty, and track 1 has a single fader.
+3. **Overdub.** A shelf shows the set's extra parts, such as tambourine, piano, backing vocals and strings. The student hears each over the mix, puts one on each free track and sets its level.
+4. **The request.** The band asks for one of the original instruments to be louder. The student pushes the track 1 fader, and everything on it rises together. The band says that is not what they asked for.
+5. **The choice.** Go back to the original tape, or live with it.
+6. **Questions.** One multiple-choice question on why the change was impossible, then one written answer.
 
-- **Passing:** reaching the end and answering both questions. Wrong answers can be retried.
-- **Result:** the choice made, and whether each question was right the first time.
+- **An overdub is a new part,** recorded later onto a track the bounce has freed. It is not a copy of an existing track. The student records nothing: the extra parts are recordings in the stem set.
+- **The request comes from the student's mix:** the band names the instrument the student set quietest. The rule is in the lesson data.
+- **The student tries the fader before being told.** The band's second line comes only after the track 1 fader has been moved.
+- **Going back happens once.** The overdubs are wiped. The student sets the balance again, bounces again and adds overdubs again, and the band then accepts the mix. Living with it ends the activity at once. Both paths finish.
+- **The bounce can be heard:** it adds a little tape hiss and dulls the top of the sound slightly, as a copy of a tape did.
+- **The written question:** "If you could add one more track, what would it be and why?" It has no wrong answer and a limit of about 200 characters, so it fits in the link. The wording and the limit are lesson data.
+- **Passing:** reaching the end and answering both questions. A wrong multiple-choice answer can be retried.
+- **Result:** the path taken, whether the multiple-choice question was right the first time, the written answer, and the final mix. The link holds the fader positions at the bounce, the overdubs chosen and their levels, so the result page replays the mix.
+- **Stages are data.** The mixer is the one activity 4 uses. Its tracks arrive in stages that the lesson lists, because weeks 3 and 8 build a stack of layers one stage at a time. The bounce itself is particular to week 1.
+
+Not built, to decide after the instructor has played the activity: a free mode that opens at the end, with the same tape and no script. The student could bounce as often as they like, with hiss building each time, and share the result. It would give a reason to come back, since the surprise works only once.
 
 ## Milestones
 
@@ -686,6 +695,6 @@ The agent should ask for these when a milestone needs them, and use marked place
 | Milestone 3 | Section start times and labels for two or three songs |
 | Milestone 3 | One-line definitions of the section labels, in the textbook's wording |
 | Milestone 4 | The lowest and highest note of the student's instrument and of each generated player's instrument. The top notes decide the chord the orchestra lands on |
-| Milestone 5 | Original recordings for the studio tricks, as stem sets with a known tempo. One multitrack recording of about four tracks, with a voice, may serve all three activities (changed Dec 17, 2026: a voice, a loop and four tracks were listed separately) |
+| Milestone 5 | Original recordings for the studio tricks, as stem sets. One multitrack recording may serve all three activities: four main tracks, one of them a voice, and three or four extra parts for the overdubs in "Bounce down" (changed Dec 18, 2026: a voice, a loop and four tracks were listed separately) |
 | Milestone 6 | Reviewed story text for the week's opening and each activity's introduction |
 | Before going public | A review of the copyright rules by the college's open-textbook librarian, and the choice of code license |
