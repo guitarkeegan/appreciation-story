@@ -559,7 +559,7 @@ Open, to settle before building: the number of rounds, the tolerance, and whethe
 
 A stem set is a multitrack recording the app plays itself: a folder of audio files, one per track, and a description file (decided Dec 17, 2026).
 
-- **The description holds** the title, the credit and the licence, each track's name and file in fader order, and the tempo and the number of bars.
+- **The description holds** the title, the credit and the licence, each track's name and file in fader order, and the time each bar starts. Bar times, not one tempo, so a recording made without a click still works (changed Dec 18, 2026).
 - **The library lives on the site,** in `public/stems/`, one folder per set. Only the instructor adds a set.
 - **One set can serve many lessons.** "Cut a loop" and "Bounce down" may use the same recording as activity 4.
 - **A lesson names a set and adds its own numbers.** A lesson link holds the set's name and a few numbers, never audio.
@@ -579,11 +579,32 @@ Not built, and noted so the design leaves room:
 The student cuts a length of tape and joins its ends so that it repeats smoothly.
 
 - **Display:** a short rhythmic recording drawn as a strip of tape, with two cut handles.
+- **The strip is blank:** it shows no waveform, as real tape shows nothing (decided Dec 17, 2026). A drawn waveform would let the student cut on the drum hits by eye.
 - **Play:** the region between the handles loops continuously while the student adjusts it.
 - **Goal:** the loop is a whole number of bars long, so it cycles without a lurch.
-- **Passing:** the loop length is within 30 ms of one or two bars of the recording.
+- **Passing:** the loop length is within 30 ms of one or two bars of the recording, measured from the bar times in the stem set.
+- **Only the length is scored,** not where the loop starts. A loop one bar long that starts mid-bar still cycles in time.
 - **No snapping:** the handles move freely. Finding the cut by ear is the task.
-- **Result:** how many milliseconds off the final loop was, and how many adjustments it took.
+- **Marking by tap:** the tape plays with a moving playhead, and the student taps "mark start" and "mark end" on the beat, as an engineer marked tape with a pencil. The handles can also be dragged for rough moves (decided Dec 18, 2026).
+- **Nudging:** each end moves a few milliseconds at a time by button or key while the loop plays. A tap lands close to the beat and the nudges remove the lurch.
+- **No numbers on screen:** the loop's length is not shown, because it could be matched by arithmetic.
+- **The join is crossfaded** over a few milliseconds, so a cut in the middle of a note does not click.
+- **The student chooses which bars to loop,** and the result page replays the loop. The link holds its start and end.
+- **The other tracks over the loop:** once the loop passes, the set's other tracks can be switched in over it. Build this only if it is cheap once activity 4's mixer exists.
+- **Result:** how many milliseconds off the final loop was, and how many adjustments it took. A mark and a nudge each count as an adjustment.
+
+**Treating the loop** (decided Dec 18, 2026). Once the loop passes, a second step lets the student treat it, as tape loops were treated in 1967. This step is graded on completion. The cut is still scored on the plain loop.
+
+- **Four treatments to start:**
+  - **Backwards:** a switch.
+  - **Speed:** a switch with half, normal and double speed. Pitch and tempo change together, as they do on tape. A switch and not a knob, because these three speeds stay in time with the other tracks and match the fixed speeds of a tape machine.
+  - **Tape echo:** repeats that fade.
+  - **Rotating speaker:** the sound sent through a spinning speaker, which makes it wobble and swirl.
+- **A treatment is data,** as an instrument choice is in activity 3. A lesson lists the treatments the student gets. Reverb, tone, tape saturation and flanging can follow with no change to the screen.
+- **No pitch change that keeps the tempo.** It is hard to do well in a browser and tape could not do it.
+- **The treatments travel in the link,** so the result page replays the loop as the student made it.
+- **Shared with activity 4:** its optional effects come from the same set.
+- **Result:** which treatments were used, beside the score for the cut.
 
 ### Activity 6: Bounce down
 
