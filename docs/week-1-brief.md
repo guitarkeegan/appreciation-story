@@ -548,12 +548,19 @@ The producer has a mix in mind, and the student sets the faders to match it by e
 - **Goal:** match a target. The student switches between "what the producer wants" and "my mix" and adjusts until the two agree. The target's fader positions are never shown.
 - **Scoring the balance, not the loudness:** a mix with every fader a little lower than the target is still a match. What is compared is how loud each track is against the others.
 - **Equal loudness when switching:** the two mixes play at the same overall loudness, so the student compares the balance and not the volume.
-- **Result:** how far off each track was, and how many tries it took.
-- **Effects are optional controls.** A lesson can switch on a further control, such as reverb on one track, and it becomes one more value in the target. Week 1 may ship with faders only.
+- **Rounds:** three, each harder than the last: one track clearly wrong, then two tracks wrong, then a subtle balance with all four a little off. The number of rounds is lesson data.
+- **A round is a target and a starting mix.** The student's faders start from a mix that is wrong on purpose, not from all faders level. Fixing a mix is a clearer job than building one.
+- **Passing a round:** each track is within 3 dB of the target, measured against the other tracks. This is a starting value, to tune once the instructor and a non-musician have played it.
+- **The faders have a floor.** They run from quiet to loud and cannot silence a track, and no target sits at the very bottom. The error of a silent track would be large as a number and could not be heard.
+- **Check:** a "Check" button marks each track "Right" or "Not yet", as the tape box marks sections. A mark does not say which way to move. Checks are unlimited.
+- **Guessing is accepted,** as it is on the tape box. A student can sweep a fader and check until it passes, and the first check shows whether they listened.
+- **Result:** for each round, how far off each track was on the first check, and the number of checks.
+- **Effects are optional controls.** A lesson can switch on a further control, such as reverb on one track, and it becomes one more value in the target. Week 1 uses faders only. Try an effect once "Cut a loop" has built them.
+- **No "what changed?" round in week 1.** Picking one of two is another form of "Compare it" that week 2 needs, and it is built there.
 - **Made to be teacher-writable.** A lesson is the name of a stem set, the target, the tolerance and the controls that are on. A builder for it is not part of milestone 5, but the lesson data must not stand in its way.
 - **Headphones advised.** Bass level and reverb are hard to judge on a phone's speakers.
 
-Open, to settle before building: the number of rounds, the tolerance, and whether a second kind of round asks what changed between two mixes, such as "which one has reverb on the voice?".
+The rounds, the tolerance, the check and the "what changed?" round were settled on Dec 18, 2026.
 
 ### Stem sets
 
