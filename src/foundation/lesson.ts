@@ -309,7 +309,58 @@ export interface PlayItLesson {
   };
 }
 
-export type Lesson = FeelItLesson | MapItLesson | PlayItLesson;
+/** A track of a stem set that gets a fader, and the name the student sees on it. */
+export interface MixTrack {
+  /** The track's ID in the stem set. */
+  id: string;
+  name: string;
+}
+
+/** The level of each track, in decibels, by track ID. */
+export type MixLevels = Record<string, number>;
+
+/**
+ * A round where the student moves faders until their mix matches a target.
+ * Other kinds of round, such as picking one of two, come with later weeks.
+ */
+export interface MatchRound {
+  kind: "match";
+  /** What the student is asked to do, in the story's words. */
+  prompt: string;
+  /** The mix to be matched. It is heard and never shown. */
+  target: MixLevels;
+  /** Where the student's faders start: a mix that is wrong on purpose. */
+  start: MixLevels;
+}
+
+/**
+ * A lesson where the student hears one thing two ways and works on the
+ * difference. Its sound is a stem set, which the app plays itself.
+ */
+export interface CompareItLesson {
+  id: string;
+  mechanic: "compare-it";
+  contentVersion: number;
+  title: string;
+  intro: string[];
+  /** Where the stem set's description file is: a path on this site, or a full address elsewhere. */
+  stems: string;
+  /** The tracks that get a fader, in fader order. */
+  tracks: MixTrack[];
+  /** What the two mixes are called on the switch between them. */
+  mixNames: { target: string; mine: string };
+  /** The ends of a fader. It has no "off": a silent track's distance from the target could not be heard. */
+  fader: { minDb: number; maxDb: number; stepDb: number };
+  /** A track matches when it is within this many decibels of the target, measured against the other tracks. */
+  matchWithinDb: number;
+  /** The loudness both mixes are brought to, as a share of full scale, so that only the balance differs. */
+  evenLoudness: number;
+  rounds: MatchRound[];
+  /** Shown once every round is matched. */
+  finish: string[];
+}
+
+export type Lesson = FeelItLesson | MapItLesson | PlayItLesson | CompareItLesson;
 
 const files = import.meta.glob<Lesson>("../lessons/**/*.json", {
   eager: true,

@@ -1,0 +1,22 @@
+/* Styles used only by the "Compare it" result page. */
+
+/* The first check of a round: one row per track. */
+.tracks {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.tracks th,
+.tracks td {
+  padding: var(--space-2) var(--space-2) var(--space-2) 0;
+  border-top: var(--border-hair) solid var(--line);
+  text-align: left;
+  font-weight: 400;
+}
+
+.tracks thead th {
+  border-top: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}

@@ -27,6 +27,9 @@ Last updated Dec 18, 2026.
 - **Still to come from the instructor for Orchestra night** (issue #37): the story text, the note ranges, the final numbers and the choice of instrument families.
 - **The prototype page is deleted** (Dec 13, 2026, issue #36). "What the prototype had that the activity does not", in Activity 3, lists what was dropped.
 - **The three studio tricks are redesigned** (Dec 17 and 18, 2026), before any of milestone 5 is built. "Cut a loop" has a blank strip, marking by tap and a step for treating the loop. "Bounce down" draws the band's request from the student's own mix and lets the student choose the overdubs. "Speed up the tape" is replaced by "Match the mix": the student moves faders until their mix matches the one the producer wants. Its recordings come from a stem library on the site. See "Activity 4" and "Stem sets".
+- **"Match the mix" is built and not yet deployed** (Dec 18, 2026), as a new mechanic, "Compare it", in `src/mechanics/compare-it/`. Its address is `/week-1/match-the-mix/`. It has: the stem player, the switch between the two mixes at equal loudness, the faders, checking, three rounds, the hand-in step, the result page, the grading table and debug mode. The story text, the targets and the tolerance are marked DRAFT or are starting values.
+- **How "Match the mix" was checked** (Dec 18, 2026): by unit tests, and by an agent driving the built site in a desktop browser at phone width. The sound was measured there, not heard: three very different balances all played at the same loudness, to within 0.3 dB. **Nobody has heard it yet.** Not checked: the sound itself, any phone, a screen reader, and the dev build's Solid warnings, because the dev server was not running.
+- **Its recording is not in the repository.** The stem set is a 29-second clip of the instructor's song "Gypsy", cut from a 2008 session. It sits in `public/stems/gypsy-held-chords/`, which git ignores, so the deployed site would have no sound for this activity. The instructor decides whether to publish it. The cuts it was made from are in `local/`, also ignored.
 - **Next:** the instructor plays Orchestra night on a laptop and a phone, and supplies its text and numbers (issues #35 and #37). The instructor sets the final section times for "Label the tape box" by ear with `?debug` (issue #19), and that activity has its phone and accessibility pass (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
@@ -547,6 +550,7 @@ The producer has a mix in mind, and the student sets the faders to match it by e
 - **Controls:** one fader for each track of a stem set.
 - **Goal:** match a target. The student switches between "what the producer wants" and "my mix" and adjusts until the two agree. The target's fader positions are never shown.
 - **Scoring the balance, not the loudness:** a mix with every fader a little lower than the target is still a match. What is compared is how loud each track is against the others.
+- **How that is measured:** each track's distance from the target is taken in decibels, and the middle distance of all the tracks is taken away from each. The middle one, not the average, so that one track far out does not make the others look wrong.
 - **Equal loudness when switching:** the two mixes play at the same overall loudness, so the student compares the balance and not the volume.
 - **Rounds:** three, each harder than the last: one track clearly wrong, then two tracks wrong, then a subtle balance with all four a little off. The number of rounds is lesson data.
 - **A round is a target and a starting mix.** The student's faders start from a mix that is wrong on purpose, not from all faders level. Fixing a mix is a clearer job than building one.
@@ -559,6 +563,8 @@ The producer has a mix in mind, and the student sets the faders to match it by e
 - **No "what changed?" round in week 1.** Picking one of two is another form of "Compare it" that week 2 needs, and it is built there.
 - **Made to be teacher-writable.** A lesson is the name of a stem set, the target, the tolerance and the controls that are on. A builder for it is not part of milestone 5, but the lesson data must not stand in its way.
 - **Headphones advised.** Bass level and reverb are hard to judge on a phone's speakers.
+- **The faders run sideways for now,** as native sliders, one row for each track. Upright faders, as on a mixing desk, wait for the drawing of the desk.
+- **The student's own levels are not shown as numbers.** Debug mode shows each fader's level, its target and how far off it is, and has a button that sets the faders to the target.
 
 The rounds, the tolerance, the check and the "what changed?" round were settled on Dec 18, 2026.
 
@@ -566,13 +572,16 @@ The rounds, the tolerance, the check and the "what changed?" round were settled 
 
 A stem set is a multitrack recording the app plays itself: a folder of audio files, one per track, and a description file (decided Dec 17, 2026).
 
-- **The description holds** the title, the credit and the licence, each track's name and file in fader order, whether a track is one of the main tracks or an extra part for overdubbing, and the time each bar starts. Bar times, not one tempo, so a recording made without a click still works (changed Dec 18, 2026).
+- **The description holds** the title, the credit and the licence, the length that loops, each track's ID, name and file, whether a track is one of the main tracks or an extra part for overdubbing, and the time each bar starts. Bar times, not one tempo, so a recording made without a click still works (changed Dec 18, 2026).
 - **The library lives on the site,** in `public/stems/`, one folder per set. Only the instructor adds a set.
 - **One set can serve many lessons.** "Cut a loop" and "Bounce down" may use the same recording as activity 4.
 - **A lesson names a set and adds its own numbers.** A lesson link holds the set's name and a few numbers, never audio.
 - **A set's address can point anywhere.** A track is a name and an audio address, so a set hosted elsewhere needs no new format. Only library sets are built now.
 - **A published set is frozen,** as a lesson format is. A changed file would change what old links sound like, so a new version is a new folder.
 - **Clips are short:** 30 to 60 seconds, about 0.5 to 1 MB per track.
+- **A lesson picks tracks by ID** and gives each fader its own name, so the result page can name the tracks without loading the set.
+- **The files are compressed (AAC) for now.** A compressed file can gain a few milliseconds of silence at its start, which differs between browsers. Every track gains the same, so the tracks stay in step. To settle before "Cut a loop" is built: whether the bar times stay exact, or the set needs a lossless format.
+- **The player is `src/foundation/stems.ts`,** in plain TypeScript. It plays every track from one start time, round and round, with a level for each track in each mix.
 
 Not built, and noted so the design leaves room:
 

@@ -1,0 +1,101 @@
+/* Styles used only by the "Compare it" mechanic. */
+
+/* ----- Play, and the switch between the two mixes ----- */
+
+.transport {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.transport button {
+  min-height: var(--target-min);
+}
+
+/* The two mixes sit side by side as one control, on a row of their own so their names fit. */
+.switch {
+  display: flex;
+  flex: 1 1 100%;
+  gap: var(--space-1);
+}
+
+.switch button {
+  flex: 1;
+}
+
+/* The mix that is heard is filled in. */
+.switch button[aria-pressed="true"] {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+
+/* How far through the recording the sound is. It goes round and round. */
+.tape {
+  /* A thin bar: 6px is enough to see it move. */
+  height: 6px;
+  margin-top: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.played {
+  width: 0;
+  height: 100%;
+  background: var(--accent);
+}
+
+/* ----- The faders ----- */
+
+.faders {
+  list-style: none;
+  margin: var(--space-4) 0;
+  padding: 0;
+}
+
+/* The name and the mark share a line, and the fader runs the full width below them. */
+.fader {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  column-gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: var(--border-hair) solid var(--line);
+}
+
+.fader label {
+  font-weight: 700;
+}
+
+.fader input {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-height: var(--target-min);
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.fader input:disabled {
+  opacity: var(--opacity-locked);
+}
+
+/* The ends of a fader, in words, under it. */
+.ends {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+/* Debug mode: the raw numbers of one fader. */
+.debug {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}

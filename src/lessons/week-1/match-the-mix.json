@@ -1,0 +1,42 @@
+{
+  "id": "week-1/match-the-mix",
+  "mechanic": "compare-it",
+  "contentVersion": 1,
+  "title": "Match the mix",
+  "intro": [
+    "DRAFT TEXT. The producer has a mix in mind and has left you a tape of it. Set the faders so that your mix sounds the same.",
+    "DRAFT TEXT. Switch between the two as often as you like. Listen for how loud each instrument is against the others. Headphones help."
+  ],
+  "stems": "stems/gypsy-held-chords/set.json",
+  "tracks": [
+    { "id": "cajon", "name": "Cajon" },
+    { "id": "bass", "name": "Bass" },
+    { "id": "guitar", "name": "Guitar" },
+    { "id": "voice", "name": "Voice" }
+  ],
+  "mixNames": { "target": "What the producer wants", "mine": "My mix" },
+  "fader": { "minDb": -18, "maxDb": 6, "stepDb": 0.5 },
+  "matchWithinDb": 3,
+  "evenLoudness": 0.08,
+  "rounds": [
+    {
+      "kind": "match",
+      "prompt": "DRAFT TEXT. One instrument is in the wrong place. Find it and fix it.",
+      "target": { "cajon": 0, "bass": -6, "guitar": 0, "voice": 3 },
+      "start": { "cajon": 0, "bass": -6, "guitar": 0, "voice": -12 }
+    },
+    {
+      "kind": "match",
+      "prompt": "DRAFT TEXT. This time two instruments are wrong.",
+      "target": { "cajon": -2, "bass": -6, "guitar": 0, "voice": 2 },
+      "start": { "cajon": -2, "bass": 2, "guitar": -9, "voice": 2 }
+    },
+    {
+      "kind": "match",
+      "prompt": "DRAFT TEXT. Every fader is a little off. Take your time.",
+      "target": { "cajon": -3, "bass": -4, "guitar": 1, "voice": 0 },
+      "start": { "cajon": 2, "bass": -9, "guitar": -3.5, "voice": 4.5 }
+    }
+  ],
+  "finish": ["DRAFT TEXT. The producer nods. Your mix and theirs are the same."]
+}
