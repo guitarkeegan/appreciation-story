@@ -347,14 +347,6 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
             </button>
           </div>
         </Show>
-
-        {/* The hand-in step closes the last panel on screen. */}
-        <Show when={step() !== "questions" && step() !== "done" && progress().bounces > 0}>
-          <HandIn
-            linkFor={link}
-            carries="your mix and how far you have got. You can hand it in now, or keep going first"
-          />
-        </Show>
       </section>
 
       <Show when={step() === "questions" || step() === "done"}>
@@ -422,14 +414,10 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
           <Show when={step() === "done"}>
             <For each={lesson.finish}>{(paragraph) => <p>{paragraph}</p>}</For>
           </Show>
-          <HandIn
-            linkFor={link}
-            carries={
-              step() === "done"
-                ? "your mix, the path you took and your two answers"
-                : "your mix and how far you have got. You can hand it in now, or keep going first"
-            }
-          />
+          {/* Only a finished bounce is handed in. Offered sooner, the step looked like the end of the activity. */}
+          <Show when={step() === "done"}>
+            <HandIn linkFor={link} carries="your mix, the path you took and your two answers" />
+          </Show>
         </section>
       </Show>
     </main>

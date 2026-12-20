@@ -664,7 +664,7 @@ The student mixes four full tracks onto one to make room for more, then finds th
 - **Only a move of the track 1 fader after the request counts.** The fader can be moved while overdubbing, and that does not bring the band's second line.
 - **After going back, the four faders stand where they were bounced,** so the student raises the instrument the band wanted.
 - **The bounce's sound:** hiss at 46 dB below full scale and a filter above 7,000 Hz, as lesson data. The hiss is on track 1, so its fader moves the hiss too, and it is heard only while the tape runs.
-- **Handing in** is possible from the first bounce, as "not complete", as in the other activities. The written answer is kept with runs of white space made one space.
+- **Handing in comes only at the end,** once both questions are answered (changed Dec 19, 2026). The first version offered it from the first bounce, as the other activities offer it early. The instructor took it for the end of the activity and handed in before the band's request. The written answer is kept with runs of white space made one space.
 - **One grading table serves both kinds of "Make it".** Its four headings fit a loop and a bounce. In the spreadsheet a result fills the columns of its own kind and leaves the others empty.
 
 Not built, to decide after the instructor has played the activity: a free mode that opens at the end, with the same tape and no script. The student could bounce as often as they like, with hiss building each time, and share the result. It would give a reason to come back, since the surprise works only once.
