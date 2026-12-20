@@ -32,6 +32,18 @@
   color: var(--bg);
 }
 
+/* The keyboard shortcut is only worth the room where there is likely to be a keyboard. */
+.keys {
+  display: none;
+  margin: var(--space-2) 0 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .keys {
+    display: block;
+  }
+}
+
 /* How far through the recording the sound is. It goes round and round. */
 .tape {
   /* A thin bar: 6px is enough to see it move. */

@@ -37,6 +37,9 @@ import styles from "./CompareIt.module.css";
 type Mix = "target" | "mine";
 type StemsStatus = "loading" | "ready" | "failed";
 
+/** The key that flips between the two mixes. It is under the left hand, so the right can stay on the arrow keys. */
+const SWITCH_KEY = "f";
+
 /** How often the bar that shows the position is redrawn. */
 const WATCH_MS = 100;
 
@@ -86,6 +89,28 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
     mixer?.hear(mix);
   };
 
+  /** The fader that had the keyboard when the faders were last hidden. */
+  let left: HTMLElement | undefined;
+
+  /** Flips the mix from the keyboard, and hands the keyboard back to the fader it was on. */
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key.toLowerCase() !== SWITCH_KEY || event.repeat) return;
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const at = document.activeElement;
+    // The letter belongs to whatever is being typed, such as the student's name.
+    if (at instanceof HTMLTextAreaElement || (at instanceof HTMLInputElement && at.type !== "range")) return;
+    event.preventDefault();
+    if (heard() === "mine") {
+      left = at instanceof HTMLInputElement ? at : undefined;
+      hear("target");
+      return;
+    }
+    hear("mine");
+    const back = left;
+    // The faders are shown again on the next frame, and a hidden one cannot take the keyboard.
+    requestAnimationFrame(() => back?.focus());
+  };
+
   const togglePlay = () => {
     if (!stems) return;
     if (!mixer) {
@@ -118,6 +143,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
       },
       () => setStatus("failed"),
     );
+    window.addEventListener("keydown", onKey);
     // The bar is written to directly: nothing else on screen follows the position.
     const timer = setInterval(() => {
       if (!mixer || !played) return;
@@ -125,6 +151,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
     }, WATCH_MS);
     return () => {
       disposed = true;
+      window.removeEventListener("keydown", onKey);
       clearInterval(timer);
       mixer?.destroy();
     };
@@ -221,6 +248,9 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
             </button>
           </div>
         </div>
+        <p class={`hint ${styles.keys}`}>
+          Press <kbd>{SWITCH_KEY.toUpperCase()}</kbd> to flip between the two mixes.
+        </p>
         <div class={styles.tape} aria-hidden="true">
           <div class={styles.played} ref={(element) => (played = element)} />
         </div>
