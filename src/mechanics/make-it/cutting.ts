@@ -25,6 +25,8 @@ export interface LoopProgress {
   first?: number;
   /** The same at the latest check. */
   last?: number;
+  /** The loop as it was at the latest check: the one that is handed in. The ends may have moved since. */
+  checked?: { start: number; end: number };
   passed: boolean;
   /** The option chosen for each treatment, in the lesson's order. 0 is the plain loop. */
   chosen: number[];
@@ -134,6 +136,8 @@ export function nudge(
     which === "start"
       ? { start: clamp(progress.start + ms / 1000, 0, progress.end - lesson.minLoopSec) }
       : { end: clamp(progress.end + ms / 1000, progress.start + lesson.minLoopSec, length) };
+  // A press that moves nothing, at the end of the tape or against the other end, is not an adjustment.
+  if (moved.start === progress.start || moved.end === progress.end) return progress;
   return { ...progress, ...moved, adjustments: progress.adjustments + 1 };
 }
 
@@ -151,6 +155,7 @@ export function recordCheck(
     checks: progress.checks + 1,
     first: progress.first ?? offMs,
     last: offMs,
+    checked: { start: progress.start, end: progress.end },
     passed: Math.abs(offMs) <= lesson.withinMs,
     version: progress.checks > 0 ? progress.version : lesson.contentVersion,
     t: now,

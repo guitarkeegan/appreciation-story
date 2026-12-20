@@ -234,7 +234,7 @@ export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Elem
         draw();
         setStatus("ready");
       },
-      () => setStatus("failed"),
+      () => disposed || setStatus("failed"),
     );
     window.addEventListener("keydown", onKey);
     // The playhead is written to directly: nothing else on screen follows the position.
@@ -492,6 +492,7 @@ export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Elem
               onClick={() => {
                 save(fresh());
                 removeStored(storageKey);
+                hear("tape");
               }}
             >
               Clear this lesson

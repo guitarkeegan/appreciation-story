@@ -9,7 +9,7 @@
 import { findLesson, type CompareItLesson } from "../../foundation/lesson";
 import { assignmentCode } from "../../foundation/lesson-link";
 import { round1, type ResultEnvelope } from "../../foundation/result-link";
-import { totalChecks, type MixProgress } from "./matching";
+import { lockedOf, totalChecks, type MixProgress } from "./matching";
 
 /** One round that has been checked at least once. */
 export interface RoundDetail {
@@ -66,6 +66,8 @@ export interface FirstCheckLine {
   /** Decibels from the target, measured against the other tracks. Above 0 is too loud. */
   offDb: number;
   right: boolean;
+  /** The student could not move this fader: it sat on the target, and is not counted. */
+  locked: boolean;
 }
 
 export interface RoundResult {
@@ -83,9 +85,9 @@ export interface CompareResult {
   matched: number;
   complete: boolean;
   checks: number;
-  /** Tracks marked right at a first check, over every round checked. */
+  /** Tracks marked right at a first check, over every round checked. Only the faders the student could move. */
   firstRight: number;
-  /** Tracks marked at a first check. */
+  /** Tracks marked at a first check, counted the same way. */
   firstOf: number;
   rounds: RoundResult[];
   /** The lesson has changed since this result was made. */
@@ -120,16 +122,17 @@ function isDetail(detail: unknown): detail is CompareItDetail {
 export function readCompareResult(result: ResultEnvelope): CompareResult | undefined {
   const lesson = findLesson(result.a);
   if (lesson?.mechanic !== "compare-it" || !isDetail(result.d)) return undefined;
-  const rounds = result.d.r.map((round) => ({
+  const rounds = result.d.r.map((round, at) => ({
     first: round.f.map((offDb, index) => ({
       track: lesson.tracks[index]?.name ?? `Track ${index + 1}`,
       offDb,
       right: round.fm[index] === "1",
+      locked: lockedOf(lesson, at)[index] === true,
     })),
     checks: round.n,
     matched: round.ok === 1,
   }));
-  const lines = rounds.flatMap((round) => round.first);
+  const lines = rounds.flatMap((round) => round.first).filter((line) => !line.locked);
   const matched = rounds.filter((round) => round.matched).length;
   return {
     lesson,

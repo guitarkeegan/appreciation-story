@@ -19,6 +19,8 @@ export function MakeItResult(props: { result: ResultEnvelope; read: LoopResult }
   const made = () => whenWords(props.result.t);
   const [status, setStatus] = createSignal<PlayerStatus>("idle");
   let deck: TapeDeck | undefined;
+  /** The page has been left. Sound that finishes loading after that must not start. */
+  let gone = false;
 
   /** Loads the tape on the first press, then plays the student's loop as they treated it. */
   const togglePlay = async () => {
@@ -39,6 +41,7 @@ export function MakeItResult(props: { result: ResultEnvelope; read: LoopResult }
     setStatus("loading");
     try {
       const tape = await loadTape(props.read.lesson, import.meta.env.BASE_URL, location.href);
+      if (gone) return;
       deck = createTapeDeck(context, tape.deck);
       deck.setCut(props.read.start, Math.min(props.read.end, tape.length));
       deck.setChain(props.read.chain);
@@ -46,11 +49,14 @@ export function MakeItResult(props: { result: ResultEnvelope; read: LoopResult }
       deck.playLoop();
       setStatus("playing");
     } catch {
-      setStatus("failed");
+      if (!gone) setStatus("failed");
     }
   };
 
-  onSettled(() => () => deck?.destroy());
+  onSettled(() => () => {
+    gone = true;
+    deck?.destroy();
+  });
 
   return (
     <main class="activity">

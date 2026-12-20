@@ -57,6 +57,17 @@ describe("a silent track", () => {
     expect(judge(lesson, last, floor).marks).toEqual(lesson.tracks.map(() => false));
   });
 
+  it("marks nothing right until more than half the tracks sound, where no fader is locked", () => {
+    const last = lesson.rounds.length - 1;
+    expect(lockedOf(lesson, last)).not.toContain(true);
+    const target = inFaderOrder(lesson, lesson.rounds[last]!.target);
+    const floor = lesson.fader.minDb;
+    // One fader raised alone is its own measure, so it would be right at any level.
+    expect(judge(lesson, last, [lesson.fader.maxDb, floor, floor, floor]).marks).toEqual([false, false, false, false]);
+    expect(judge(lesson, last, [target[0]!, target[1]!, floor, floor]).marks).toEqual([false, false, false, false]);
+    expect(judge(lesson, last, [target[0]!, target[1]!, target[2]!, floor]).marks).toEqual([true, true, true, false]);
+  });
+
   it("does not make the tracks that sound look wrong", () => {
     const floor = -18;
     // Three tracks on the target and one silent: the three are measured against each other.

@@ -46,8 +46,7 @@
 
 /* How far through the recording the sound is. It goes round and round. */
 .tape {
-  /* A thin bar: 6px is enough to see it move. */
-  height: 6px;
+  height: var(--progress-height);
   margin-top: var(--space-3);
   border-radius: var(--radius-sm);
   background: var(--line);

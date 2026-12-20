@@ -112,6 +112,11 @@ describe("nudging", () => {
     expect(nudge(cut(1, 4), lesson, "start", -50, LENGTH).start).toBeCloseTo(0.95, 9);
   });
 
+  it("does not count a press that moves nothing", () => {
+    const atEnd = nudge(cut(1, 4), lesson, "end", 99_000, LENGTH);
+    expect(nudge(atEnd, lesson, "end", 10, LENGTH)).toEqual(atEnd);
+  });
+
   it("stops at the other end and at the ends of the tape", () => {
     expect(nudge(cut(1, 4), lesson, "start", 99_000, LENGTH).start).toBe(4 - lesson.minLoopSec);
     expect(nudge(cut(1, 4), lesson, "end", 99_000, LENGTH).end).toBe(LENGTH);

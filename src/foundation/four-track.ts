@@ -18,7 +18,7 @@ export interface FourTrackOptions {
   seconds: number;
   /** How loud the tape plays with every fader at 0 dB, as a share of full scale. */
   loudness: number;
-  /** How loud the hiss of a bounce is, in decibels below full scale. */
+  /** How loud the hiss of a bounce is, in decibels, before the machine's own level and the track 1 fader. */
   hissDb: number;
   /** The pitch above which a bounce dulls the sound. */
   dullHz: number;

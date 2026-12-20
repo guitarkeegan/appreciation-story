@@ -92,16 +92,27 @@ export function marksOf(errors: readonly number[], withinDb: number): boolean[] 
   return errors.map((error) => Math.abs(error) <= withinDb);
 }
 
-/** How far off each track of a round is, and its mark. A silent track is never right. */
+/**
+ * How far off each track of a round is, and its mark. A silent track is never
+ * right.
+ *
+ * A balance needs something to be measured against. With no locked track,
+ * that is the tracks that sound, and they must be more than half of all the
+ * tracks. One fader raised alone is its own measure and would be right at any
+ * level, so until enough tracks sound none is marked right.
+ */
 export function judge(
   lesson: CompareItLesson,
   round: number,
   levels: readonly number[],
 ): { errors: number[]; marks: boolean[] } {
   const target = inFaderOrder(lesson, lesson.rounds[round]?.target ?? {});
-  const errors = errorsOf(levels, target, lockedOf(lesson, round), lesson.fader.minDb);
+  const locked = lockedOf(lesson, round);
+  const errors = errorsOf(levels, target, locked, lesson.fader.minDb);
+  const sounding = levels.filter((level) => level > lesson.fader.minDb).length;
+  const measurable = locked.some(Boolean) || sounding * 2 > levels.length;
   const marks = marksOf(errors, lesson.matchWithinDb).map(
-    (right, track) => right && levels[track]! > lesson.fader.minDb,
+    (right, track) => measurable && right && levels[track]! > lesson.fader.minDb,
   );
   return { errors, marks };
 }
@@ -128,7 +139,13 @@ export function fitsLesson(stored: MixProgress | undefined, lesson: CompareItLes
     typeof stored.round === "number" &&
     stored.round >= 0 &&
     stored.round < lesson.rounds.length &&
-    stored.rounds.every((round) => Array.isArray(round.levels) && round.levels.length === lesson.tracks.length)
+    stored.rounds.every(
+      (round) =>
+        Array.isArray(round.levels) &&
+        round.levels.length === lesson.tracks.length &&
+        Array.isArray(round.marks) &&
+        round.marks.length === lesson.tracks.length,
+    )
   );
 }
 

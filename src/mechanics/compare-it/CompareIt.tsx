@@ -141,7 +141,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
         stems = loaded;
         setStatus("ready");
       },
-      () => setStatus("failed"),
+      () => disposed || setStatus("failed"),
     );
     window.addEventListener("keydown", onKey);
     // The bar is written to directly: nothing else on screen follows the position.

@@ -475,7 +475,7 @@ export interface BounceLesson {
   fader: { minDb: number; maxDb: number; stepDb: number; startDb: number };
   /** How loud the tape plays with every fader at 0 dB, as a share of full scale. */
   loudness: number;
-  /** What a bounce does to the sound: the hiss it adds, and the pitch above which it dulls the sound. */
+  /** What a bounce does to the sound: the hiss it adds, in decibels, and the pitch above which it dulls the sound. */
   bounce: { hissDb: number; dullHz: number };
   /** How many new parts the student must add before the band will listen. */
   minOverdubs: number;

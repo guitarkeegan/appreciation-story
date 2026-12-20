@@ -82,6 +82,8 @@
   --player-height: 28vh;
   --player-max: 19rem;
   --timeline-height: 2.25rem;
+  /* The thin bar that shows how far through a recording the sound is: enough to see it move. */
+  --progress-height: 6px;
 }
 
 @media (prefers-color-scheme: dark) {

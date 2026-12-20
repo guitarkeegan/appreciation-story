@@ -56,7 +56,10 @@ describe("readCompareResult", () => {
     const { read } = through(allMatched());
     expect(read.complete).toBe(true);
     expect(read.checks).toBe(lesson.rounds.length * 2);
-    expect(read.firstOf).toBe(lesson.rounds.length * lesson.tracks.length);
+    // Only the faders the student could move are counted.
+    const open = lesson.rounds.reduce((sum, round) => sum + lesson.tracks.length - (round.locked?.length ?? 0), 0);
+    expect(read.firstOf).toBe(open);
+    expect(read.rounds[0]!.first.filter((line) => line.locked)).toHaveLength(lesson.rounds[0]!.locked?.length ?? 0);
     expect(read.firstRight).toBeLessThan(read.firstOf);
     for (const round of read.rounds) {
       expect(round.matched).toBe(true);

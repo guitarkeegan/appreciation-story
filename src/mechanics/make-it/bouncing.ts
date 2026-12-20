@@ -81,6 +81,9 @@ export function fitsLesson(stored: BounceProgress | undefined, lesson: BounceLes
     stored.levels.length === lesson.tracks.length &&
     Array.isArray(stored.overdubs) &&
     stored.overdubs.length === freeTracks(lesson) &&
+    Array.isArray(stored.overdubLevels) &&
+    stored.overdubLevels.length === freeTracks(lesson) &&
+    (stored.asked === undefined || lesson.tracks[stored.asked] !== undefined) &&
     stored.overdubs.every((extra) => extra === null || lesson.extras[extra] !== undefined)
   );
 }

@@ -3,7 +3,17 @@ import { findLesson, type CutLoopLesson } from "../../foundation/lesson";
 import { barLines } from "../../foundation/loop-math";
 import { decodeResult, encodeResult, MAX_ENCODED_LENGTH } from "../../foundation/result-link";
 import { rowOf } from "../registry";
-import { choose, newProgress, nudge, PLAIN, place, recordCheck, setOver, type LoopProgress } from "./cutting";
+import {
+  choose,
+  clearMarks,
+  newProgress,
+  nudge,
+  PLAIN,
+  place,
+  recordCheck,
+  setOver,
+  type LoopProgress,
+} from "./cutting";
 import { offWords, readLoopResult, toEnvelope, verdictWords } from "./result";
 
 const lesson = findLesson("week-1/cut-a-loop") as CutLoopLesson;
@@ -52,6 +62,15 @@ describe("readLoopResult", () => {
     expect(read.checks).toBe(2);
     expect(result.t).toBe(NOW + 40);
     expect(read.test).toBe(false);
+  });
+
+  it("hands in the loop that was checked, not one moved or cleared since", () => {
+    const marked = place(place(newProgress("ABC234", lesson), lesson, "start", 3, LENGTH), lesson, "end", 6.2, LENGTH);
+    const checked = recordCheck(marked, lesson, lines, NOW);
+    const moved = nudge(checked, lesson, "end", -50, LENGTH);
+    expect(through(moved).read.end).toBeCloseTo(6.2, 6);
+    expect(through(moved).read.lastOffMs).toBe(200);
+    expect(through(clearMarks(moved)).read.start).toBe(3);
   });
 
   it("keeps how the loop was treated", () => {

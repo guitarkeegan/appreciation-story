@@ -18,6 +18,8 @@ export function BounceResultPage(props: { result: ResultEnvelope; read: BounceRe
   const made = () => whenWords(props.result.t);
   const [status, setStatus] = createSignal<PlayerStatus>("idle");
   let machine: FourTrack | undefined;
+  /** The page has been left. Sound that finishes loading after that must not start. */
+  let gone = false;
 
   /** Loads the tape on the first press, then plays the student's mix. */
   const togglePlay = async () => {
@@ -38,16 +40,20 @@ export function BounceResultPage(props: { result: ResultEnvelope; read: BounceRe
     setStatus("loading");
     try {
       const tape = await loadBounceTape(props.read.lesson, import.meta.env.BASE_URL, location.href);
+      if (gone) return;
       machine = createFourTrack(context, tape);
       machine.setMix(props.read.mix);
       machine.play();
       setStatus("playing");
     } catch {
-      setStatus("failed");
+      if (!gone) setStatus("failed");
     }
   };
 
-  onSettled(() => () => machine?.destroy());
+  onSettled(() => () => {
+    gone = true;
+    machine?.destroy();
+  });
 
   return (
     <main class="activity">

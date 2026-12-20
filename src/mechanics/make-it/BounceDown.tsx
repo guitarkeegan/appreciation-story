@@ -109,7 +109,7 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
         tape = loaded;
         setStatus("ready");
       },
-      () => setStatus("failed"),
+      () => disposed || setStatus("failed"),
     );
     // The bar is written to directly: nothing else on screen follows the position.
     const timer = setInterval(() => {

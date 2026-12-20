@@ -10,10 +10,10 @@
 import { findLesson, type LoopChain, type CutLoopLesson } from "../../foundation/lesson";
 import { assignmentCode } from "../../foundation/lesson-link";
 import type { ResultEnvelope } from "../../foundation/result-link";
-import { chainOf, isCut, treatmentWords, type LoopProgress } from "./cutting";
+import { chainOf, treatmentWords, type LoopProgress } from "./cutting";
 
 export interface MakeItDetail {
-  /** Where the loop starts and ends on the tape, in milliseconds. */
+  /** Where the loop started and ended on the tape at the latest check, in milliseconds. */
   s: number;
   e: number;
   /** How far off the loop's length was at the first check, in milliseconds. Above 0 is too long. */
@@ -39,7 +39,8 @@ export function toEnvelope(
   debug: boolean,
   name: string,
 ): ResultEnvelope<MakeItDetail> | undefined {
-  if (!isCut(progress) || progress.first === undefined || progress.last === undefined || !progress.t || !name) {
+  const { checked } = progress;
+  if (!checked || progress.first === undefined || progress.last === undefined || !progress.t || !name) {
     return undefined;
   }
   return {
@@ -51,8 +52,9 @@ export function toEnvelope(
     n: progress.checks,
     w: name,
     d: {
-      s: Math.round(progress.start * 1000),
-      e: Math.round(progress.end * 1000),
+      // The loop that was checked, so the numbers and the sound are of the same loop.
+      s: Math.round(checked.start * 1000),
+      e: Math.round(checked.end * 1000),
       f: Math.round(progress.first),
       l: Math.round(progress.last),
       j: progress.adjustments,

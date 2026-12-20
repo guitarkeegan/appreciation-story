@@ -45,7 +45,7 @@ export function CompareItResult(props: { result: ResultEnvelope; read: CompareRe
         <div>
           <dt>First checks</dt>
           <dd>
-            {props.read.firstRight} of {props.read.firstOf} tracks right
+            {props.read.firstRight} of {props.read.firstOf} faders right
           </dd>
         </div>
         <div>
@@ -88,10 +88,12 @@ export function CompareItResult(props: { result: ResultEnvelope; read: CompareRe
                     <tr>
                       <th scope="row">{line.track}</th>
                       <td>{offWords(line)}</td>
-                      <td class="mark" data-mark={line.right ? "right" : "wrong"}>
-                        <span aria-hidden="true">{line.right ? "✓ " : "✕ "}</span>
-                        {line.right ? "Right" : "Not yet"}
-                      </td>
+                      <Show when={!line.locked} fallback={<td class="hint">Locked: not the student's to move</td>}>
+                        <td class="mark" data-mark={line.right ? "right" : "wrong"}>
+                          <span aria-hidden="true">{line.right ? "✓ " : "✕ "}</span>
+                          {line.right ? "Right" : "Not yet"}
+                        </td>
+                      </Show>
                     </tr>
                   )}
                 </For>
@@ -103,9 +105,10 @@ export function CompareItResult(props: { result: ResultEnvelope; read: CompareRe
       </For>
 
       <p class="hint">
-        Each track is measured against the others, so a mix that is only louder or quieter than the target counts as a
-        match. The first check of a round shows what the student heard unaided: a student can check as often as they
-        like, and a check says which tracks are right but not which way to move the others.
+        Only the faders the student could move are counted. Each track is measured against the others, so a mix that is
+        only louder or quieter than the target counts as a match. The first check of a round shows what the student
+        heard unaided: a student can check as often as they like, and a check says which tracks are right but not which
+        way to move the others.
       </p>
       <p class="hint">
         The whole result is carried in this page's address and is stored nowhere else. It can show that a link was
