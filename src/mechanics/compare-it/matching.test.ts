@@ -3,7 +3,10 @@ import { findLesson, type CompareItLesson } from "../../foundation/lesson";
 import {
   errorsOf,
   fitsLesson,
+  heardLevels,
   inFaderOrder,
+  judge,
+  lockedOf,
   marksOf,
   newProgress,
   nextRound,
@@ -39,6 +42,28 @@ describe("errorsOf", () => {
   });
 });
 
+describe("errorsOf with locked faders", () => {
+  it("measures the other tracks against the locked ones", () => {
+    // Both open tracks are 8 dB too loud. Without the lock, the locked pair would look 4 dB too quiet.
+    expect(errorsOf([0, 0, 8, 8], [0, 0, 0, 0], [true, true, false, false])).toEqual([0, 0, 8, 8]);
+    expect(errorsOf([0, 0, 8, 8], [0, 0, 0, 0])).toEqual([-4, -4, 4, 4]);
+  });
+});
+
+describe("a silent track", () => {
+  it("is never right, even when every track is as far below the target as the others", () => {
+    const last = lesson.rounds.length - 1;
+    const floor = lesson.tracks.map(() => lesson.fader.minDb);
+    expect(judge(lesson, last, floor).marks).toEqual(lesson.tracks.map(() => false));
+  });
+
+  it("does not make the tracks that sound look wrong", () => {
+    const floor = -18;
+    // Three tracks on the target and one silent: the three are measured against each other.
+    expect(errorsOf([0, -6, 0, floor], [0, -6, 0, 3], undefined, floor).slice(0, 3)).toEqual([0, 0, 0]);
+  });
+});
+
 describe("marksOf", () => {
   it("counts a track at the edge of the tolerance as right", () => {
     expect(marksOf([3, -3, 3.1, 0], 3)).toEqual([true, true, false, true]);
@@ -46,11 +71,12 @@ describe("marksOf", () => {
 });
 
 describe("the lesson file", () => {
-  it("starts every round unmatched, with a target and a start inside the fader's travel", () => {
+  it("starts every round unmatched, with a target inside the fader's travel", () => {
+    const starts = newProgress("ABC234", lesson).rounds;
     lesson.rounds.forEach((round, index) => {
-      const start = lesson.tracks.map(() => lesson.fader.startDb);
+      const start = starts[index]!.levels;
       const target = inFaderOrder(lesson, round.target);
-      expect(marksOf(errorsOf(start, target), lesson.matchWithinDb).every(Boolean), `round ${index + 1}`).toBe(false);
+      expect(judge(lesson, index, start).marks.every(Boolean), `round ${index + 1}`).toBe(false);
       for (const level of [...start, ...target]) {
         expect(level).toBeGreaterThanOrEqual(lesson.fader.minDb);
         expect(level).toBeLessThanOrEqual(lesson.fader.maxDb);
@@ -69,10 +95,41 @@ describe("the lesson file", () => {
   });
 });
 
-describe("a round", () => {
-  it("starts every round with the faders level, with no marks", () => {
+describe("locked faders", () => {
+  it("name tracks of the lesson", () => {
+    const ids = lesson.tracks.map((track) => track.id);
+    for (const round of lesson.rounds) for (const id of round.locked ?? []) expect(ids).toContain(id);
+  });
+
+  it("leave at least one fader to move in every round", () => {
+    lesson.rounds.forEach((_, index) => expect(lockedOf(lesson, index)).toContain(false));
+  });
+
+  it("do not move", () => {
     const progress = newProgress("ABC234", lesson);
-    for (const round of progress.rounds) expect(round.levels).toEqual(lesson.tracks.map(() => lesson.fader.startDb));
+    const held = lockedOf(lesson, 0).indexOf(true);
+    expect(held).toBeGreaterThanOrEqual(0);
+    expect(setLevel(progress, lesson, held, progress.rounds[0]!.levels[held]! + 2)).toEqual(progress);
+  });
+});
+
+/** A fader of the first round that the student can move. */
+const OPEN = lockedOf(lesson, 0).indexOf(false);
+
+describe("a round", () => {
+  it("starts with the locked faders on the target and the others silent, with no marks", () => {
+    const progress = newProgress("ABC234", lesson);
+    lesson.rounds.forEach((round, index) => {
+      const target = inFaderOrder(lesson, round.target);
+      const held = lockedOf(lesson, index);
+      expect(progress.rounds[index]!.levels).toEqual(
+        target.map((level, track) => (held[track] ? level : lesson.fader.minDb)),
+      );
+    });
+    expect(heardLevels(lesson, [lesson.fader.minDb, lesson.fader.minDb + lesson.fader.stepDb])).toEqual([
+      -Infinity,
+      lesson.fader.minDb + lesson.fader.stepDb,
+    ]);
     expect(progress.rounds[0]!.marks).toEqual(lesson.tracks.map(() => null));
   });
 
@@ -90,21 +147,28 @@ describe("a round", () => {
     expect(second.t).toBe(NOW + 60);
   });
 
-  it("is matched by the target at any overall level", () => {
-    const quieter = recordCheck(matched(newProgress("ABC234", lesson), -5), lesson, NOW);
-    expect(quieter.rounds[0]!.complete).toBe(true);
+  it("is matched by the target at any overall level, where no fader is locked", () => {
+    const free = { ...lesson, rounds: lesson.rounds.map((round) => ({ ...round, locked: [] })) };
+    const target = inFaderOrder(free, free.rounds[0]!.target);
+    const moved = target.reduce(
+      (next, level, track) => setLevel(next, free, track, level - 5),
+      newProgress("ABC234", free),
+    );
+    expect(recordCheck(moved, free, NOW).rounds[0]!.complete).toBe(true);
   });
 
   it("removes a track's mark when its fader moves, and leaves the others", () => {
     const checked = recordCheck(newProgress("ABC234", lesson), lesson, NOW);
-    const moved = setLevel(checked, lesson, 0, checked.rounds[0]!.levels[0]! + 1);
-    expect(moved.rounds[0]!.marks[0]).toBeNull();
-    expect(moved.rounds[0]!.marks.slice(1)).toEqual(checked.rounds[0]!.marks.slice(1));
+    const moved = setLevel(checked, lesson, OPEN, checked.rounds[0]!.levels[OPEN]! + 1);
+    expect(moved.rounds[0]!.marks[OPEN]).toBeNull();
+    expect(moved.rounds[0]!.marks.filter((_, track) => track !== OPEN)).toEqual(
+      checked.rounds[0]!.marks.filter((_, track) => track !== OPEN),
+    );
   });
 
   it("keeps a fader inside its travel", () => {
-    const pushed = setLevel(newProgress("ABC234", lesson), lesson, 0, 99);
-    expect(pushed.rounds[0]!.levels[0]).toBe(lesson.fader.maxDb);
+    const pushed = setLevel(newProgress("ABC234", lesson), lesson, OPEN, 99);
+    expect(pushed.rounds[0]!.levels[OPEN]).toBe(lesson.fader.maxDb);
   });
 
   it("cannot be changed or checked again once matched", () => {

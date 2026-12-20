@@ -46,15 +46,45 @@ function median(values: readonly number[]): number {
   return sorted.length % 2 === 1 ? sorted[middle]! : (sorted[middle - 1]! + sorted[middle]!) / 2;
 }
 
+/** Which faders of a round the student cannot move, in fader order. */
+export function lockedOf(lesson: CompareItLesson, round: number): boolean[] {
+  const locked = lesson.rounds[round]?.locked ?? [];
+  return lesson.tracks.map((track) => locked.includes(track.id));
+}
+
+/** Where the faders of a round start: a locked one on its target, and every other at the bottom, silent. */
+function startOf(lesson: CompareItLesson, round: number, target: MixLevels): number[] {
+  const locked = lockedOf(lesson, round);
+  return inFaderOrder(lesson, target).map((level, track) => (locked[track] ? level : lesson.fader.minDb));
+}
+
+/** The levels as they sound: a fader at the very bottom lets nothing through. */
+export function heardLevels(lesson: CompareItLesson, levels: readonly number[]): number[] {
+  return levels.map((level) => (level <= lesson.fader.minDb ? -Infinity : level));
+}
+
 /**
  * How far each track is from the target, in decibels, measured against the
  * other tracks: above 0 is too loud. The middle distance is taken away from
  * every track, so turning the whole mix up or down changes nothing, and one
  * track that is far out does not make the others look wrong.
+ *
+ * Where some faders are locked, the middle is taken from those tracks alone.
+ * They cannot move, so a track the student moved must never make one of them
+ * look wrong. Otherwise it is taken from the tracks that sound: `floorDb` is
+ * the bottom of a fader, where a track is silent and has no distance to speak of.
  */
-export function errorsOf(levels: readonly number[], target: readonly number[]): number[] {
+export function errorsOf(
+  levels: readonly number[],
+  target: readonly number[],
+  locked?: readonly boolean[],
+  floorDb = -Infinity,
+): number[] {
   const apart = levels.map((level, index) => level - (target[index] ?? 0));
-  const middle = apart.length > 0 ? median(apart) : 0;
+  const held = apart.filter((_, index) => locked?.[index]);
+  const sounding = apart.filter((_, index) => levels[index]! > floorDb);
+  const measured = [held, sounding, apart].find((group) => group.length > 0) ?? apart;
+  const middle = measured.length > 0 ? median(measured) : 0;
   return apart.map((distance) => distance - middle);
 }
 
@@ -62,12 +92,26 @@ export function marksOf(errors: readonly number[], withinDb: number): boolean[] 
   return errors.map((error) => Math.abs(error) <= withinDb);
 }
 
+/** How far off each track of a round is, and its mark. A silent track is never right. */
+export function judge(
+  lesson: CompareItLesson,
+  round: number,
+  levels: readonly number[],
+): { errors: number[]; marks: boolean[] } {
+  const target = inFaderOrder(lesson, lesson.rounds[round]?.target ?? {});
+  const errors = errorsOf(levels, target, lockedOf(lesson, round), lesson.fader.minDb);
+  const marks = marksOf(errors, lesson.matchWithinDb).map(
+    (right, track) => right && levels[track]! > lesson.fader.minDb,
+  );
+  return { errors, marks };
+}
+
 export function newProgress(code: string, lesson: CompareItLesson): MixProgress {
   return {
     code,
     round: 0,
-    rounds: lesson.rounds.map(() => ({
-      levels: lesson.tracks.map(() => lesson.fader.startDb),
+    rounds: lesson.rounds.map((round, index) => ({
+      levels: startOf(lesson, index, round.target),
       marks: lesson.tracks.map(() => null),
       checks: 0,
       complete: false,
@@ -95,11 +139,15 @@ function withRound(progress: MixProgress, change: (round: RoundProgress) => Roun
   };
 }
 
-/** Moves one fader of the current round. Its mark is removed until the next check. A matched round stays as it is. */
+/**
+ * Moves one fader of the current round. Its mark is removed until the next
+ * check. A matched round stays as it is, and so does a locked fader.
+ */
 export function setLevel(progress: MixProgress, lesson: CompareItLesson, track: number, db: number): MixProgress {
   const level = Math.min(lesson.fader.maxDb, Math.max(lesson.fader.minDb, db));
+  const locked = lockedOf(lesson, progress.round)[track] === true;
   return withRound(progress, (round) =>
-    round.complete || round.levels[track] === level
+    locked || round.complete || round.levels[track] === level
       ? round
       : {
           ...round,
@@ -116,8 +164,7 @@ export function recordCheck(progress: MixProgress, lesson: CompareItLesson, now:
   const started = progress.rounds.some((round) => round.checks > 0);
   const checked = withRound(progress, (round) => {
     if (round.complete) return round;
-    const errors = errorsOf(round.levels, inFaderOrder(lesson, asked.target));
-    const marks = marksOf(errors, lesson.matchWithinDb);
+    const { errors, marks } = judge(lesson, progress.round, round.levels);
     return {
       ...round,
       marks,

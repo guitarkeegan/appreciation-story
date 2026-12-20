@@ -329,6 +329,13 @@ export interface MatchRound {
   prompt: string;
   /** The mix to be matched. It is heard and never shown. */
   target: MixLevels;
+  /**
+   * The tracks whose faders the student cannot move, by track ID. Each sits
+   * on its target, and the other tracks are measured against them. Every
+   * other fader starts at the bottom, where its track is silent. Left out,
+   * every fader moves.
+   */
+  locked?: string[];
 }
 
 /**
@@ -347,11 +354,8 @@ export interface CompareItLesson {
   tracks: MixTrack[];
   /** What the two mixes are called on the switch between them. */
   mixNames: { target: string; mine: string };
-  /**
-   * The ends of a fader, and where every fader sits when a round begins. It
-   * has no "off": a silent track's distance from the target could not be heard.
-   */
-  fader: { minDb: number; maxDb: number; stepDb: number; startDb: number };
+  /** The ends of a fader. At the very bottom its track is silent, and no target sits there. */
+  fader: { minDb: number; maxDb: number; stepDb: number };
   /** A track matches when it is within this many decibels of the target, measured against the other tracks. */
   matchWithinDb: number;
   /** The loudness both mixes are brought to, as a share of full scale, so that only the balance differs. */

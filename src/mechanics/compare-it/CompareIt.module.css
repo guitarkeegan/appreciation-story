@@ -103,6 +103,12 @@
   opacity: var(--opacity-locked);
 }
 
+/* Beside the name of a fader the student cannot move in this round. */
+.set {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
 /* The ends of a fader, in words, under it. */
 .ends {
   grid-column: 1 / -1;

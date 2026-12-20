@@ -18,9 +18,11 @@ import { createStemMixer, loadStems, stemSetUrl, type LoadedStems, type StemMixe
 import { lessonKey, loadStored, removeStored, saveStored } from "../../foundation/storage";
 import type { ScreenOptions } from "../mechanic";
 import {
-  errorsOf,
   fitsLesson,
+  heardLevels,
   inFaderOrder,
+  judge,
+  lockedOf,
   newProgress,
   nextRound,
   recordCheck,
@@ -76,7 +78,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
   /** Gives the mixer the two mixes of the round the student is on. */
   const setMixes = () => {
     mixer?.setLevels("target", inFaderOrder(lesson, lesson.rounds[current.round]!.target));
-    mixer?.setLevels("mine", current.rounds[current.round]!.levels);
+    mixer?.setLevels("mine", heardLevels(lesson, current.rounds[current.round]!.levels));
   };
 
   const hear = (mix: Mix) => {
@@ -161,7 +163,11 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
     if (mark == null) return undefined;
     return mark ? "right" : "wrong";
   };
-  const errorOf = (track: number) => errorsOf(round().levels, inFaderOrder(lesson, asked().target))[track] ?? 0;
+  const locked = () => lockedOf(lesson, progress().round);
+  const open = () => locked().filter((held) => !held).length;
+  /** How many of the faders the student can move were right at the latest check. */
+  const openRight = () => round().marks.filter((mark, track) => mark === true && !locked()[track]).length;
+  const errorOf = (track: number) => judge(lesson, progress().round, round().levels).errors[track] ?? 0;
   const faderId = (track: number) => `fader-${track}`;
 
   return (
@@ -231,7 +237,10 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
               {(track, index) => (
                 <li class={styles.fader}>
                   <label for={faderId(index)}>{track().name}</label>
-                  <span class="mark" data-mark={markOf(index)}>
+                  <Show when={locked()[index]}>
+                    <span class={styles.set}>Already right</span>
+                  </Show>
+                  <span class="mark" data-mark={locked()[index] ? undefined : markOf(index)} hidden={locked()[index]}>
                     <Show when={markOf(index) === "right"}>
                       <span aria-hidden="true">✓ </span>Right
                     </Show>
@@ -246,12 +255,14 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
                     max={lesson.fader.maxDb}
                     step={lesson.fader.stepDb}
                     value={round().levels[index]}
-                    disabled={round().complete}
-                    aria-valuetext={`${round().levels[index]} decibels`}
+                    disabled={round().complete || locked()[index]}
+                    aria-valuetext={
+                      round().levels[index]! <= lesson.fader.minDb ? "Off" : `${round().levels[index]} decibels`
+                    }
                     onInput={(event) => move(index, Number(event.currentTarget.value))}
                   />
                   <span class={styles.ends} aria-hidden="true">
-                    <span>Quieter</span>
+                    <span>Off</span>
                     <span>Louder</span>
                   </span>
                   <Show when={debug}>
@@ -272,9 +283,9 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
           </Show>
           <Show when={!round().complete && round().checks > 0}>
             <strong>
-              {round().last ?? 0} of {lesson.tracks.length} tracks match.
+              {openRight()} of {open()} match.
             </strong>{" "}
-            Move the faders marked “Not yet”, then check again.
+            Move what is marked “Not yet”, then check again.
           </Show>
         </p>
         <div class="actions">
