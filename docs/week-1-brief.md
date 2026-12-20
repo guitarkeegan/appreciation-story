@@ -552,8 +552,9 @@ The producer has a mix in mind, and the student sets the faders to match it by e
 - **Scoring the balance, not the loudness:** a mix with every fader a little lower than the target is still a match. What is compared is how loud each track is against the others.
 - **How that is measured:** each track's distance from the target is taken in decibels, and the middle distance of all the tracks is taken away from each. The middle one, not the average, so that one track far out does not make the others look wrong.
 - **Equal loudness when switching:** the two mixes play at the same overall loudness, so the student compares the balance and not the volume.
-- **Rounds:** three, each harder than the last: one track clearly wrong, then two tracks wrong, then a subtle balance with all four a little off. The number of rounds is lesson data.
-- **A round is a target and a starting mix.** The student's faders start from a mix that is wrong on purpose, not from all faders level. Fixing a mix is a clearer job than building one.
+- **Rounds:** three, each harder than the last: the target has one track away from level, then two, then all four. The number of rounds is lesson data.
+- **Every round starts with the faders level,** at 0 dB, the middle of their travel (changed Dec 19, 2026). The first version started each round from a mix that was wrong on purpose, and the instructor found the faders looked placed at random. A round is now only a target.
+- **The faders show only with the student's own mix** (decided Dec 19, 2026). While "what the producer wants" is heard they are hidden and cannot be moved, and a line says where they went. Shown beside the producer's mix, they looked like the producer's levels. A check switches to the student's mix, where its marks are.
 - **Passing a round:** each track is within 3 dB of the target, measured against the other tracks. This is a starting value, to tune once the instructor and a non-musician have played it.
 - **The faders have a floor.** They run from quiet to loud and cannot silence a track, and no target sits at the very bottom. The error of a silent track would be large as a number and could not be heard.
 - **Check:** a "Check" button marks each track "Right" or "Not yet", as the tape box marks sections. A mark does not say which way to move. Checks are unlimited.

@@ -137,7 +137,11 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
     if (heard() !== "mine") hear("mine");
   };
 
-  const check = () => save(recordCheck(current, lesson, Math.floor(Date.now() / 1000)));
+  const check = () => {
+    save(recordCheck(current, lesson, Math.floor(Date.now() / 1000)));
+    // The marks are on the student's faders, which show only with their own mix.
+    if (heard() !== "mine") hear("mine");
+  };
 
   const toNextRound = () => {
     save(nextRound(current));
@@ -215,44 +219,52 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
           <div class={styles.played} ref={(element) => (played = element)} />
         </div>
 
-        <ul class={styles.faders}>
-          <For each={lesson.tracks} keyed={false}>
-            {(track, index) => (
-              <li class={styles.fader}>
-                <label for={faderId(index)}>{track().name}</label>
-                <span class="mark" data-mark={markOf(index)}>
-                  <Show when={markOf(index) === "right"}>
-                    <span aria-hidden="true">✓ </span>Right
+        {/* The faders belong to the student's mix. Shown with the producer's, they would look like its levels. */}
+        <div class={styles.desk}>
+          <Show when={heard() === "target"}>
+            <p class={`hint ${styles.away}`}>
+              The faders are for your own mix. Choose “{lesson.mixNames.mine}” to move them.
+            </p>
+          </Show>
+          <ul class={styles.faders} data-away={heard() === "target" ? "" : undefined}>
+            <For each={lesson.tracks} keyed={false}>
+              {(track, index) => (
+                <li class={styles.fader}>
+                  <label for={faderId(index)}>{track().name}</label>
+                  <span class="mark" data-mark={markOf(index)}>
+                    <Show when={markOf(index) === "right"}>
+                      <span aria-hidden="true">✓ </span>Right
+                    </Show>
+                    <Show when={markOf(index) === "wrong"}>
+                      <span aria-hidden="true">✕ </span>Not yet
+                    </Show>
+                  </span>
+                  <input
+                    id={faderId(index)}
+                    type="range"
+                    min={lesson.fader.minDb}
+                    max={lesson.fader.maxDb}
+                    step={lesson.fader.stepDb}
+                    value={round().levels[index]}
+                    disabled={round().complete}
+                    aria-valuetext={`${round().levels[index]} decibels`}
+                    onInput={(event) => move(index, Number(event.currentTarget.value))}
+                  />
+                  <span class={styles.ends} aria-hidden="true">
+                    <span>Quieter</span>
+                    <span>Louder</span>
+                  </span>
+                  <Show when={debug}>
+                    <p class={styles.debug}>
+                      at {round().levels[index]} dB · target {asked().target[track().id]} dB · off by{" "}
+                      {errorOf(index).toFixed(1)} dB
+                    </p>
                   </Show>
-                  <Show when={markOf(index) === "wrong"}>
-                    <span aria-hidden="true">✕ </span>Not yet
-                  </Show>
-                </span>
-                <input
-                  id={faderId(index)}
-                  type="range"
-                  min={lesson.fader.minDb}
-                  max={lesson.fader.maxDb}
-                  step={lesson.fader.stepDb}
-                  value={round().levels[index]}
-                  disabled={round().complete}
-                  aria-valuetext={`${round().levels[index]} decibels`}
-                  onInput={(event) => move(index, Number(event.currentTarget.value))}
-                />
-                <span class={styles.ends} aria-hidden="true">
-                  <span>Quieter</span>
-                  <span>Louder</span>
-                </span>
-                <Show when={debug}>
-                  <p class={styles.debug}>
-                    at {round().levels[index]} dB · target {asked().target[track().id]} dB · off by{" "}
-                    {errorOf(index).toFixed(1)} dB
-                  </p>
-                </Show>
-              </li>
-            )}
-          </For>
-        </ul>
+                </li>
+              )}
+            </For>
+          </ul>
+        </div>
 
         <p role="status">
           <Show when={round().complete}>

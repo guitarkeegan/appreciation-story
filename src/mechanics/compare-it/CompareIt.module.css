@@ -50,10 +50,31 @@
 
 /* ----- The faders ----- */
 
+/* The faders keep their room while the producer's mix is heard, so nothing below them jumps. */
+.desk {
+  position: relative;
+  margin: var(--space-4) 0;
+}
+
 .faders {
   list-style: none;
-  margin: var(--space-4) 0;
+  margin: 0;
   padding: 0;
+}
+
+/* Out of sight and out of reach while the producer's mix is heard. */
+.faders[data-away] {
+  visibility: hidden;
+}
+
+/* The line that says where the faders went, in the middle of their room. */
+.away {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  text-align: center;
 }
 
 /* The name and the mark share a line, and the fader runs the full width below them. */

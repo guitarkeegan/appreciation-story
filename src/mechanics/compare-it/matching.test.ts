@@ -48,7 +48,7 @@ describe("marksOf", () => {
 describe("the lesson file", () => {
   it("starts every round unmatched, with a target and a start inside the fader's travel", () => {
     lesson.rounds.forEach((round, index) => {
-      const start = inFaderOrder(lesson, round.start);
+      const start = lesson.tracks.map(() => lesson.fader.startDb);
       const target = inFaderOrder(lesson, round.target);
       expect(marksOf(errorsOf(start, target), lesson.matchWithinDb).every(Boolean), `round ${index + 1}`).toBe(false);
       for (const level of [...start, ...target]) {
@@ -64,16 +64,15 @@ describe("the lesson file", () => {
     for (const round of lesson.rounds) {
       for (const track of lesson.tracks) {
         expect(round.target[track.id]).toBeTypeOf("number");
-        expect(round.start[track.id]).toBeTypeOf("number");
       }
     }
   });
 });
 
 describe("a round", () => {
-  it("starts from the lesson's wrong mix, with no marks", () => {
+  it("starts every round with the faders level, with no marks", () => {
     const progress = newProgress("ABC234", lesson);
-    expect(progress.rounds[0]!.levels).toEqual(inFaderOrder(lesson, lesson.rounds[0]!.start));
+    for (const round of progress.rounds) expect(round.levels).toEqual(lesson.tracks.map(() => lesson.fader.startDb));
     expect(progress.rounds[0]!.marks).toEqual(lesson.tracks.map(() => null));
   });
 

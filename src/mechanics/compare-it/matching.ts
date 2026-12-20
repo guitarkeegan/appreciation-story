@@ -66,8 +66,8 @@ export function newProgress(code: string, lesson: CompareItLesson): MixProgress 
   return {
     code,
     round: 0,
-    rounds: lesson.rounds.map((round) => ({
-      levels: inFaderOrder(lesson, round.start),
+    rounds: lesson.rounds.map(() => ({
+      levels: lesson.tracks.map(() => lesson.fader.startDb),
       marks: lesson.tracks.map(() => null),
       checks: 0,
       complete: false,

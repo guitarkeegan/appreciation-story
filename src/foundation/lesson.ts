@@ -329,8 +329,6 @@ export interface MatchRound {
   prompt: string;
   /** The mix to be matched. It is heard and never shown. */
   target: MixLevels;
-  /** Where the student's faders start: a mix that is wrong on purpose. */
-  start: MixLevels;
 }
 
 /**
@@ -349,8 +347,11 @@ export interface CompareItLesson {
   tracks: MixTrack[];
   /** What the two mixes are called on the switch between them. */
   mixNames: { target: string; mine: string };
-  /** The ends of a fader. It has no "off": a silent track's distance from the target could not be heard. */
-  fader: { minDb: number; maxDb: number; stepDb: number };
+  /**
+   * The ends of a fader, and where every fader sits when a round begins. It
+   * has no "off": a silent track's distance from the target could not be heard.
+   */
+  fader: { minDb: number; maxDb: number; stepDb: number; startDb: number };
   /** A track matches when it is within this many decibels of the target, measured against the other tracks. */
   matchWithinDb: number;
   /** The loudness both mixes are brought to, as a share of full scale, so that only the balance differs. */
