@@ -7,7 +7,7 @@
  * tolerance does not change what a student was told. Short keys keep the
  * link short.
  */
-import { findLesson, type LoopChain, type MakeItLesson } from "../../foundation/lesson";
+import { findLesson, type LoopChain, type CutLoopLesson } from "../../foundation/lesson";
 import { assignmentCode } from "../../foundation/lesson-link";
 import type { ResultEnvelope } from "../../foundation/result-link";
 import { chainOf, isCut, treatmentWords, type LoopProgress } from "./cutting";
@@ -34,7 +34,7 @@ export interface MakeItDetail {
 
 /** Undefined until there is a check to hand in and a name to put on it. */
 export function toEnvelope(
-  lesson: MakeItLesson,
+  lesson: CutLoopLesson,
   progress: LoopProgress,
   debug: boolean,
   name: string,
@@ -65,7 +65,7 @@ export function toEnvelope(
 }
 
 export interface LoopResult {
-  lesson: MakeItLesson;
+  lesson: CutLoopLesson;
   /** The assignment code of the lesson as it is now: all of its data. */
   code: string;
   complete: boolean;
@@ -104,7 +104,7 @@ function isDetail(detail: unknown): detail is MakeItDetail {
  */
 export function readLoopResult(result: ResultEnvelope): LoopResult | undefined {
   const lesson = findLesson(result.a);
-  if (lesson?.mechanic !== "make-it" || !isDetail(result.d)) return undefined;
+  if (lesson?.mechanic !== "make-it" || lesson.kind !== "loop" || !isDetail(result.d)) return undefined;
   const d = result.d;
   // Only a loop that passed was treated.
   const chosen = d.ok === 1 ? d.x : [];

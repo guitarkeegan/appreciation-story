@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { findLesson, type MakeItLesson } from "../../foundation/lesson";
+import { findLesson, type CutLoopLesson } from "../../foundation/lesson";
 import { barLines } from "../../foundation/loop-math";
 import {
   chainOf,
@@ -18,7 +18,7 @@ import {
   type LoopProgress,
 } from "./cutting";
 
-const lesson = findLesson("week-1/cut-a-loop") as MakeItLesson;
+const lesson = findLesson("week-1/cut-a-loop") as CutLoopLesson;
 const NOW = 1_800_000_000;
 const LENGTH = 12;
 // Bars that get shorter, as a band that speeds up plays them.

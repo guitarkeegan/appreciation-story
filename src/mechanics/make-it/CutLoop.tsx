@@ -12,7 +12,7 @@ import { createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { HandIn } from "../../components/HandIn";
 import { audioContext, unlockAudio } from "../../foundation/audio";
-import type { MakeItLesson } from "../../foundation/lesson";
+import type { CutLoopLesson } from "../../foundation/lesson";
 import { timeAtBar, barAt } from "../../foundation/loop-math";
 import { newAttemptCode, resultUrl } from "../../foundation/result-link";
 import { lessonKey, loadStored, removeStored, saveStored } from "../../foundation/storage";
@@ -48,7 +48,7 @@ const WATCH_MS = 40;
 
 const END_WORDS: Record<End, string> = { start: "Start of the loop", end: "End of the loop" };
 
-export function CutLoop(lesson: MakeItLesson, options: ScreenOptions): JSX.Element {
+export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Element {
   const debug = options.mode === "debug";
   // The key leaves out the lesson's version, so a corrected lesson does not
   // hand a student a second first check.

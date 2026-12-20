@@ -6,7 +6,7 @@
  * whole number of the recording's own bars, wherever it starts. Once it
  * passes, the student treats it, and that part is not judged at all.
  */
-import type { LoopChain, MakeItLesson } from "../../foundation/lesson";
+import type { LoopChain, CutLoopLesson } from "../../foundation/lesson";
 import { barAt, timeAtBar } from "../../foundation/loop-math";
 
 export type End = "start" | "end";
@@ -47,12 +47,12 @@ export const PLAIN: LoopChain = {
   spinHz: 1,
 };
 
-export function newProgress(code: string, lesson: MakeItLesson): LoopProgress {
+export function newProgress(code: string, lesson: CutLoopLesson): LoopProgress {
   return { code, adjustments: 0, checks: 0, passed: false, chosen: lesson.treatments.map(() => 0), over: false };
 }
 
 /** Stored progress, if it still fits the lesson: one choice for each treatment, each of them an option it has. */
-export function fitsLesson(stored: LoopProgress | undefined, lesson: MakeItLesson): stored is LoopProgress {
+export function fitsLesson(stored: LoopProgress | undefined, lesson: CutLoopLesson): stored is LoopProgress {
   return (
     stored !== undefined &&
     typeof stored.adjustments === "number" &&
@@ -74,7 +74,7 @@ export function isCut(progress: LoopProgress): progress is LoopProgress & { star
  * played. `bars` is the allowed length it is nearest to.
  */
 export function judgeLoop(
-  lesson: Pick<MakeItLesson, "bars">,
+  lesson: Pick<CutLoopLesson, "bars">,
   lines: readonly number[],
   start: number,
   end: number,
@@ -96,7 +96,7 @@ const clamp = (value: number, low: number, high: number) => Math.min(high, Math.
  */
 export function place(
   progress: LoopProgress,
-  lesson: Pick<MakeItLesson, "minLoopSec">,
+  lesson: Pick<CutLoopLesson, "minLoopSec">,
   which: End,
   seconds: number,
   length: number,
@@ -124,7 +124,7 @@ export function clearMarks(progress: LoopProgress): LoopProgress {
 /** Moves one end of a marked loop by a few milliseconds, as far as the other end and the tape allow. */
 export function nudge(
   progress: LoopProgress,
-  lesson: Pick<MakeItLesson, "minLoopSec">,
+  lesson: Pick<CutLoopLesson, "minLoopSec">,
   which: End,
   ms: number,
   length: number,
@@ -140,7 +140,7 @@ export function nudge(
 /** Checks the loop. `now` is in seconds since 1970. Nothing happens until both ends are marked. */
 export function recordCheck(
   progress: LoopProgress,
-  lesson: MakeItLesson,
+  lesson: CutLoopLesson,
   lines: readonly number[],
   now: number,
 ): LoopProgress {
@@ -158,7 +158,7 @@ export function recordCheck(
 }
 
 /** Picks an option of a treatment. Only a loop that has passed is treated. */
-export function choose(progress: LoopProgress, lesson: MakeItLesson, treatment: number, option: number): LoopProgress {
+export function choose(progress: LoopProgress, lesson: CutLoopLesson, treatment: number, option: number): LoopProgress {
   if (!progress.passed || lesson.treatments[treatment]?.options[option] === undefined) return progress;
   return { ...progress, chosen: progress.chosen.map((old, index) => (index === treatment ? option : old)) };
 }
@@ -168,7 +168,7 @@ export function setOver(progress: LoopProgress, on: boolean): LoopProgress {
 }
 
 /** What the loop is sent through, from the options chosen. An option the lesson no longer has counts as the plain one. */
-export function chainOf(lesson: Pick<MakeItLesson, "treatments">, chosen: readonly number[]): LoopChain {
+export function chainOf(lesson: Pick<CutLoopLesson, "treatments">, chosen: readonly number[]): LoopChain {
   return lesson.treatments.reduce<LoopChain>(
     (chain, treatment, index) => ({ ...chain, ...treatment.options[chosen[index] ?? 0]?.chain }),
     PLAIN,
@@ -176,7 +176,7 @@ export function chainOf(lesson: Pick<MakeItLesson, "treatments">, chosen: readon
 }
 
 /** The names of the options chosen that are not the plain loop, such as "Tape speed: Half". */
-export function treatmentWords(lesson: Pick<MakeItLesson, "treatments">, chosen: readonly number[]): string[] {
+export function treatmentWords(lesson: Pick<CutLoopLesson, "treatments">, chosen: readonly number[]): string[] {
   return lesson.treatments.flatMap((treatment, index) => {
     const option = chosen[index] ?? 0;
     const picked = treatment.options[option];

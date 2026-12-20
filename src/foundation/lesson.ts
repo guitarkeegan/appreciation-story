@@ -400,11 +400,10 @@ export interface LoopTreatment {
 }
 
 /**
- * A lesson where the student makes something inside tight limits. The first
- * kind is a tape loop: the student cuts a length of tape by ear so that it
- * repeats in time, then treats it. Other kinds come with later activities.
+ * The first kind of "Make it" lesson, a tape loop: the student cuts a length
+ * of tape by ear so that it repeats in time, then treats it.
  */
-export interface MakeItLesson {
+export interface CutLoopLesson {
   id: string;
   mechanic: "make-it";
   kind: "loop";
@@ -439,6 +438,75 @@ export interface MakeItLesson {
   /** Shown once the loop passes, above the hand-in step. */
   finish: string[];
 }
+
+/** A question with one right answer. A wrong answer can be tried again. */
+export interface ChoiceQuestion {
+  prompt: string;
+  options: string[];
+  /** Which option is right, counting from 0. */
+  correct: number;
+  /** Said after a wrong answer and after the right one. */
+  wrong: string;
+  right: string;
+}
+
+/**
+ * The second kind of "Make it" lesson, a bounce: the student balances a full
+ * four-track tape, mixes it onto one track to make room, adds new parts, and
+ * then finds the first mix can no longer be changed.
+ *
+ * In the band's lines, "{track}" stands for the name of the instrument the
+ * band asks for.
+ */
+export interface BounceLesson {
+  id: string;
+  mechanic: "make-it";
+  kind: "bounce";
+  contentVersion: number;
+  title: string;
+  intro: string[];
+  /** Where the stem set's description file is: a path on this site, or a full address elsewhere. */
+  stems: string;
+  /** The tracks the tape is full of, in fader order. */
+  tracks: MixTrack[];
+  /** The new parts on the shelf, which can go on the tracks the bounce frees. */
+  extras: MixTrack[];
+  /** The ends of a fader, and where it starts. At the very bottom its track is silent. */
+  fader: { minDb: number; maxDb: number; stepDb: number; startDb: number };
+  /** How loud the tape plays with every fader at 0 dB, as a share of full scale. */
+  loudness: number;
+  /** What a bounce does to the sound: the hiss it adds, and the pitch above which it dulls the sound. */
+  bounce: { hissDb: number; dullHz: number };
+  /** How many new parts the student must add before the band will listen. */
+  minOverdubs: number;
+  /** Which instrument the band asks to have louder. "quietest" is the one the student set lowest, the first of them in a tie. */
+  request: { rule: "quietest" };
+  /** The story, one part for each point in the activity. */
+  words: {
+    /** The tape is full, and the student sets a balance. */
+    balance: string[];
+    /** After the bounce: the shelf of new parts. */
+    overdub: string[];
+    /** The band asks for one instrument to be louder. */
+    request: string[];
+    /** After the student has moved the one fader: that is not what the band asked for. */
+    pushed: string[];
+    /** The student went back: balance the tape again. */
+    again: string[];
+    /** The second mix, which the band accepts. */
+    accepted: string[];
+    /** The student chose to live with the mix. */
+    lived: string[];
+  };
+  question: ChoiceQuestion;
+  /** A question answered in the student's own words. It has no wrong answer. */
+  written: { prompt: string; maxChars: number };
+  /** Shown once both questions are answered. */
+  finish: string[];
+}
+
+/** A lesson where the student makes something inside tight limits. Each kind is its own activity. */
+export type MakeItLesson = CutLoopLesson | BounceLesson;
 
 export type Lesson = FeelItLesson | MapItLesson | PlayItLesson | CompareItLesson | MakeItLesson;
 

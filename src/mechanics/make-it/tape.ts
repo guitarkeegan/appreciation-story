@@ -3,7 +3,7 @@
  * that can play over a loop mixed to another, and the recording's bar lines.
  * Not pure: it fetches and decodes sound.
  */
-import type { MakeItLesson, TapeTrack } from "../../foundation/lesson";
+import type { CutLoopLesson, TapeTrack } from "../../foundation/lesson";
 import { barLines, mixDown, rmsOf } from "../../foundation/loop-math";
 import { dbToGain } from "../../foundation/mix-math";
 import { loadStems, stemSetUrl } from "../../foundation/stems";
@@ -17,7 +17,7 @@ export interface LoadedTape {
   length: number;
 }
 
-export async function loadTape(lesson: MakeItLesson, siteBase: string, pageUrl: string): Promise<LoadedTape> {
+export async function loadTape(lesson: CutLoopLesson, siteBase: string, pageUrl: string): Promise<LoadedTape> {
   const asked = [...lesson.tape, ...(lesson.over?.tracks ?? [])];
   const stems = await loadStems(
     stemSetUrl(lesson.stems, siteBase, pageUrl),

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { findLesson, type MakeItLesson } from "../../foundation/lesson";
+import { findLesson, type CutLoopLesson } from "../../foundation/lesson";
 import { barLines } from "../../foundation/loop-math";
 import { decodeResult, encodeResult, MAX_ENCODED_LENGTH } from "../../foundation/result-link";
 import { rowOf } from "../registry";
 import { choose, newProgress, nudge, PLAIN, place, recordCheck, setOver, type LoopProgress } from "./cutting";
 import { offWords, readLoopResult, toEnvelope, verdictWords } from "./result";
 
-const lesson = findLesson("week-1/cut-a-loop") as MakeItLesson;
+const lesson = findLesson("week-1/cut-a-loop") as CutLoopLesson;
 const NOW = 1_800_000_000;
 const LENGTH = 12;
 const lines = barLines([0, 3, 6, 9], LENGTH);
