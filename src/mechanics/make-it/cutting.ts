@@ -112,6 +112,15 @@ export function place(
   return { ...counted, end: Math.min(seconds, length) };
 }
 
+/**
+ * Takes both marks off the tape, so the student can mark again. What has been
+ * counted and checked so far stays. A loop that has passed is not changed.
+ */
+export function clearMarks(progress: LoopProgress): LoopProgress {
+  if (progress.passed) return progress;
+  return { ...progress, start: undefined, end: undefined };
+}
+
 /** Moves one end of a marked loop by a few milliseconds, as far as the other end and the tape allow. */
 export function nudge(
   progress: LoopProgress,

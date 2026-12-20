@@ -4,6 +4,7 @@ import { barLines } from "../../foundation/loop-math";
 import {
   chainOf,
   choose,
+  clearMarks,
   fitsLesson,
   isCut,
   judgeLoop,
@@ -86,6 +87,16 @@ describe("marking", () => {
     expect(moved.end).toBeUndefined();
   });
 
+  it("can be cleared to start again, keeping what was counted and checked", () => {
+    const checked = recordCheck(cut(0, 3.2), lesson, lines, NOW);
+    const cleared = clearMarks(checked);
+    expect(isCut(cleared)).toBe(false);
+    expect(cleared.start).toBeUndefined();
+    expect(cleared.adjustments).toBe(2);
+    expect(cleared.first).toBe(checked.first);
+    expect(cleared.checks).toBe(1);
+  });
+
   it("keeps both ends on the tape", () => {
     expect(place(newProgress("ABC234", lesson), lesson, "start", -2, LENGTH).start).toBe(0);
     expect(cut(1, 99).end).toBe(LENGTH);
@@ -140,6 +151,7 @@ describe("checking", () => {
     const done = recordCheck(cut(0, 3), lesson, lines, NOW);
     expect(nudge(done, lesson, "end", 10, LENGTH)).toEqual(done);
     expect(place(done, lesson, "start", 2, LENGTH)).toEqual(done);
+    expect(clearMarks(done)).toEqual(done);
     expect(recordCheck(done, lesson, lines, NOW + 5)).toEqual(done);
   });
 

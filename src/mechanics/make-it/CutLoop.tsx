@@ -21,6 +21,7 @@ import type { ScreenOptions } from "../mechanic";
 import {
   chainOf,
   choose,
+  clearMarks,
   fitsLesson,
   isCut,
   judgeLoop,
@@ -167,6 +168,13 @@ export function CutLoop(lesson: MakeItLesson, options: ScreenOptions): JSX.Eleme
     const next = place(current, lesson, which, deck.time(), tape.length);
     setRefused(next === current ? "Mark the end after the start, and a little later than it." : "");
     save(next);
+  };
+
+  /** Takes both marks off. There is no loop to hear then, so the whole tape is. */
+  const clear = () => {
+    setRefused("");
+    save(clearMarks(current));
+    hear("tape");
   };
 
   const move = (which: End, ms: number) => {
@@ -427,6 +435,9 @@ export function CutLoop(lesson: MakeItLesson, options: ScreenOptions): JSX.Eleme
               onClick={(event) => event.detail === 0 && mark("end")}
             >
               Mark end
+            </button>
+            <button class="button" type="button" disabled={progress().start === undefined} onClick={clear}>
+              Clear marks
             </button>
           </div>
           <p class="hint">

@@ -610,6 +610,7 @@ The student cuts a length of tape and joins its ends so that it repeats smoothly
 - **No snapping:** the handles move freely. Finding the cut by ear is the task.
 - **Marking by tap:** the tape plays with a moving playhead, and the student taps "mark start" and "mark end" on the beat, as an engineer marked tape with a pencil. The handles can also be dragged for rough moves (decided Dec 18, 2026). A mark is made when the finger goes down. The S and E keys mark too, and F flips between the whole tape and the loop.
 - **Nudging:** each end moves a few milliseconds at a time by button or key while the loop plays. A tap lands close to the beat and the nudges remove the lurch. A small step is 10 ms and a large one 50 ms, as lesson data. The arrow keys on a handle nudge it, with Shift for the large step.
+- **"Clear marks" takes both marks off the tape** (added Dec 19, 2026, after the instructor marked by mistake and saw no way back). It keeps the adjustments and checks counted so far, so it gives no second first check.
 - **After an end moves, the loop plays from one second before the join,** so the student hears the change at once and not a bar later.
 - **The handles are native sliders,** each sitting wholly outside the loop it cuts, so the two never cover each other however short the loop is.
 - **A press on the tape moves the whole tape there.**
