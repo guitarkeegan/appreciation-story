@@ -587,6 +587,7 @@ A stem set is a multitrack recording the app plays itself: a folder of audio fil
 - **Clips are short:** 30 to 60 seconds, about 0.5 to 1 MB per track.
 - **A lesson picks tracks by ID** and gives each fader its own name, so the result page can name the tracks without loading the set.
 - **The files are compressed (AAC),** and stay so (settled Dec 19, 2026). A compressed file can gain a few milliseconds of silence at its start, which differs between browsers. Every track gains the same, so the tracks stay in step. "Cut a loop" scores only the length of a loop, and a shift of the whole tape changes no length, so the bar times do not need a lossless format.
+- **The first set is not published** (decided Dec 19, 2026). The instructor does not want that recording on GitHub, so its folder is git-ignored and exists only on the instructor's computer. On the live site the three studio tricks show "The recording could not be loaded. It may not be on this site yet." and their Play buttons stay off. A guitar quartet the instructor owns all rights to may replace it as the published set.
 - **The player is `src/foundation/stems.ts`,** in plain TypeScript. It plays every track from one start time, round and round, with a level for each track in each mix.
 
 Not built, and noted so the design leaves room:

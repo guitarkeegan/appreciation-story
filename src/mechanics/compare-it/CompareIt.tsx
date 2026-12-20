@@ -221,7 +221,8 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
         </Show>
         <Show when={status() === "failed"}>
           <p class="notice" role="status">
-            The recording could not be played here. Check your connection, then reload the page.
+            The recording could not be loaded. It may not be on this site yet. If it should be, check your connection
+            and reload the page.
           </p>
         </Show>
 

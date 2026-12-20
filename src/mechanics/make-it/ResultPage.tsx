@@ -86,7 +86,8 @@ export function MakeItResult(props: { result: ResultEnvelope; read: LoopResult }
         </Show>
         <Show when={status() === "failed"}>
           <p class="notice" role="status">
-            The tape could not be played here. Check your connection, then reload the page.
+            The tape could not be loaded. It may not be on this site yet. If it should be, check your connection and
+            reload the page.
           </p>
         </Show>
         <Show
