@@ -28,6 +28,7 @@ Last updated Dec 18, 2026.
 - **The prototype page is deleted** (Dec 13, 2026, issue #36). "What the prototype had that the activity does not", in Activity 3, lists what was dropped.
 - **The three studio tricks are redesigned** (Dec 17 and 18, 2026), before any of milestone 5 is built. "Cut a loop" has a blank strip, marking by tap and a step for treating the loop. "Bounce down" draws the band's request from the student's own mix and lets the student choose the overdubs. "Speed up the tape" is replaced by "Match the mix": the student moves faders until their mix matches the one the producer wants. Its recordings come from a stem library on the site. See "Activity 4" and "Stem sets".
 - **"Match the mix" is built and not yet deployed** (Dec 18, 2026), as a new mechanic, "Compare it", in `src/mechanics/compare-it/`. Its address is `/week-1/match-the-mix/`. It has: the stem player, the switch between the two mixes at equal loudness, the faders, checking, three rounds, the hand-in step, the result page, the grading table and debug mode. The story text, the targets and the tolerance are marked DRAFT or are starting values.
+- **"Cut a loop" is built and not yet deployed** (Dec 19, 2026), as the first kind of a new mechanic, "Make it", in `src/mechanics/make-it/`. Its address is `/week-1/cut-a-loop/`. It has: the blank strip, marking by tap or key, the handles, the nudges, checking, the four treatments, the other tracks over the loop, the hand-in step, the result page that plays the loop, the grading table and debug mode. It was checked in a desktop browser by script. Nobody has heard it yet, and it has not been tried on a phone. The story text, the tolerance and the sound of the treatments are drafts.
 - **How "Match the mix" was checked** (Dec 18, 2026): by unit tests, and by an agent driving the built site in a desktop browser at phone width. The sound was measured there, not heard: three very different balances all played at the same loudness, to within 0.3 dB. **Nobody has heard it yet.** Not checked: the sound itself, any phone, a screen reader, and the dev build's Solid warnings, because the dev server was not running.
 - **Its recording is not in the repository.** The stem set is a 29-second clip of the instructor's song "Gypsy", cut from a 2008 session. It sits in `public/stems/gypsy-held-chords/`, which git ignores, so the deployed site would have no sound for this activity. The instructor decides whether to publish it. The cuts it was made from are in `local/`, also ignored.
 - **Next:** the instructor plays Orchestra night on a laptop and a phone, and supplies its text and numbers (issues #35 and #37). The instructor sets the final section times for "Label the tape box" by ear with `?debug` (issue #19), and that activity has its phone and accessibility pass (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
@@ -584,7 +585,7 @@ A stem set is a multitrack recording the app plays itself: a folder of audio fil
 - **A published set is frozen,** as a lesson format is. A changed file would change what old links sound like, so a new version is a new folder.
 - **Clips are short:** 30 to 60 seconds, about 0.5 to 1 MB per track.
 - **A lesson picks tracks by ID** and gives each fader its own name, so the result page can name the tracks without loading the set.
-- **The files are compressed (AAC) for now.** A compressed file can gain a few milliseconds of silence at its start, which differs between browsers. Every track gains the same, so the tracks stay in step. To settle before "Cut a loop" is built: whether the bar times stay exact, or the set needs a lossless format.
+- **The files are compressed (AAC),** and stay so (settled Dec 19, 2026). A compressed file can gain a few milliseconds of silence at its start, which differs between browsers. Every track gains the same, so the tracks stay in step. "Cut a loop" scores only the length of a loop, and a shift of the whole tape changes no length, so the bar times do not need a lossless format.
 - **The player is `src/foundation/stems.ts`,** in plain TypeScript. It plays every track from one start time, round and round, with a level for each track in each mix.
 
 Not built, and noted so the design leaves room:
@@ -603,14 +604,20 @@ The student cuts a length of tape and joins its ends so that it repeats smoothly
 - **Play:** the region between the handles loops continuously while the student adjusts it.
 - **Goal:** the loop is a whole number of bars long, so it cycles without a lurch.
 - **Passing:** the loop length is within 30 ms of one or two bars of the recording, measured from the bar times in the stem set.
+- **The bars are counted from where the loop starts** (decided Dec 19, 2026). The bars of a recording made without a click differ in length, by up to 56 ms in the first set. So the loop's end is compared with the time one or two bars after its own start, and a start part-way through a bar counts the same part of the bar at the end.
+- **A check says pass or "Not yet",** and never whether the loop is too long or too short. The first check's error is kept, as the one score more tries cannot improve.
 - **Only the length is scored,** not where the loop starts. A loop one bar long that starts mid-bar still cycles in time.
 - **No snapping:** the handles move freely. Finding the cut by ear is the task.
-- **Marking by tap:** the tape plays with a moving playhead, and the student taps "mark start" and "mark end" on the beat, as an engineer marked tape with a pencil. The handles can also be dragged for rough moves (decided Dec 18, 2026).
-- **Nudging:** each end moves a few milliseconds at a time by button or key while the loop plays. A tap lands close to the beat and the nudges remove the lurch.
+- **Marking by tap:** the tape plays with a moving playhead, and the student taps "mark start" and "mark end" on the beat, as an engineer marked tape with a pencil. The handles can also be dragged for rough moves (decided Dec 18, 2026). A mark is made when the finger goes down. The S and E keys mark too, and F flips between the whole tape and the loop.
+- **Nudging:** each end moves a few milliseconds at a time by button or key while the loop plays. A tap lands close to the beat and the nudges remove the lurch. A small step is 10 ms and a large one 50 ms, as lesson data. The arrow keys on a handle nudge it, with Shift for the large step.
+- **After an end moves, the loop plays from one second before the join,** so the student hears the change at once and not a bar later.
+- **The handles are native sliders,** each sitting wholly outside the loop it cuts, so the two never cover each other however short the loop is.
+- **A press on the tape moves the whole tape there.**
+- **The tape is a mix:** the lesson lists the tracks on it and their levels. In week 1 it is the cajon, bass and guitar. The cajon alone repeats every half bar, so a half-bar loop of it would sound right and fail.
 - **No numbers on screen:** the loop's length is not shown, because it could be matched by arithmetic.
 - **The join is crossfaded** over a few milliseconds, so a cut in the middle of a note does not click.
 - **The student chooses which bars to loop,** and the result page replays the loop. The link holds its start and end.
-- **The other tracks over the loop:** once the loop passes, the set's other tracks can be switched in over it. Build this only if it is cheap once activity 4's mixer exists.
+- **The other tracks over the loop:** once the loop passes, one switch brings the set's other tracks in over it, cut at the same place. It was cheap, so it is built. In week 1 they are the three voices. They miss the treatments and keep normal speed, so at half speed they go round twice for the loop's once.
 - **Result:** how many milliseconds off the final loop was, and how many adjustments it took. A mark and a nudge each count as an adjustment.
 
 **Treating the loop** (decided Dec 18, 2026). Once the loop passes, a second step lets the student treat it, as tape loops were treated in 1967. This step is graded on completion. The cut is still scored on the plain loop.
@@ -625,6 +632,9 @@ The student cuts a length of tape and joins its ends so that it repeats smoothly
 - **The treatments travel in the link,** so the result page replays the loop as the student made it.
 - **Shared with activity 4:** its optional effects come from the same set.
 - **Result:** which treatments were used, beside the score for the cut.
+- **As built:** every treatment is a set of options, the first being the plain loop, and each option names the parts of the sound chain it changes. The rotating speaker has "Slow" and "Fast". The echo's time and the speaker's speeds are lesson data. How deep the speaker swings is fixed in `src/foundation/tape-loop.ts`.
+- **The tape deck is `src/foundation/tape-loop.ts`,** in plain TypeScript. It cuts the loop into its own samples with the crossfade in them, so the result page plays the same loop from two numbers.
+- **"Make it" lessons have a kind.** This one is `loop`. "Bounce down" will be a second kind of the same mechanic.
 
 ### Activity 6: Bounce down
 

@@ -365,7 +365,82 @@ export interface CompareItLesson {
   finish: string[];
 }
 
-export type Lesson = FeelItLesson | MapItLesson | PlayItLesson | CompareItLesson;
+/** A track of a stem set and the level it plays at, in decibels. */
+export interface TapeTrack {
+  /** The track's ID in the stem set. */
+  id: string;
+  db: number;
+}
+
+/** What a loop is sent through. Every part has a value that does nothing: the plain loop. */
+export interface LoopChain {
+  /** The tape runs backwards. */
+  reverse: boolean;
+  /** The speed of the tape: 1 is normal, 2 is double. Pitch and tempo change together. */
+  rate: number;
+  /** How loud the first repeat of the tape echo is, from 0 (no echo) to 1. */
+  echo: number;
+  /** The time between repeats. */
+  echoSec: number;
+  /** How much of each repeat goes round again, from 0 to less than 1. */
+  echoFeedback: number;
+  /** How deep the rotating speaker's wobble is, from 0 (no speaker) to 1. */
+  spin: number;
+  /** How many times a second the speaker turns. */
+  spinHz: number;
+}
+
+/** One way of treating a loop, such as playing it backwards. */
+export interface LoopTreatment {
+  id: string;
+  /** The treatment in plain words. */
+  name: string;
+  /** The first option is the plain loop. Each option names the parts of the chain it changes. */
+  options: { name: string; chain: Partial<LoopChain> }[];
+}
+
+/**
+ * A lesson where the student makes something inside tight limits. The first
+ * kind is a tape loop: the student cuts a length of tape by ear so that it
+ * repeats in time, then treats it. Other kinds come with later activities.
+ */
+export interface MakeItLesson {
+  id: string;
+  mechanic: "make-it";
+  kind: "loop";
+  contentVersion: number;
+  title: string;
+  intro: string[];
+  /** Where the stem set's description file is: a path on this site, or a full address elsewhere. */
+  stems: string;
+  /** The tracks that are on the tape the student cuts, mixed to one. */
+  tape: TapeTrack[];
+  /** Tracks the student can bring in over a finished loop, and what the switch calls them. */
+  over?: { name: string; tracks: TapeTrack[] };
+  /** How loud the tape plays, as a share of full scale. */
+  loudness: number;
+  /** The loop lengths that pass, in bars. */
+  bars: number[];
+  /** A loop passes when its length is within this many milliseconds of one of those. */
+  withinMs: number;
+  /** How far one press moves an end of the loop, in milliseconds. */
+  nudgeMs: { small: number; large: number };
+  /** The shortest loop the handles allow. */
+  minLoopSec: number;
+  /** How long the end of the loop takes to fade into its start. */
+  joinFadeMs: number;
+  /** After an end moves, the loop plays from this long before the join, so the join is heard at once. */
+  previewSec: number;
+  /** What the student is asked to do while cutting. */
+  cutting: string[];
+  /** Shown once the loop passes, above the treatments. */
+  treating: string[];
+  treatments: LoopTreatment[];
+  /** Shown once the loop passes, above the hand-in step. */
+  finish: string[];
+}
+
+export type Lesson = FeelItLesson | MapItLesson | PlayItLesson | CompareItLesson | MakeItLesson;
 
 const files = import.meta.glob<Lesson>("../lessons/**/*.json", {
   eager: true,

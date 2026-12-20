@@ -1,0 +1,74 @@
+{
+  "id": "week-1/cut-a-loop",
+  "mechanic": "make-it",
+  "kind": "loop",
+  "contentVersion": 1,
+  "title": "Cut a loop",
+  "intro": [
+    "DRAFT TEXT. The band wants a few bars of this tape to go round and round. Cut a length of tape and join its ends, so that it repeats without a lurch.",
+    "DRAFT TEXT. Tape shows you nothing. You have to find the cut with your ears."
+  ],
+  "stems": "stems/gypsy-held-chords/set.json",
+  "tape": [
+    { "id": "cajon", "db": 0 },
+    { "id": "bass", "db": -4 },
+    { "id": "guitar", "db": -2 }
+  ],
+  "over": {
+    "name": "Bring in the voices",
+    "tracks": [
+      { "id": "voice", "db": 0 },
+      { "id": "voice-2", "db": -3 },
+      { "id": "voice-3", "db": -3 }
+    ]
+  },
+  "loudness": 0.08,
+  "bars": [1, 2],
+  "withinMs": 30,
+  "nudgeMs": { "small": 10, "large": 50 },
+  "minLoopSec": 0.5,
+  "joinFadeMs": 8,
+  "previewSec": 1,
+  "cutting": [
+    "DRAFT TEXT. Play the whole tape. Mark the start on the first beat of a bar, and mark the end on the first beat of the next bar, or the one after.",
+    "DRAFT TEXT. Then listen to your loop. If it lurches where it joins, move one end a little earlier or later and listen again."
+  ],
+  "treating": ["DRAFT TEXT. The loop goes round in time. Now treat it, as tape loops were treated in 1967."],
+  "treatments": [
+    {
+      "id": "reverse",
+      "name": "Direction",
+      "options": [
+        { "name": "Forwards", "chain": {} },
+        { "name": "Backwards", "chain": { "reverse": true } }
+      ]
+    },
+    {
+      "id": "speed",
+      "name": "Tape speed",
+      "options": [
+        { "name": "Normal", "chain": {} },
+        { "name": "Half", "chain": { "rate": 0.5 } },
+        { "name": "Double", "chain": { "rate": 2 } }
+      ]
+    },
+    {
+      "id": "echo",
+      "name": "Tape echo",
+      "options": [
+        { "name": "Off", "chain": {} },
+        { "name": "On", "chain": { "echo": 0.5, "echoSec": 0.333, "echoFeedback": 0.45 } }
+      ]
+    },
+    {
+      "id": "speaker",
+      "name": "Rotating speaker",
+      "options": [
+        { "name": "Off", "chain": {} },
+        { "name": "Slow", "chain": { "spin": 0.7, "spinHz": 0.8 } },
+        { "name": "Fast", "chain": { "spin": 1, "spinHz": 6.5 } }
+      ]
+    }
+  ],
+  "finish": ["DRAFT TEXT. That is a tape loop. Hand it in, and your instructor can hear it."]
+}

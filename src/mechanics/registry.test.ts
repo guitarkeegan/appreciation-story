@@ -10,9 +10,15 @@ describe("the registry of mechanics", () => {
     }
   });
 
-  it("holds the four mechanics, each with a grading table", () => {
-    expect(Object.keys(MECHANICS)).toEqual(["feel-it", "map-it", "play-it", "compare-it"]);
-    expect(gradingTables().map(({ mechanic }) => mechanic)).toEqual(["feel-it", "map-it", "play-it", "compare-it"]);
+  it("holds the five mechanics, each with a grading table", () => {
+    expect(Object.keys(MECHANICS)).toEqual(["feel-it", "map-it", "play-it", "compare-it", "make-it"]);
+    expect(gradingTables().map(({ mechanic }) => mechanic)).toEqual([
+      "feel-it",
+      "map-it",
+      "play-it",
+      "compare-it",
+      "make-it",
+    ]);
   });
 
   it("flags a result that no mechanic can read, and has no page for it", () => {
