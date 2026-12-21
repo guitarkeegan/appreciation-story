@@ -1,0 +1,64 @@
+{
+  "id": "week-1/bounce-down",
+  "mechanic": "make-it",
+  "kind": "bounce",
+  "contentVersion": 1,
+  "title": "Bounce down",
+  "intro": ["DRAFT TEXT. The tape machine has four tracks, and all four are full. The band wants to add more."],
+  "stems": "stems/gypsy-held-chords/set.json",
+  "tracks": [
+    { "id": "cajon", "name": "Cajon" },
+    { "id": "bass", "name": "Bass" },
+    { "id": "guitar", "name": "Guitar" },
+    { "id": "voice", "name": "Voice" }
+  ],
+  "extras": [
+    { "id": "voice-2", "name": "Second voice" },
+    { "id": "voice-3", "name": "Third voice" }
+  ],
+  "fader": { "minDb": -18, "maxDb": 6, "stepDb": 0.5, "startDb": 0 },
+  "loudness": 0.08,
+  "bounce": { "hissDb": -46, "dullHz": 7000 },
+  "minOverdubs": 1,
+  "request": { "rule": "quietest" },
+  "words": {
+    "balance": [
+      "DRAFT TEXT. Set the four faders until the balance sounds right to you. There is no wrong answer.",
+      "DRAFT TEXT. When you are happy, bounce: the machine will mix all four onto track 1, and tracks 2 to 4 will be empty again."
+    ],
+    "overdub": [
+      "DRAFT TEXT. Your four tracks are now one, on track 1. It has one fader. Listen closely: a copy of a tape is a little duller and hisses a little.",
+      "DRAFT TEXT. Three tracks are free. Put a new part on at least one of them and set its level. Then play it to the band."
+    ],
+    "request": [
+      "DRAFT TEXT. The band listens. “It is good. But can the {track} come up a bit?”",
+      "DRAFT TEXT. Try it."
+    ],
+    "pushed": [
+      "DRAFT TEXT. “No, not everything. Just the {track}.”",
+      "DRAFT TEXT. There is no fader for the {track} any more. You can go back to the original four tracks and lose the new parts, or live with this mix."
+    ],
+    "again": [
+      "DRAFT TEXT. The new parts are wiped. You are back with the four tracks. The band wanted more {track}. Set the balance again, then bounce."
+    ],
+    "accepted": ["DRAFT TEXT. The band listens again. “That is the one.”"],
+    "lived": ["DRAFT TEXT. The band shrugs. “It will do.”"]
+  },
+  "question": {
+    "prompt": "DRAFT TEXT. Why could you not turn up one instrument after the bounce?",
+    "options": [
+      "The fader on track 1 was broken",
+      "The four instruments had become one recording on one track, so they could only move together",
+      "The new parts were covering it up",
+      "Tape cannot be made louder once it is recorded"
+    ],
+    "correct": 1,
+    "wrong": "DRAFT TEXT. Not that. Think about what track 1 holds now, and try again.",
+    "right": "DRAFT TEXT. Yes. A bounce is a decision you cannot take back."
+  },
+  "written": {
+    "prompt": "DRAFT TEXT. If you could add one more track, what would it be and why?",
+    "maxChars": 200
+  },
+  "finish": ["DRAFT TEXT. That is a bounce. Hand in your mix."]
+}

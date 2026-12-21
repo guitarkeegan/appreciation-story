@@ -6,7 +6,7 @@ This brief tells a coding agent what to build for week 1 of a free music lessons
 
 ## Status
 
-Last updated Dec 13, 2026.
+Last updated Dec 19, 2026.
 
 - **Milestone 1 is built and deployed,** and waiting on the instructor's phone checks before it counts as done. Live at https://guitarkeegan.github.io/appreciation-story/week-1/find-the-tempo/. It has been played on a laptop and, for one take each, in Chrome and Safari on an iPhone. A take runs from start to result link on the iPhone.
 - **Checked on the iPhone (Dec 7, 2026):** the song starts from the start button alone, the music cuts off at the stop time instead of fading, as expected, and the tap clicks sound with the ringer on silent.
@@ -26,6 +26,12 @@ Last updated Dec 13, 2026.
 - **Still to check on real devices for Orchestra night** (issue #35): a mid-range Android phone, phone speakers, locking the phone mid-take, wireless headphones, and a screen reader.
 - **Still to come from the instructor for Orchestra night** (issue #37): the story text, the note ranges, the final numbers and the choice of instrument families.
 - **The prototype page is deleted** (Dec 13, 2026, issue #36). "What the prototype had that the activity does not", in Activity 3, lists what was dropped.
+- **The three studio tricks are redesigned** (Dec 17 and 18, 2026), before any of milestone 5 is built. "Cut a loop" has a blank strip, marking by tap and a step for treating the loop. "Bounce down" draws the band's request from the student's own mix and lets the student choose the overdubs. "Speed up the tape" is replaced by "Match the mix": the student moves faders until their mix matches the one the producer wants. Its recordings come from a stem library on the site. See "Activity 4" and "Stem sets".
+- **"Match the mix" is built and not yet deployed** (Dec 18, 2026), as a new mechanic, "Compare it", in `src/mechanics/compare-it/`. Its address is `/week-1/match-the-mix/`. It has: the stem player, the switch between the two mixes at equal loudness, the faders, checking, three rounds, the hand-in step, the result page, the grading table and debug mode. The story text, the targets and the tolerance are marked DRAFT or are starting values.
+- **"Cut a loop" is built and not yet deployed** (Dec 19, 2026), as the first kind of a new mechanic, "Make it", in `src/mechanics/make-it/`. Its address is `/week-1/cut-a-loop/`. It has: the blank strip, marking by tap or key, the handles, the nudges, checking, the four treatments, the other tracks over the loop, the hand-in step, the result page that plays the loop, the grading table and debug mode. It was checked in a desktop browser by script. Nobody has heard it yet, and it has not been tried on a phone. The story text, the tolerance and the sound of the treatments are drafts.
+- **"Bounce down" is built and not yet deployed** (Dec 19, 2026), as the second kind of "Make it". Its address is `/week-1/bounce-down/`. It has: the four faders, the bounce with its hiss and dulling, the free tracks and the shelf of new parts, the band's request, going back once or living with it, the two questions, the hand-in step, the result page that plays the mix, the grading table it shares with "Cut a loop", and debug mode. It was checked in a desktop browser by script, both paths' logic by unit tests. Nobody has heard it yet, and it has not been tried on a phone. All of its text is draft. With it, all three activities of milestone 5 are built.
+- **How "Match the mix" was checked** (Dec 18, 2026): by unit tests, and by an agent driving the built site in a desktop browser at phone width. The sound was measured there, not heard: three very different balances all played at the same loudness, to within 0.3 dB. **Nobody has heard it yet.** Not checked: the sound itself, any phone, a screen reader, and the dev build's Solid warnings, because the dev server was not running.
+- **Its recording is not in the repository.** The stem set is a 29-second clip of the instructor's song "Gypsy", cut from a 2008 session. It sits in `public/stems/gypsy-held-chords/`, which git ignores, so the deployed site would have no sound for this activity. The instructor has decided not to publish it: see "Stem sets". The cuts it was made from are in `local/`, also ignored.
 - **Next:** the instructor plays Orchestra night on a laptop and a phone, and supplies its text and numbers (issues #35 and #37). The instructor sets the final section times for "Label the tape box" by ear with `?debug` (issue #19), and that activity has its phone and accessibility pass (issue #13). Then milestone 2, submitting a result link to a Canvas test assignment, when the instructor supplies that assignment.
 
 To run locally: `pnpm dev`, then open `http://localhost:5173/appreciation-story/`. Add `?debug` to an activity address for raw numbers and overrides.
@@ -74,7 +80,7 @@ Week 1 has one story moment and six activities:
 | 1 | Find the tempo | Feel it | Taps along with the opening of a song, then holds the tempo alone for 4 bars |
 | 2 | Label the tape box | Map it | Labels the sections of a song while it plays in an embedded video |
 | 3 | Orchestra night | Feel it | Builds an instrument, fills 24 empty bars with it, then glides from low to high without rushing |
-| 4 | Speed up the tape | Compare it | Changes tape speed to match a target sound |
+| 4 | Match the mix | Compare it | Moves the faders of a multitrack recording until the mix matches a target |
 | 5 | Cut a loop | Make it | Cuts a tape so that it repeats smoothly |
 | 6 | Bounce down | Make it | Mixes four tracks onto one, then discovers the mix cannot be undone |
 
@@ -539,40 +545,134 @@ The prototype page, `dev/orchestra-strip/`, settled four things: hold to sound, 
 
 Three small activities teach 1960s tape techniques. Each is one screen: a simple drawing of a tape machine or mixing desk, a few working controls, and one goal. All sound is original audio made for the app, with placeholders until real recordings exist.
 
-### Activity 4: Speed up the tape
+### Activity 4: Match the mix
 
-The band wants a voice to sound younger, and the student changes the tape speed to get there.
+The producer has a mix in mind, and the student sets the faders to match it by ear. It replaces "Speed up the tape" (decided Dec 17, 2026): making a voice sound younger was a weak premise for a band in their twenties, and matching a tape speed was not engaging. "Match the mix" is a working name.
 
-- **Control:** one speed knob from half speed to double speed. Pitch and tempo change together, as they do on tape. Do not correct the pitch.
-- **Goal:** match a target. The student switches between "what they want" and "my tape" and adjusts until the two agree.
-- **Rounds:** three targets: clearly faster, clearly slower, and a subtle change of about 6%.
-- **Passing a round:** the chosen speed is within 2% of the target.
-- **Result:** how far off each round was, and how many tries each took.
+- **Controls:** one fader for each track of a stem set.
+- **Goal:** match a target. The student switches between "what the producer wants" and "my mix" and adjusts until the two agree. The target's fader positions are never shown.
+- **Scoring the balance, not the loudness:** a mix with every fader a little lower than the target is still a match. What is compared is how loud each track is against the others.
+- **How that is measured:** each track's distance from the target is taken in decibels, and the middle distance of all the tracks is taken away from each. The middle one, not the average, so that one track far out does not make the others look wrong.
+- **Equal loudness when switching:** the two mixes play at the same overall loudness, so the student compares the balance and not the volume.
+- **Rounds:** three, each harder than the last: one track to set, then two, then all four. The number of rounds is lesson data.
+- **A round is a target and the tracks that are locked** (changed Dec 19, 2026). A locked fader sits on its target, is shown greyed with the words "Already right", and cannot be moved. Every other fader starts at the very bottom, where its track is silent, and the student brings it up. The first version started each round from a mix that was wrong on purpose, and the instructor found the faders looked placed at random.
+- **The round's text says which tracks to set,** so the student's job is to hear how loud, not to find which. In week 1 round 1 leaves one fader open, round 2 two and round 3 all four, so the last mix is built from nothing. A lesson that locks nothing starts every round silent.
+- **Locked tracks are the measure.** Where a round has locked faders, the other tracks are measured against those alone, not against the middle of all the tracks. Otherwise two open faders pushed the same way would mark a locked fader "Not yet". The count after a check is of the open faders only, on the screen, the result page and the grading table.
+- **The faders show only with the student's own mix** (decided Dec 19, 2026). While "what the producer wants" is heard they are hidden and cannot be moved, and a line says where they went. Shown beside the producer's mix, they looked like the producer's levels. A check switches to the student's mix, where its marks are.
+- **Passing a round:** each track is within 3 dB of the target, measured against the other tracks. This is a starting value, to tune once the instructor and a non-musician have played it.
+- **The bottom of a fader is off** (changed Dec 19, 2026: a fader could not silence a track before). The lowest step lets nothing through, and the fader's left end is labelled "Off". With no locked track, nothing is marked right until more than half the tracks sound: one fader raised alone would be its own measure and right at any level. No target sits there, and a silent track is never marked right, whatever the arithmetic says: four silent faders are all the same distance below a target and would otherwise count as a match. A silent track is also left out of the middle distance.
+- **One key flips the mix** (decided Dec 19, 2026): F switches between the two mixes, so a keyboard user keeps the right hand on the arrow keys of a fader. The fader that had the keyboard gets it back when the student's mix returns. The key does nothing while a name is being typed. The line that names the key shows only on a device with a mouse.
+- **Check:** a "Check" button marks each track "Right" or "Not yet", as the tape box marks sections. A mark does not say which way to move. Checks are unlimited.
+- **Guessing is accepted,** as it is on the tape box. A student can sweep a fader and check until it passes, and the first check shows whether they listened.
+- **Result:** for each round, how far off each track was on the first check, and the number of checks.
+- **Effects are optional controls.** A lesson can switch on a further control, such as reverb on one track, and it becomes one more value in the target. Week 1 uses faders only. Try an effect once "Cut a loop" has built them.
+- **No "what changed?" round in week 1.** Picking one of two is another form of "Compare it" that week 2 needs, and it is built there.
+- **Made to be teacher-writable.** A lesson is the name of a stem set, the target, the tolerance and the controls that are on. A builder for it is not part of milestone 5, but the lesson data must not stand in its way.
+- **Headphones advised.** Bass level and reverb are hard to judge on a phone's speakers.
+- **The faders run sideways for now,** as native sliders, one row for each track. Upright faders, as on a mixing desk, wait for the drawing of the desk.
+- **The student's own levels are not shown as numbers.** Debug mode shows each fader's level, its target and how far off it is, and has a button that sets the faders to the target.
+
+The rounds, the tolerance, the check and the "what changed?" round were settled on Dec 18, 2026.
+
+### Stem sets
+
+A stem set is a multitrack recording the app plays itself: a folder of audio files, one per track, and a description file (decided Dec 17, 2026).
+
+- **The description holds** the title, the credit and the licence, the length that loops, each track's ID, name and file, whether a track is one of the main tracks or an extra part for overdubbing, and the time each bar starts. Bar times, not one tempo, so a recording made without a click still works (changed Dec 18, 2026).
+- **The library lives on the site,** in `public/stems/`, one folder per set. Only the instructor adds a set.
+- **One set can serve many lessons.** "Cut a loop" and "Bounce down" may use the same recording as activity 4.
+- **A lesson names a set and adds its own numbers.** A lesson link holds the set's name and a few numbers, never audio.
+- **A set's address can point anywhere.** A track is a name and an audio address, so a set hosted elsewhere needs no new format. Only library sets are built now.
+- **A published set is frozen,** as a lesson format is. A changed file would change what old links sound like, so a new version is a new folder.
+- **Clips are short:** 30 to 60 seconds, about 0.5 to 1 MB per track.
+- **A lesson picks tracks by ID** and gives each fader its own name, so the result page can name the tracks without loading the set.
+- **The files are compressed (AAC),** and stay so (settled Dec 19, 2026). A compressed file can gain a few milliseconds of silence at its start, which differs between browsers. Every track gains the same, so the tracks stay in step. "Cut a loop" scores only the length of a loop, and a shift of the whole tape changes no length, so the bar times do not need a lossless format.
+- **The first set is not published** (decided Dec 19, 2026). The instructor does not want that recording on GitHub, so its folder is git-ignored and exists only on the instructor's computer. On the live site the three studio tricks say that the recording, or the tape, could not be loaded and may not be on the site yet, and their Play buttons stay off. A guitar quartet the instructor owns all rights to may replace it as the published set.
+- **The player is `src/foundation/stems.ts`,** in plain TypeScript. It plays every track from one start time, round and round, with a level for each track in each mix.
+
+Not built, and noted so the design leaves room:
+
+- **A teacher's own stems by link.** The host must let other sites read the files, which GitHub Pages does and Google Drive does not. The builder would test each link.
+- **A paid service that separates a song into stems and hosts them,** used through an AI agent. Deferred until teachers have used a builder and asked for their own music. Hosting the audio would put the copyright question on the service and not on the teacher.
+- **Separating stems in the student's browser.** Ruled out: the model is a large download and too slow for a phone.
+- **Mixing notes in place of recordings.** Ruled out: it loses the voice and the feel of a real recording.
 
 ### Activity 5: Cut a loop
 
 The student cuts a length of tape and joins its ends so that it repeats smoothly.
 
 - **Display:** a short rhythmic recording drawn as a strip of tape, with two cut handles.
+- **The strip is blank:** it shows no waveform, as real tape shows nothing (decided Dec 17, 2026). A drawn waveform would let the student cut on the drum hits by eye.
 - **Play:** the region between the handles loops continuously while the student adjusts it.
 - **Goal:** the loop is a whole number of bars long, so it cycles without a lurch.
-- **Passing:** the loop length is within 30 ms of one or two bars of the recording.
+- **Passing:** the loop length is within 30 ms of one or two bars of the recording, measured from the bar times in the stem set.
+- **The bars are counted from where the loop starts** (decided Dec 19, 2026). The bars of a recording made without a click differ in length, by about 60 ms in the first set. So the loop's end is compared with the time one or two bars after its own start, and a start part-way through a bar counts the same part of the bar at the end.
+- **A check says pass or "Not yet",** and never whether the loop is too long or too short. The first check's error is kept, as the one score more tries cannot improve.
+- **Only the length is scored,** not where the loop starts. A loop one bar long that starts mid-bar still cycles in time.
 - **No snapping:** the handles move freely. Finding the cut by ear is the task.
-- **Result:** how many milliseconds off the final loop was, and how many adjustments it took.
+- **Marking by tap:** the tape plays with a moving playhead, and the student taps "mark start" and "mark end" on the beat, as an engineer marked tape with a pencil. The handles can also be dragged for rough moves (decided Dec 18, 2026). A mark is made when the finger goes down. The S and E keys mark too, and F flips between the whole tape and the loop.
+- **Nudging:** each end moves a few milliseconds at a time by button or key while the loop plays. A tap lands close to the beat and the nudges remove the lurch. A small step is 10 ms and a large one 50 ms, as lesson data. The arrow keys on a handle nudge it, with Shift for the large step.
+- **"Clear marks" takes both marks off the tape** (added Dec 19, 2026, after the instructor marked by mistake and saw no way back). It keeps the adjustments and checks counted so far, so it gives no second first check.
+- **After an end moves, the loop plays from one second before the join,** so the student hears the change at once and not a bar later.
+- **The handles are native sliders,** each sitting wholly outside the loop it cuts, so the two never cover each other however short the loop is.
+- **A press on the tape moves the whole tape there,** while the whole tape is what is heard. It does nothing while the loop plays.
+- **A drag of a handle counts as one adjustment,** as a mark and a nudge do. A nudge that moves nothing, at the end of the tape, does not.
+- **The loop that is handed in is the one last checked.** The ends can move after a check, and the link must not pair a new loop with an old error.
+- **Debug mode** shows the loop's start, end, length and error, and has buttons that put the end one bar after the start and clear the lesson.
+- **The tape is a mix:** the lesson lists the tracks on it and their levels. In week 1 it is the cajon, bass and guitar. The cajon alone repeats every half bar, so a half-bar loop of it would sound right and fail.
+- **No numbers on screen:** the loop's length is not shown, because it could be matched by arithmetic.
+- **The join is crossfaded** over a few milliseconds, so a cut in the middle of a note does not click.
+- **The student chooses which bars to loop,** and the result page replays the loop. The link holds its start and end.
+- **The other tracks over the loop:** once the loop passes, one switch brings the set's other tracks in over it, cut at the same place. It was cheap, so it is built. In week 1 they are the three voices. They miss the treatments and keep normal speed, so at half speed they go round twice for the loop's once.
+- **Result:** how many milliseconds off the final loop was, and how many adjustments it took. A mark and a nudge each count as an adjustment.
+
+**Treating the loop** (decided Dec 18, 2026). Once the loop passes, a second step lets the student treat it, as tape loops were treated in 1967. This step is graded on completion. The cut is still scored on the plain loop.
+
+- **Four treatments to start:**
+  - **Backwards:** a switch.
+  - **Speed:** a switch with half, normal and double speed. Pitch and tempo change together, as they do on tape. A switch and not a knob, because these three speeds stay in time with the other tracks and match the fixed speeds of a tape machine.
+  - **Tape echo:** repeats that fade.
+  - **Rotating speaker:** the sound sent through a spinning speaker, which makes it wobble and swirl.
+- **A treatment is data,** as an instrument choice is in activity 3. A lesson lists the treatments the student gets. Reverb, tone, tape saturation and flanging can follow with no change to the screen.
+- **No pitch change that keeps the tempo.** It is hard to do well in a browser and tape could not do it.
+- **The treatments travel in the link,** so the result page replays the loop as the student made it.
+- **Shared with activity 4:** its optional effects come from the same set.
+- **Result:** which treatments were used, beside the score for the cut.
+- **As built:** every treatment is a set of options, the first being the plain loop, and each option names the parts of the sound chain it changes. The rotating speaker has "Slow" and "Fast". The echo's time, level and feedback and the speaker's speed and depth are lesson data. What full depth means, in pitch, loudness and place between the ears, is fixed in `src/foundation/tape-loop.ts`.
+- **The tape deck is `src/foundation/tape-loop.ts`,** in plain TypeScript. It cuts the loop into its own samples with the crossfade in them, so the result page plays the same loop from two numbers.
+- **"Make it" lessons have a kind.** This one is `loop`. "Bounce down" will be a second kind of the same mechanic.
 
 ### Activity 6: Bounce down
 
-The student mixes four full tracks onto one to make room for more, then finds the mix can no longer be changed.
+The student mixes four full tracks onto one to make room for more, then finds the mix can no longer be changed. Reworked Dec 18, 2026: the request now comes from the student's own mix, the student chooses the overdubs, starting over has an end, and one question is written.
 
-1. **Balance.** Four tracks, such as drums, bass, guitar and voice, each with a fader. The student sets a balance.
-2. **Bounce.** One button mixes all four onto track 1. Tracks 2 to 4 are now empty, and track 1 has a single fader. A little tape hiss is added.
-3. **Overdub.** New parts appear on the freed tracks.
-4. **The request.** The band asks for one of the original instruments to be louder. The student finds that only the combined fader exists.
-5. **The choice.** Start over and lose the new parts, or live with it.
-6. **Check.** Two multiple-choice questions on why the change was impossible and what a bounce gains.
+1. **Balance.** The four-track tape is full: four tracks, such as drums, bass, guitar and voice, each with a fader. The student sets a balance to taste. There is no target. The band wants to add more and there is no room.
+2. **Bounce.** One button mixes all four onto track 1. Tracks 2 to 4 are now empty, and track 1 has a single fader.
+3. **Overdub.** A shelf shows the set's extra parts, such as tambourine, piano, backing vocals and strings. The student hears each over the mix, puts one on each free track and sets its level.
+4. **The request.** The band asks for one of the original instruments to be louder. The student pushes the track 1 fader, and everything on it rises together. The band says that is not what they asked for.
+5. **The choice.** Go back to the original tape, or live with it.
+6. **Questions.** One multiple-choice question on why the change was impossible, then one written answer.
 
-- **Passing:** reaching the end and answering both questions. Wrong answers can be retried.
-- **Result:** the choice made, and whether each question was right the first time.
+- **An overdub is a new part,** recorded later onto a track the bounce has freed. It is not a copy of an existing track. The student records nothing: the extra parts are recordings in the stem set.
+- **The request comes from the student's mix:** the band names the instrument the student set quietest. The rule is in the lesson data.
+- **The student tries the fader before being told.** The band's second line comes only after the track 1 fader has been moved.
+- **Going back happens once.** The overdubs are wiped. The student sets the balance again, bounces again and adds overdubs again, and the band then accepts the mix. Living with it ends the activity at once. Both paths finish.
+- **The bounce can be heard:** it adds a little tape hiss and dulls the top of the sound slightly, as a copy of a tape did.
+- **The written question:** "If you could add one more track, what would it be and why?" It has no wrong answer and a limit of about 200 characters, so it fits in the link. The wording and the limit are lesson data.
+- **Passing:** reaching the end and answering both questions. A wrong multiple-choice answer can be retried.
+- **Result:** the path taken, whether the multiple-choice question was right the first time, the written answer, and the final mix. The link holds the fader positions at the bounce, the overdubs chosen and their levels, so the result page replays the mix.
+- **Stages are data.** The mixer is the one activity 4 uses. Its tracks arrive in stages that the lesson lists, because weeks 3 and 8 build a stack of layers one stage at a time. The bounce itself is particular to week 1.
+- **As built, the stages are not data yet** (Dec 19, 2026). The order of the six steps is fixed in `src/mechanics/make-it/bouncing.ts`, and the lesson holds the words for each step, the tracks, the shelf, the bounce's sound and the questions. The tape machine is its own small player, `src/foundation/four-track.ts`, because a bounce puts a filter, a hiss and one fader between the tracks and the output, which activity 4's mixer has no place for. Making the stages a list waits for week 3, which is the first lesson to need a second order.
+- **The shelf is a menu on each free track,** not a separate shelf with its own play buttons. A part is heard once it is on a track, and can be taken off again. Debug mode shows the step and what the band will ask for.
+- **The first set has two new parts, not three or four:** the second and third voice. There are three free tracks, and the student must fill at least one before the band will listen. That number is lesson data.
+- **What the band asks for is settled at the first bounce** and stays the same after going back, even if that instrument is no longer the quietest. In a tie the band asks for the first track.
+- **Only a move of the track 1 fader after the request counts.** The fader can be moved while overdubbing, and that does not bring the band's second line.
+- **After going back, the four faders stand where they were bounced,** so the student raises the instrument the band wanted.
+- **The bounce's sound:** hiss at 46 dB below full scale and a filter above 7,000 Hz, as lesson data. The hiss is on track 1, so its fader moves the hiss too, and it is heard only while the tape runs.
+- **Handing in comes only at the end,** once both questions are answered (changed Dec 19, 2026). The first version offered it from the first bounce, as the other activities offer it early. The instructor took it for the end of the activity and handed in before the band's request. The written answer is kept with runs of white space made one space.
+- **One grading table serves both kinds of "Make it".** Its four headings fit a loop and a bounce. In the spreadsheet a result fills the columns of its own kind and leaves the others empty.
+
+Not built, to decide after the instructor has played the activity: a free mode that opens at the end, with the same tape and no script. The student could bounce as often as they like, with hiss building each time, and share the result. It would give a reason to come back, since the surprise works only once.
 
 ## Milestones
 
@@ -616,7 +716,7 @@ Observations from playing, recorded so they can be checked later. None has chang
 None of the following is built in week 1. Where noted, the design should avoid making it harder later.
 
 - **Weeks 2 to 8.** Their activities reuse these mechanics, so keep content out of the code.
-- **Any server feature:** accounts, a database, saved results, or Canvas gradebook sync.
+- **Any server feature:** accounts, a database, saved results, or Canvas gradebook sync. A paid stem service is an idea for later, see "Stem sets".
 - **Collaboration:** building on a classmate's link, and combining students' orchestra parts into a class orchestra. Keep creations inside the results link so this stays possible.
 - **Authoring screens for mechanics other than "Feel it".** The lesson builder covers "Feel it" (changed Dec 8, 2026: no authoring screen for other teachers was planned before). Author mode for the tape box, in milestone 7, is the next one.
 - **Tempo changes inside a lesson,** in the lesson builder. A lesson has one steady tempo and the student taps an even beat.
@@ -640,6 +740,6 @@ The agent should ask for these when a milestone needs them, and use marked place
 | Milestone 3 | Section start times and labels for two or three songs |
 | Milestone 3 | One-line definitions of the section labels, in the textbook's wording |
 | Milestone 4 | The lowest and highest note of the student's instrument and of each generated player's instrument. The top notes decide the chord the orchestra lands on |
-| Milestone 5 | Original recordings for the studio tricks: a voice, a rhythmic loop, and four separate instrument tracks |
+| Milestone 5 | Original recordings for the studio tricks, as stem sets. One multitrack recording may serve all three activities: four main tracks, one of them a voice, and three or four extra parts for the overdubs in "Bounce down" (changed Dec 18, 2026: a voice, a loop and four tracks were listed separately) |
 | Milestone 6 | Reviewed story text for the week's opening and each activity's introduction |
 | Before going public | A review of the copyright rules by the college's open-textbook librarian, and the choice of code license |

@@ -1,0 +1,41 @@
+{
+  "id": "week-1/match-the-mix",
+  "mechanic": "compare-it",
+  "contentVersion": 1,
+  "title": "Match the mix",
+  "intro": [
+    "DRAFT TEXT. The producer has a mix in mind and has left you a tape of it. Set the faders so that your mix sounds the same.",
+    "DRAFT TEXT. Switch between the two as often as you like. Listen for how loud each instrument is against the others. Headphones help."
+  ],
+  "stems": "stems/gypsy-held-chords/set.json",
+  "tracks": [
+    { "id": "cajon", "name": "Cajon" },
+    { "id": "bass", "name": "Bass" },
+    { "id": "guitar", "name": "Guitar" },
+    { "id": "voice", "name": "Voice" }
+  ],
+  "mixNames": { "target": "What the producer wants", "mine": "My mix" },
+  "fader": { "minDb": -18, "maxDb": 6, "stepDb": 0.5 },
+  "matchWithinDb": 3,
+  "evenLoudness": 0.08,
+  "rounds": [
+    {
+      "kind": "match",
+      "prompt": "DRAFT TEXT. The voice is switched off. The other three are where the producer wants them. Bring the voice up to match.",
+      "target": { "cajon": 0, "bass": -6, "guitar": 0, "voice": 3 },
+      "locked": ["cajon", "bass", "guitar"]
+    },
+    {
+      "kind": "match",
+      "prompt": "DRAFT TEXT. This time the bass and the guitar are off. Bring them both up to match.",
+      "target": { "cajon": -2, "bass": -6, "guitar": 0, "voice": 2 },
+      "locked": ["cajon", "voice"]
+    },
+    {
+      "kind": "match",
+      "prompt": "DRAFT TEXT. Every fader is down. Build the producer's mix from nothing. Take your time.",
+      "target": { "cajon": -3, "bass": -4, "guitar": 1, "voice": 0 }
+    }
+  ],
+  "finish": ["DRAFT TEXT. The producer nods. Your mix and theirs are the same."]
+}

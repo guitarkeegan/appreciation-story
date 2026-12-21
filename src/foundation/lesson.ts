@@ -309,7 +309,206 @@ export interface PlayItLesson {
   };
 }
 
-export type Lesson = FeelItLesson | MapItLesson | PlayItLesson;
+/** A track of a stem set that gets a fader, and the name the student sees on it. */
+export interface MixTrack {
+  /** The track's ID in the stem set. */
+  id: string;
+  name: string;
+}
+
+/** The level of each track, in decibels, by track ID. */
+export type MixLevels = Record<string, number>;
+
+/**
+ * A round where the student moves faders until their mix matches a target.
+ * Other kinds of round, such as picking one of two, come with later weeks.
+ */
+export interface MatchRound {
+  kind: "match";
+  /** What the student is asked to do, in the story's words. */
+  prompt: string;
+  /** The mix to be matched. It is heard and never shown. */
+  target: MixLevels;
+  /**
+   * The tracks whose faders the student cannot move, by track ID. Each sits
+   * on its target, and the other tracks are measured against them. Every
+   * other fader starts at the bottom, where its track is silent. Left out,
+   * every fader moves.
+   */
+  locked?: string[];
+}
+
+/**
+ * A lesson where the student hears one thing two ways and works on the
+ * difference. Its sound is a stem set, which the app plays itself.
+ */
+export interface CompareItLesson {
+  id: string;
+  mechanic: "compare-it";
+  contentVersion: number;
+  title: string;
+  intro: string[];
+  /** Where the stem set's description file is: a path on this site, or a full address elsewhere. */
+  stems: string;
+  /** The tracks that get a fader, in fader order. */
+  tracks: MixTrack[];
+  /** What the two mixes are called on the switch between them. */
+  mixNames: { target: string; mine: string };
+  /** The ends of a fader. At the very bottom its track is silent, and no target sits there. */
+  fader: { minDb: number; maxDb: number; stepDb: number };
+  /** A track matches when it is within this many decibels of the target, measured against the other tracks. */
+  matchWithinDb: number;
+  /** The loudness both mixes are brought to, as a share of full scale, so that only the balance differs. */
+  evenLoudness: number;
+  rounds: MatchRound[];
+  /** Shown once every round is matched. */
+  finish: string[];
+}
+
+/** A track of a stem set and the level it plays at, in decibels. */
+export interface TapeTrack {
+  /** The track's ID in the stem set. */
+  id: string;
+  db: number;
+}
+
+/** What a loop is sent through. Every part has a value that does nothing: the plain loop. */
+export interface LoopChain {
+  /** The tape runs backwards. */
+  reverse: boolean;
+  /** The speed of the tape: 1 is normal, 2 is double. Pitch and tempo change together. */
+  rate: number;
+  /** How loud the first repeat of the tape echo is, from 0 (no echo) to 1. */
+  echo: number;
+  /** The time between repeats. */
+  echoSec: number;
+  /** How much of each repeat goes round again, from 0 to less than 1. */
+  echoFeedback: number;
+  /** How deep the rotating speaker's wobble is, from 0 (no speaker) to 1. */
+  spin: number;
+  /** How many times a second the speaker turns. */
+  spinHz: number;
+}
+
+/** One way of treating a loop, such as playing it backwards. */
+export interface LoopTreatment {
+  id: string;
+  /** The treatment in plain words. */
+  name: string;
+  /** The first option is the plain loop. Each option names the parts of the chain it changes. */
+  options: { name: string; chain: Partial<LoopChain> }[];
+}
+
+/**
+ * The first kind of "Make it" lesson, a tape loop: the student cuts a length
+ * of tape by ear so that it repeats in time, then treats it.
+ */
+export interface CutLoopLesson {
+  id: string;
+  mechanic: "make-it";
+  kind: "loop";
+  contentVersion: number;
+  title: string;
+  intro: string[];
+  /** Where the stem set's description file is: a path on this site, or a full address elsewhere. */
+  stems: string;
+  /** The tracks that are on the tape the student cuts, mixed to one. */
+  tape: TapeTrack[];
+  /** Tracks the student can bring in over a finished loop, and what the switch calls them. */
+  over?: { name: string; tracks: TapeTrack[] };
+  /** How loud the tape plays, as a share of full scale. */
+  loudness: number;
+  /** The loop lengths that pass, in bars. */
+  bars: number[];
+  /** A loop passes when its length is within this many milliseconds of one of those. */
+  withinMs: number;
+  /** How far one press moves an end of the loop, in milliseconds. */
+  nudgeMs: { small: number; large: number };
+  /** The shortest loop the handles allow. */
+  minLoopSec: number;
+  /** How long the end of the loop takes to fade into its start. */
+  joinFadeMs: number;
+  /** After an end moves, the loop plays from this long before the join, so the join is heard at once. */
+  previewSec: number;
+  /** What the student is asked to do while cutting. */
+  cutting: string[];
+  /** Shown once the loop passes, above the treatments. */
+  treating: string[];
+  treatments: LoopTreatment[];
+  /** Shown once the loop passes, above the hand-in step. */
+  finish: string[];
+}
+
+/** A question with one right answer. A wrong answer can be tried again. */
+export interface ChoiceQuestion {
+  prompt: string;
+  options: string[];
+  /** Which option is right, counting from 0. */
+  correct: number;
+  /** Said after a wrong answer and after the right one. */
+  wrong: string;
+  right: string;
+}
+
+/**
+ * The second kind of "Make it" lesson, a bounce: the student balances a full
+ * four-track tape, mixes it onto one track to make room, adds new parts, and
+ * then finds the first mix can no longer be changed.
+ *
+ * In the band's lines, "{track}" stands for the name of the instrument the
+ * band asks for.
+ */
+export interface BounceLesson {
+  id: string;
+  mechanic: "make-it";
+  kind: "bounce";
+  contentVersion: number;
+  title: string;
+  intro: string[];
+  /** Where the stem set's description file is: a path on this site, or a full address elsewhere. */
+  stems: string;
+  /** The tracks the tape is full of, in fader order. */
+  tracks: MixTrack[];
+  /** The new parts on the shelf, which can go on the tracks the bounce frees. */
+  extras: MixTrack[];
+  /** The ends of a fader, and where it starts. At the very bottom its track is silent. */
+  fader: { minDb: number; maxDb: number; stepDb: number; startDb: number };
+  /** How loud the tape plays with every fader at 0 dB, as a share of full scale. */
+  loudness: number;
+  /** What a bounce does to the sound: the hiss it adds, in decibels, and the pitch above which it dulls the sound. */
+  bounce: { hissDb: number; dullHz: number };
+  /** How many new parts the student must add before the band will listen. */
+  minOverdubs: number;
+  /** Which instrument the band asks to have louder. "quietest" is the one the student set lowest, the first of them in a tie. */
+  request: { rule: "quietest" };
+  /** The story, one part for each point in the activity. */
+  words: {
+    /** The tape is full, and the student sets a balance. */
+    balance: string[];
+    /** After the bounce: the shelf of new parts. */
+    overdub: string[];
+    /** The band asks for one instrument to be louder. */
+    request: string[];
+    /** After the student has moved the one fader: that is not what the band asked for. */
+    pushed: string[];
+    /** The student went back: balance the tape again. */
+    again: string[];
+    /** The second mix, which the band accepts. */
+    accepted: string[];
+    /** The student chose to live with the mix. */
+    lived: string[];
+  };
+  question: ChoiceQuestion;
+  /** A question answered in the student's own words. It has no wrong answer. */
+  written: { prompt: string; maxChars: number };
+  /** Shown once both questions are answered. */
+  finish: string[];
+}
+
+/** A lesson where the student makes something inside tight limits. Each kind is its own activity. */
+export type MakeItLesson = CutLoopLesson | BounceLesson;
+
+export type Lesson = FeelItLesson | MapItLesson | PlayItLesson | CompareItLesson | MakeItLesson;
 
 const files = import.meta.glob<Lesson>("../lessons/**/*.json", {
   eager: true,

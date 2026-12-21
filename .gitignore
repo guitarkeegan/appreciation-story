@@ -2,3 +2,9 @@ node_modules
 dist
 .DS_Store
 .playwright-mcp
+
+# Recordings for local testing only, never published
+/local/
+
+# Stem sets not yet cleared for publishing
+/public/stems/gypsy-held-chords/

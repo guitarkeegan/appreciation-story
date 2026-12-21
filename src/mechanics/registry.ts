@@ -13,7 +13,9 @@
 import type { Row, RowBase } from "../foundation/grading";
 import type { Lesson } from "../foundation/lesson";
 import type { ResultEnvelope } from "../foundation/result-link";
+import { compareIt } from "./compare-it/entry";
 import { feelIt } from "./feel-it/entry";
+import { makeIt } from "./make-it/entry";
 import { mapIt } from "./map-it/entry";
 import { playIt } from "./play-it/entry";
 import type { GradingTable, MechanicEntry, MechanicResults, Screen, ScreenOptions } from "./mechanic";
@@ -25,6 +27,8 @@ export const MECHANICS: { [Key in MechanicKey]: MechanicEntry<Extract<Lesson, { 
   "feel-it": feelIt,
   "map-it": mapIt,
   "play-it": playIt,
+  "compare-it": compareIt,
+  "make-it": makeIt,
 };
 
 /** Every mechanic's way of reading results, in the order of the entries. */
