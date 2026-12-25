@@ -114,7 +114,7 @@
   opacity: var(--opacity-locked);
 }
 
-/* Beside the name of a fader the student cannot move in this round. */
+/* Beside the name of a track the student does not set in this round. Its fader is not drawn. */
 .set {
   color: var(--muted);
   font-size: var(--text-xs);

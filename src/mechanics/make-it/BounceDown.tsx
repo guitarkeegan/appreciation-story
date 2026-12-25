@@ -10,14 +10,16 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { HandIn } from "../../components/HandIn";
+import { RecordingCredit } from "../../components/RecordingCredit";
 import { audioContext, unlockAudio } from "../../foundation/audio";
-import { createFourTrack, type FourTrack, type FourTrackOptions } from "../../foundation/four-track";
+import { createFourTrack, type FourTrack } from "../../foundation/four-track";
 import type { BounceLesson } from "../../foundation/lesson";
+import type { StemCredit } from "../../foundation/stems";
 import { newAttemptCode, resultUrl } from "../../foundation/result-link";
 import { lessonKey, loadStored, removeStored, saveStored } from "../../foundation/storage";
 import type { ScreenOptions } from "../mechanic";
 import { toEnvelope } from "./bounce-result";
-import { loadBounceTape } from "./bounce-tape";
+import { loadBounceTape, type BounceTape } from "./bounce-tape";
 import {
   answer,
   bounce,
@@ -50,7 +52,9 @@ const EMPTY = "";
 
 export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.Element {
   const debug = options.mode === "debug";
-  const storageKey = lessonKey("bounce", lesson.id, debug && "debug");
+  /** The ordinary page's saved copy. Debug mode keeps its own, and its clear button removes both. */
+  const ordinaryKey = lessonKey("bounce", lesson.id);
+  const storageKey = debug ? lessonKey("bounce", lesson.id, "debug") : ordinaryKey;
   const fresh = () => newProgress(newAttemptCode(), lesson);
   const stored = loadStored<BounceProgress>(storageKey);
 
@@ -64,11 +68,12 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
   const [playing, setPlaying] = createSignal(false);
   /** The option of the multiple-choice question that is picked and not yet answered. */
   const [picked, setPicked] = createSignal<number | undefined>(undefined);
+  const [credit, setCredit] = createSignal<StemCredit>();
 
   const step = () => progress().step;
   const bounced = () => step() !== "balance";
 
-  let tape: FourTrackOptions | undefined;
+  let tape: BounceTape | undefined;
   let machine: FourTrack | undefined;
   let played: HTMLDivElement | undefined;
 
@@ -107,6 +112,7 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
       (loaded) => {
         if (disposed) return;
         tape = loaded;
+        setCredit(loaded.credit);
         setStatus("ready");
       },
       () => disposed || setStatus("failed"),
@@ -342,6 +348,7 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
               onClick={() => {
                 save(fresh());
                 removeStored(storageKey);
+                removeStored(ordinaryKey);
               }}
             >
               Clear this lesson
@@ -421,6 +428,7 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
           </Show>
         </section>
       </Show>
+      <RecordingCredit credit={credit()} />
     </main>
   );
 }

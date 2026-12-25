@@ -20,13 +20,33 @@ export interface StemTrack {
 /** A set's description file. */
 export interface StemSet {
   title: string;
+  /** Who made the recording and what was done to it. Empty for a set that needs no credit. */
   credit: string;
+  /** The name of the licence the recording is shared under. */
   licence: string;
+  /** Where the licence can be read. */
+  licenceUrl?: string;
   /** The length that loops. Audio files may run a little longer. */
   seconds: number;
   /** When each bar starts, in seconds. Bar times, not one tempo, so a recording made without a click still works. */
   barStarts: number[];
   tracks: StemTrack[];
+}
+
+/** What a screen shows beside a recording it plays. */
+export interface StemCredit {
+  text: string;
+  licence: string;
+  licenceUrl?: string;
+}
+
+/** A set's credit, or nothing for a set that has none. */
+export function creditOf(set: StemSet): StemCredit | undefined {
+  const text = typeof set.credit === "string" ? set.credit.trim() : "";
+  if (!text) return undefined;
+  const licenceUrl =
+    typeof set.licenceUrl === "string" && /^https?:\/\//i.test(set.licenceUrl) ? set.licenceUrl : undefined;
+  return { text, licence: typeof set.licence === "string" ? set.licence.trim() : "", licenceUrl };
 }
 
 export interface LoadedStems {

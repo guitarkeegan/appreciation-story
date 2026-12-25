@@ -2,24 +2,23 @@
   "id": "week-1/cut-a-loop",
   "mechanic": "make-it",
   "kind": "loop",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "title": "Cut a loop",
   "intro": [
     "DRAFT TEXT. The band wants a few bars of this tape to go round and round. Cut a length of tape and join its ends, so that it repeats without a lurch.",
     "DRAFT TEXT. Tape shows you nothing. You have to find the cut with your ears."
   ],
-  "stems": "stems/gypsy-held-chords/set.json",
+  "stems": "stems/echoplex-second-chorus/set.json",
   "tape": [
-    { "id": "cajon", "db": 0 },
-    { "id": "bass", "db": -4 },
-    { "id": "guitar", "db": -2 }
+    { "id": "voice", "db": 0 },
+    { "id": "bass", "db": -6 }
   ],
   "over": {
-    "name": "Bring in the voices",
+    "name": "Bring in the band",
     "tracks": [
-      { "id": "voice", "db": 0 },
-      { "id": "voice-2", "db": -3 },
-      { "id": "voice-3", "db": -3 }
+      { "id": "drums", "db": 0 },
+      { "id": "riff", "db": 0 },
+      { "id": "backing-voices", "db": 0 }
     ]
   },
   "loudness": 0.08,

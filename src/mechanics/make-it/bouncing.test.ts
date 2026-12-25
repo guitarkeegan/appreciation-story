@@ -170,12 +170,12 @@ describe("mixOf", () => {
     const tape = setOverdubLevel(setOverdub(bounced(), lesson, 0, 1), lesson, 0, -6);
     const mix = mixOf(lesson, { ...tape, levels: [lesson.fader.minDb, -9, 0, 0], bounced: true });
     expect(mix.levels[0]).toBe(-Infinity);
-    expect(mix.extras).toEqual([-Infinity, -6]);
+    expect(mix.extras).toEqual([-Infinity, -6, -Infinity, -Infinity]);
   });
 
   it("plays no new part before the bounce", () => {
     const tape = setOverdub(bounced(), lesson, 0, 1);
-    expect(mixOf(lesson, { ...tape, bounced: false }).extras).toEqual([-Infinity, -Infinity]);
+    expect(mixOf(lesson, { ...tape, bounced: false }).extras).toEqual(lesson.extras.map(() => -Infinity));
   });
 });
 
@@ -218,8 +218,13 @@ describe("the result link", () => {
     expect(read.tries).toBe(2);
     expect(read.written).toBe("A tambourine, for the chorus.");
     expect(read.asked).toBe("Bass");
-    expect(read.overdubs).toEqual(["Track 2: Second voice"]);
-    expect(read.mix).toEqual({ levels: [0, -9, 0, 0], bounced: true, trackOne: 4, extras: [0, -Infinity] });
+    expect(read.overdubs).toEqual(["Track 2: Backing voices"]);
+    expect(read.mix).toEqual({
+      levels: [0, -9, 0, 0],
+      bounced: true,
+      trackOne: 4,
+      extras: [0, -Infinity, -Infinity, -Infinity],
+    });
     expect(pathWords(read.path)).toBe("Lived with the mix");
     expect(questionWords(read)).toBe("Wrong the first time (2 answers)");
   });

@@ -11,10 +11,19 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { HandIn } from "../../components/HandIn";
+import { RecordingCredit } from "../../components/RecordingCredit";
 import { audioContext, unlockAudio } from "../../foundation/audio";
 import type { CompareItLesson } from "../../foundation/lesson";
 import { newAttemptCode, resultUrl } from "../../foundation/result-link";
-import { createStemMixer, loadStems, stemSetUrl, type LoadedStems, type StemMixer } from "../../foundation/stems";
+import {
+  createStemMixer,
+  creditOf,
+  loadStems,
+  stemSetUrl,
+  type LoadedStems,
+  type StemCredit,
+  type StemMixer,
+} from "../../foundation/stems";
 import { lessonKey, loadStored, removeStored, saveStored } from "../../foundation/storage";
 import type { ScreenOptions } from "../mechanic";
 import {
@@ -47,7 +56,9 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
   const debug = options.mode === "debug";
   // The key leaves out the lesson's version, so a corrected target does not
   // hand a student a second first check.
-  const storageKey = lessonKey("mix", lesson.id, debug && "debug");
+  /** The ordinary page's saved copy. Debug mode keeps its own, and its clear button removes both. */
+  const ordinaryKey = lessonKey("mix", lesson.id);
+  const storageKey = debug ? lessonKey("mix", lesson.id, "debug") : ordinaryKey;
   const fresh = () => newProgress(newAttemptCode(), lesson);
   const stored = loadStored<MixProgress>(storageKey);
 
@@ -60,6 +71,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
   const [status, setStatus] = createSignal<StemsStatus>("loading");
   const [playing, setPlaying] = createSignal(false);
   const [heard, setHeard] = createSignal<Mix>("target");
+  const [credit, setCredit] = createSignal<StemCredit>();
 
   const round = () => progress().rounds[progress().round]!;
   const asked = () => lesson.rounds[progress().round]!;
@@ -139,6 +151,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
       (loaded) => {
         if (disposed) return;
         stems = loaded;
+        setCredit(creditOf(loaded.set));
         setStatus("ready");
       },
       () => disposed || setStatus("failed"),
@@ -279,23 +292,26 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
                       <span aria-hidden="true">✕ </span>Not yet
                     </Show>
                   </span>
-                  <input
-                    id={faderId(index)}
-                    type="range"
-                    min={lesson.fader.minDb}
-                    max={lesson.fader.maxDb}
-                    step={lesson.fader.stepDb}
-                    value={round().levels[index]}
-                    disabled={round().complete || locked()[index]}
-                    aria-valuetext={
-                      round().levels[index]! <= lesson.fader.minDb ? "Off" : `${round().levels[index]} decibels`
-                    }
-                    onInput={(event) => move(index, Number(event.currentTarget.value))}
-                  />
-                  <span class={styles.ends} aria-hidden="true">
-                    <span>Off</span>
-                    <span>Louder</span>
-                  </span>
+                  {/* A locked fader is not on the page: its place would give the level away to a later round. */}
+                  <Show when={!locked()[index]}>
+                    <input
+                      id={faderId(index)}
+                      type="range"
+                      min={lesson.fader.minDb}
+                      max={lesson.fader.maxDb}
+                      step={lesson.fader.stepDb}
+                      value={round().levels[index]}
+                      disabled={round().complete}
+                      aria-valuetext={
+                        round().levels[index]! <= lesson.fader.minDb ? "Off" : `${round().levels[index]} decibels`
+                      }
+                      onInput={(event) => move(index, Number(event.currentTarget.value))}
+                    />
+                    <span class={styles.ends} aria-hidden="true">
+                      <span>Off</span>
+                      <span>Louder</span>
+                    </span>
+                  </Show>
                   <Show when={debug}>
                     <p class={styles.debug}>
                       at {round().levels[index]} dB · target {asked().target[track().id]} dB · off by{" "}
@@ -353,6 +369,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
               type="button"
               onClick={() => {
                 removeStored(storageKey);
+                removeStored(ordinaryKey);
                 current = fresh();
                 setProgress(current);
                 setMixes();
@@ -376,6 +393,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
           />
         </Show>
       </section>
+      <RecordingCredit credit={credit()} />
     </main>
   );
 }

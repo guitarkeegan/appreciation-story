@@ -6,7 +6,7 @@
 import type { CutLoopLesson, TapeTrack } from "../../foundation/lesson";
 import { barLines, mixDown, rmsOf } from "../../foundation/loop-math";
 import { dbToGain } from "../../foundation/mix-math";
-import { loadStems, stemSetUrl } from "../../foundation/stems";
+import { creditOf, loadStems, stemSetUrl, type StemCredit } from "../../foundation/stems";
 import type { TapeDeckOptions } from "../../foundation/tape-loop";
 
 export interface LoadedTape {
@@ -15,6 +15,8 @@ export interface LoadedTape {
   lines: number[];
   /** The length of the tape in seconds. */
   length: number;
+  /** The credit of the recording, if it has one. */
+  credit: StemCredit | undefined;
 }
 
 export async function loadTape(lesson: CutLoopLesson, siteBase: string, pageUrl: string): Promise<LoadedTape> {
@@ -47,5 +49,6 @@ export async function loadTape(lesson: CutLoopLesson, siteBase: string, pageUrl:
     },
     lines: barLines(stems.set.barStarts, length),
     length,
+    credit: creditOf(stems.set),
   };
 }
