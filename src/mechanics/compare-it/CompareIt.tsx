@@ -56,7 +56,9 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
   const debug = options.mode === "debug";
   // The key leaves out the lesson's version, so a corrected target does not
   // hand a student a second first check.
-  const storageKey = lessonKey("mix", lesson.id, debug && "debug");
+  /** The ordinary page's saved copy. Debug mode keeps its own, and its clear button removes both. */
+  const ordinaryKey = lessonKey("mix", lesson.id);
+  const storageKey = debug ? lessonKey("mix", lesson.id, "debug") : ordinaryKey;
   const fresh = () => newProgress(newAttemptCode(), lesson);
   const stored = loadStored<MixProgress>(storageKey);
 
@@ -290,25 +292,26 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
                       <span aria-hidden="true">✕ </span>Not yet
                     </Show>
                   </span>
-                  {/* A locked fader is not drawn: its place would give the level away to a later round. */}
-                  <input
-                    id={faderId(index)}
-                    type="range"
-                    hidden={locked()[index]}
-                    min={lesson.fader.minDb}
-                    max={lesson.fader.maxDb}
-                    step={lesson.fader.stepDb}
-                    value={round().levels[index]}
-                    disabled={round().complete || locked()[index]}
-                    aria-valuetext={
-                      round().levels[index]! <= lesson.fader.minDb ? "Off" : `${round().levels[index]} decibels`
-                    }
-                    onInput={(event) => move(index, Number(event.currentTarget.value))}
-                  />
-                  <span class={styles.ends} aria-hidden="true" hidden={locked()[index]}>
-                    <span>Off</span>
-                    <span>Louder</span>
-                  </span>
+                  {/* A locked fader is not on the page: its place would give the level away to a later round. */}
+                  <Show when={!locked()[index]}>
+                    <input
+                      id={faderId(index)}
+                      type="range"
+                      min={lesson.fader.minDb}
+                      max={lesson.fader.maxDb}
+                      step={lesson.fader.stepDb}
+                      value={round().levels[index]}
+                      disabled={round().complete}
+                      aria-valuetext={
+                        round().levels[index]! <= lesson.fader.minDb ? "Off" : `${round().levels[index]} decibels`
+                      }
+                      onInput={(event) => move(index, Number(event.currentTarget.value))}
+                    />
+                    <span class={styles.ends} aria-hidden="true">
+                      <span>Off</span>
+                      <span>Louder</span>
+                    </span>
+                  </Show>
                   <Show when={debug}>
                     <p class={styles.debug}>
                       at {round().levels[index]} dB · target {asked().target[track().id]} dB · off by{" "}
@@ -366,8 +369,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
               type="button"
               onClick={() => {
                 removeStored(storageKey);
-                // Debug mode keeps its own copy, so the ordinary page's copy is cleared too.
-                removeStored(lessonKey("mix", lesson.id));
+                removeStored(ordinaryKey);
                 current = fresh();
                 setProgress(current);
                 setMixes();

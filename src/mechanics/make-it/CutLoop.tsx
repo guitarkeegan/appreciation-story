@@ -54,7 +54,9 @@ export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Elem
   const debug = options.mode === "debug";
   // The key leaves out the lesson's version, so a corrected lesson does not
   // hand a student a second first check.
-  const storageKey = lessonKey("loop", lesson.id, debug && "debug");
+  /** The ordinary page's saved copy. Debug mode keeps its own, and its clear button removes both. */
+  const ordinaryKey = lessonKey("loop", lesson.id);
+  const storageKey = debug ? lessonKey("loop", lesson.id, "debug") : ordinaryKey;
   const fresh = () => newProgress(newAttemptCode(), lesson);
   const stored = loadStored<LoopProgress>(storageKey);
 
@@ -496,8 +498,7 @@ export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Elem
               onClick={() => {
                 save(fresh());
                 removeStored(storageKey);
-                // Debug mode keeps its own copy, so the ordinary page's copy is cleared too.
-                removeStored(lessonKey("loop", lesson.id));
+                removeStored(ordinaryKey);
                 hear("tape");
               }}
             >

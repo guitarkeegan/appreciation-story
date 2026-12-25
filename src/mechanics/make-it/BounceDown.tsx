@@ -52,7 +52,9 @@ const EMPTY = "";
 
 export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.Element {
   const debug = options.mode === "debug";
-  const storageKey = lessonKey("bounce", lesson.id, debug && "debug");
+  /** The ordinary page's saved copy. Debug mode keeps its own, and its clear button removes both. */
+  const ordinaryKey = lessonKey("bounce", lesson.id);
+  const storageKey = debug ? lessonKey("bounce", lesson.id, "debug") : ordinaryKey;
   const fresh = () => newProgress(newAttemptCode(), lesson);
   const stored = loadStored<BounceProgress>(storageKey);
 
@@ -346,8 +348,7 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
               onClick={() => {
                 save(fresh());
                 removeStored(storageKey);
-                // Debug mode keeps its own copy, so the ordinary page's copy is cleared too.
-                removeStored(lessonKey("bounce", lesson.id));
+                removeStored(ordinaryKey);
               }}
             >
               Clear this lesson
