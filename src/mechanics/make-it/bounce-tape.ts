@@ -4,13 +4,14 @@
  */
 import type { FourTrackOptions } from "../../foundation/four-track";
 import type { BounceLesson } from "../../foundation/lesson";
-import { loadStems, stemSetUrl } from "../../foundation/stems";
+import { creditOf, loadStems, stemSetUrl, type StemCredit } from "../../foundation/stems";
 
-export async function loadBounceTape(
-  lesson: BounceLesson,
-  siteBase: string,
-  pageUrl: string,
-): Promise<FourTrackOptions> {
+/** What the four-track machine needs, and the credit of the recording, if it has one. */
+export interface BounceTape extends FourTrackOptions {
+  credit: StemCredit | undefined;
+}
+
+export async function loadBounceTape(lesson: BounceLesson, siteBase: string, pageUrl: string): Promise<BounceTape> {
   const asked = [...lesson.tracks, ...lesson.extras].map((track) => track.id);
   const stems = await loadStems(stemSetUrl(lesson.stems, siteBase, pageUrl), asked);
   return {
@@ -20,5 +21,6 @@ export async function loadBounceTape(
     loudness: lesson.loudness,
     hissDb: lesson.bounce.hissDb,
     dullHz: lesson.bounce.dullHz,
+    credit: creditOf(stems.set),
   };
 }

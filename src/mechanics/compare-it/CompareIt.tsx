@@ -11,10 +11,19 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { HandIn } from "../../components/HandIn";
+import { RecordingCredit } from "../../components/RecordingCredit";
 import { audioContext, unlockAudio } from "../../foundation/audio";
 import type { CompareItLesson } from "../../foundation/lesson";
 import { newAttemptCode, resultUrl } from "../../foundation/result-link";
-import { createStemMixer, loadStems, stemSetUrl, type LoadedStems, type StemMixer } from "../../foundation/stems";
+import {
+  createStemMixer,
+  creditOf,
+  loadStems,
+  stemSetUrl,
+  type LoadedStems,
+  type StemCredit,
+  type StemMixer,
+} from "../../foundation/stems";
 import { lessonKey, loadStored, removeStored, saveStored } from "../../foundation/storage";
 import type { ScreenOptions } from "../mechanic";
 import {
@@ -60,6 +69,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
   const [status, setStatus] = createSignal<StemsStatus>("loading");
   const [playing, setPlaying] = createSignal(false);
   const [heard, setHeard] = createSignal<Mix>("target");
+  const [credit, setCredit] = createSignal<StemCredit>();
 
   const round = () => progress().rounds[progress().round]!;
   const asked = () => lesson.rounds[progress().round]!;
@@ -139,6 +149,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
       (loaded) => {
         if (disposed) return;
         stems = loaded;
+        setCredit(creditOf(loaded.set));
         setStatus("ready");
       },
       () => disposed || setStatus("failed"),
@@ -380,6 +391,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
           />
         </Show>
       </section>
+      <RecordingCredit credit={credit()} />
     </main>
   );
 }

@@ -11,8 +11,10 @@
 import { createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
 import { HandIn } from "../../components/HandIn";
+import { RecordingCredit } from "../../components/RecordingCredit";
 import { audioContext, unlockAudio } from "../../foundation/audio";
 import type { CutLoopLesson } from "../../foundation/lesson";
+import type { StemCredit } from "../../foundation/stems";
 import { timeAtBar, barAt } from "../../foundation/loop-math";
 import { newAttemptCode, resultUrl } from "../../foundation/result-link";
 import { lessonKey, loadStored, removeStored, saveStored } from "../../foundation/storage";
@@ -65,6 +67,7 @@ export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Elem
   const [status, setStatus] = createSignal<TapeStatus>("loading");
   const [playing, setPlaying] = createSignal(false);
   const [heard, setHeard] = createSignal<Heard>("tape");
+  const [credit, setCredit] = createSignal<StemCredit>();
   /** Said when a mark could not be made. */
   const [refused, setRefused] = createSignal("");
 
@@ -232,6 +235,7 @@ export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Elem
         tape = loaded;
         for (const handle of Object.values(handles)) handle.max = String(loaded.length);
         draw();
+        setCredit(loaded.credit);
         setStatus("ready");
       },
       () => disposed || setStatus("failed"),
@@ -545,6 +549,7 @@ export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Elem
           {handIn()}
         </section>
       </Show>
+      <RecordingCredit credit={credit()} />
     </main>
   );
 }

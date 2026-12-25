@@ -5,9 +5,11 @@
  */
 import { createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { RecordingCredit } from "../../components/RecordingCredit";
 import { audioContext, unlockAudio } from "../../foundation/audio";
 import { activityUrl } from "../../foundation/lesson";
 import type { ResultEnvelope } from "../../foundation/result-link";
+import type { StemCredit } from "../../foundation/stems";
 import { createTapeDeck, type TapeDeck } from "../../foundation/tape-loop";
 import { whenWords } from "../../foundation/when-words";
 import { offWords, verdictWords, type LoopResult } from "./result";
@@ -18,6 +20,8 @@ type PlayerStatus = "idle" | "loading" | "playing" | "failed";
 export function MakeItResult(props: { result: ResultEnvelope; read: LoopResult }): JSX.Element {
   const made = () => whenWords(props.result.t);
   const [status, setStatus] = createSignal<PlayerStatus>("idle");
+  // Known once the recording has been loaded, which a press of Play does.
+  const [credit, setCredit] = createSignal<StemCredit>();
   let deck: TapeDeck | undefined;
   /** The page has been left. Sound that finishes loading after that must not start. */
   let gone = false;
@@ -42,6 +46,7 @@ export function MakeItResult(props: { result: ResultEnvelope; read: LoopResult }
     try {
       const tape = await loadTape(props.read.lesson, import.meta.env.BASE_URL, location.href);
       if (gone) return;
+      setCredit(tape.credit);
       deck = createTapeDeck(context, tape.deck);
       deck.setCut(props.read.start, Math.min(props.read.end, tape.length));
       deck.setChain(props.read.chain);
@@ -154,6 +159,7 @@ export function MakeItResult(props: { result: ResultEnvelope; read: LoopResult }
       <p>
         <a href={activityUrl(props.read.lesson.id)}>Open this activity</a>
       </p>
+      <RecordingCredit credit={credit()} />
     </main>
   );
 }

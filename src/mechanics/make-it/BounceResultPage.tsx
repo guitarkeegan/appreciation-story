@@ -4,10 +4,12 @@
  */
 import { createSignal, For, onSettled, Show } from "solid-js";
 import type { JSX } from "@solidjs/web";
+import { RecordingCredit } from "../../components/RecordingCredit";
 import { audioContext, unlockAudio } from "../../foundation/audio";
 import { createFourTrack, type FourTrack } from "../../foundation/four-track";
 import { activityUrl } from "../../foundation/lesson";
 import type { ResultEnvelope } from "../../foundation/result-link";
+import type { StemCredit } from "../../foundation/stems";
 import { whenWords } from "../../foundation/when-words";
 import { bounceVerdictWords, pathWords, questionWords, type BounceResult } from "./bounce-result";
 import { loadBounceTape } from "./bounce-tape";
@@ -17,6 +19,8 @@ type PlayerStatus = "idle" | "loading" | "playing" | "failed";
 export function BounceResultPage(props: { result: ResultEnvelope; read: BounceResult }): JSX.Element {
   const made = () => whenWords(props.result.t);
   const [status, setStatus] = createSignal<PlayerStatus>("idle");
+  // Known once the recording has been loaded, which a press of Play does.
+  const [credit, setCredit] = createSignal<StemCredit>();
   let machine: FourTrack | undefined;
   /** The page has been left. Sound that finishes loading after that must not start. */
   let gone = false;
@@ -41,6 +45,7 @@ export function BounceResultPage(props: { result: ResultEnvelope; read: BounceRe
     try {
       const tape = await loadBounceTape(props.read.lesson, import.meta.env.BASE_URL, location.href);
       if (gone) return;
+      setCredit(tape.credit);
       machine = createFourTrack(context, tape);
       machine.setMix(props.read.mix);
       machine.play();
@@ -149,6 +154,7 @@ export function BounceResultPage(props: { result: ResultEnvelope; read: BounceRe
       <p>
         <a href={activityUrl(props.read.lesson.id)}>Open this activity</a>
       </p>
+      <RecordingCredit credit={credit()} />
     </main>
   );
 }
