@@ -1,17 +1,17 @@
 {
   "id": "week-1/match-the-mix",
   "mechanic": "compare-it",
-  "contentVersion": 1,
+  "contentVersion": 2,
   "title": "Match the mix",
   "intro": [
     "DRAFT TEXT. The producer has a mix in mind and has left you a tape of it. Set the faders so that your mix sounds the same.",
     "DRAFT TEXT. Switch between the two as often as you like. Listen for how loud each instrument is against the others. Headphones help."
   ],
-  "stems": "stems/gypsy-held-chords/set.json",
+  "stems": "stems/echoplex-second-chorus/set.json",
   "tracks": [
-    { "id": "cajon", "name": "Cajon" },
+    { "id": "drums", "name": "Drums" },
     { "id": "bass", "name": "Bass" },
-    { "id": "guitar", "name": "Guitar" },
+    { "id": "riff", "name": "Riff" },
     { "id": "voice", "name": "Voice" }
   ],
   "mixNames": { "target": "What the producer wants", "mine": "My mix" },
@@ -22,19 +22,19 @@
     {
       "kind": "match",
       "prompt": "DRAFT TEXT. The voice is switched off. The other three are where the producer wants them. Bring the voice up to match.",
-      "target": { "cajon": 0, "bass": -6, "guitar": 0, "voice": 3 },
-      "locked": ["cajon", "bass", "guitar"]
+      "target": { "drums": 0, "bass": -6, "riff": 0, "voice": 3 },
+      "locked": ["drums", "bass", "riff"]
     },
     {
       "kind": "match",
-      "prompt": "DRAFT TEXT. This time the bass and the guitar are off. Bring them both up to match.",
-      "target": { "cajon": -2, "bass": -6, "guitar": 0, "voice": 2 },
-      "locked": ["cajon", "voice"]
+      "prompt": "DRAFT TEXT. This time the bass and the riff are off. Bring them both up to match.",
+      "target": { "drums": -2, "bass": -6, "riff": 0, "voice": 2 },
+      "locked": ["drums", "voice"]
     },
     {
       "kind": "match",
       "prompt": "DRAFT TEXT. Every fader is down. Build the producer's mix from nothing. Take your time.",
-      "target": { "cajon": -3, "bass": -4, "guitar": 1, "voice": 0 }
+      "target": { "drums": -3, "bass": -4, "riff": 1, "voice": 0 }
     }
   ],
   "finish": ["DRAFT TEXT. The producer nods. Your mix and theirs are the same."]

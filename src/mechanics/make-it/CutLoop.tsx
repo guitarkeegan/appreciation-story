@@ -492,6 +492,8 @@ export function CutLoop(lesson: CutLoopLesson, options: ScreenOptions): JSX.Elem
               onClick={() => {
                 save(fresh());
                 removeStored(storageKey);
+                // Debug mode keeps its own copy, so the ordinary page's copy is cleared too.
+                removeStored(lessonKey("loop", lesson.id));
                 hear("tape");
               }}
             >

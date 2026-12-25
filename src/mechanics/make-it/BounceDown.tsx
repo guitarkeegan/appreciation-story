@@ -342,6 +342,8 @@ export function BounceDown(lesson: BounceLesson, options: ScreenOptions): JSX.El
               onClick={() => {
                 save(fresh());
                 removeStored(storageKey);
+                // Debug mode keeps its own copy, so the ordinary page's copy is cleared too.
+                removeStored(lessonKey("bounce", lesson.id));
               }}
             >
               Clear this lesson

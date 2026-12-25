@@ -279,9 +279,11 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
                       <span aria-hidden="true">✕ </span>Not yet
                     </Show>
                   </span>
+                  {/* A locked fader is not drawn: its place would give the level away to a later round. */}
                   <input
                     id={faderId(index)}
                     type="range"
+                    hidden={locked()[index]}
                     min={lesson.fader.minDb}
                     max={lesson.fader.maxDb}
                     step={lesson.fader.stepDb}
@@ -292,7 +294,7 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
                     }
                     onInput={(event) => move(index, Number(event.currentTarget.value))}
                   />
-                  <span class={styles.ends} aria-hidden="true">
+                  <span class={styles.ends} aria-hidden="true" hidden={locked()[index]}>
                     <span>Off</span>
                     <span>Louder</span>
                   </span>
@@ -353,6 +355,8 @@ export function CompareIt(lesson: CompareItLesson, options: ScreenOptions): JSX.
               type="button"
               onClick={() => {
                 removeStored(storageKey);
+                // Debug mode keeps its own copy, so the ordinary page's copy is cleared too.
+                removeStored(lessonKey("mix", lesson.id));
                 current = fresh();
                 setProgress(current);
                 setMixes();
